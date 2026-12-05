@@ -11,3 +11,4 @@ playwright-report/
 test-results/
 blob-report/
 .DS_Store
+perf-results/

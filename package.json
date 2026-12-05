@@ -12,7 +12,11 @@
     "pretest:e2e": "cross-env ENABLE_E2E_PREVIEW=1 next build",
     "test:e2e": "node scripts/run-mobile-e2e.mjs",
     "test:e2e:ui": "node scripts/run-mobile-e2e.mjs --ui",
-    "migration:check": "node scripts/check-migrations.mjs"
+    "migration:check": "node scripts/check-migrations.mjs",
+    "perf:bundle": "node scripts/check-bundle-size.mjs",
+    "preperf:web": "cross-env ENABLE_E2E_PREVIEW=1 next build",
+    "perf:web": "node scripts/run-perf.mjs",
+    "perf:check": "node scripts/perf-check.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",

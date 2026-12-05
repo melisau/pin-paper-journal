@@ -1,0 +1,128 @@
+{
+  "$comment": "Upper limits for the performance suite. Timings are in ms and have about 2x headroom over a local run, because CI runners are noisy; sizes are in KB with about 10% headroom. A result above its limit fails `npm run perf:check`. Lower a limit after a real improvement so it stays a regression guard. A limit written as {\"min\": n} is a floor (used for Lighthouse scores).",
+  "bundle": {
+    "bundle": {
+      "jsGzipKb": 390,
+      "cssGzipKb": 33,
+      "cssRawKb": 152,
+      "largestChunkRawKb": 280
+    }
+  },
+  "lighthouse": {
+    "mobile": {
+      "performanceScore": {
+        "min": 60
+      },
+      "accessibilityScore": {
+        "min": 95
+      },
+      "lcp": 8000,
+      "tbt": 600,
+      "clsX1000": 50,
+      "totalKb": 1100
+    },
+    "desktop": {
+      "performanceScore": {
+        "min": 90
+      },
+      "accessibilityScore": {
+        "min": 95
+      },
+      "lcp": 2000,
+      "tbt": 150,
+      "clsX1000": 50
+    }
+  },
+  "web-desktop": {
+    "load": {
+      "fcp": 400,
+      "lcp": 600,
+      "tbt": 100,
+      "clsX1000": 50,
+      "openJournalMs": 300,
+      "libraryJsKb": 305,
+      "libraryCssKb": 33,
+      "libraryImgKb": 620
+    },
+    "drag": {
+      "moveToPaintP95": 50,
+      "scriptMsPerMove": 3
+    },
+    "dragBusy": {
+      "moveToPaintP95": 50,
+      "scriptMsPerMove": 4
+    },
+    "typing": {
+      "keyToPaintP95": 40,
+      "keyToPaintMax": 100
+    },
+    "save": {
+      "saveToSavedP50": 150,
+      "clickToPaintP50": 40
+    },
+    "pageSwitch": {
+      "clickToPaintP95": 60,
+      "clickToNewPageP50": 480
+    },
+    "photoUpload": {
+      "onePhotoMs": 1200,
+      "longestTaskMs": 800
+    }
+  },
+  "web-mobile": {
+    "load": {
+      "fcp": 600,
+      "lcp": 900,
+      "tbt": 450,
+      "clsX1000": 50,
+      "openJournalMs": 900,
+      "openJournalScriptMs": 400,
+      "libraryJsKb": 305,
+      "libraryCssKb": 33,
+      "libraryImgKb": 620
+    },
+    "drag": {
+      "moveToPaintP95": 50,
+      "scriptMsPerMove": 4
+    },
+    "dragBusy": {
+      "moveToPaintP95": 60,
+      "scriptMsPerMove": 5
+    },
+    "typing": {
+      "keyToPaintP95": 60,
+      "keyToPaintMax": 120
+    },
+    "save": {
+      "saveToSavedP50": 250,
+      "clickToPaintP50": 80
+    },
+    "pageSwitch": {
+      "clickToPaintP95": 80,
+      "clickToNewPageP50": 520
+    },
+    "photoUpload": {
+      "onePhotoMs": 2200,
+      "longestTaskMs": 2600
+    }
+  },
+  "mobile-flutter": {
+    "$comment": "CI runs on Linux desktop with software rendering, so only UI-thread (build) numbers are checked here. Check raster time and jankyFramePercent on a real phone in profile mode.",
+    "startup": {
+      "timeToFirstFrameMs": 2500,
+      "openJournalMs": 1500
+    },
+    "libraryScroll": {
+      "p90BuildMs": 8,
+      "buildJankPercent": 5
+    },
+    "stickerDrag": {
+      "p90BuildMs": 8,
+      "buildJankPercent": 5
+    },
+    "typing": {
+      "p90BuildMs": 8,
+      "buildJankPercent": 5
+    }
+  }
+}
