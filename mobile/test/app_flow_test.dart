@@ -32,6 +32,13 @@ Future<void> settleSave(WidgetTester tester) async {
   }
 }
 
+/// A tall screen so the whole page editor is built (it is a lazy list).
+void tallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 3200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   late FakeBackend backend;
   late JournalKey master;
@@ -157,6 +164,7 @@ void main() {
   });
 
   Future<Map<String, dynamic>> openAndSwitch(WidgetTester tester, SessionController session, String template) async {
+    tallScreen(tester);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
     await tester.runAsync(() async {
       await tester.pumpWidget(host(session, const JournalScreen(book: book)));
@@ -236,5 +244,28 @@ void main() {
     expect(goals.single['category'], 'travel');
     expect(goals.single['text'], 'See the northern lights');
     expect(goals.single['done'], isTrue);
+  });
+
+  testWidgets('writing style: font and size are saved with the web names', (tester) async {
+    tallScreen(tester);
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.text('Edit page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('font-ink')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('font-mono')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const ValueKey('font-size')), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    final saved = await savedPage(tester, session);
+    expect(saved['font'], 'mono');
+    expect(saved['fontSize'], 34);
+    expect(saved['visionBoard'], {'web-only': true});
   });
 }
