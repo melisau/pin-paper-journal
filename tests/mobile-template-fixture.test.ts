@@ -4,8 +4,22 @@ import { describe, expect, it } from "vitest";
 import { VISION_CATEGORIES } from "@/lib/journal-model";
 import { CORK_PAPER, MAX_VISION_GOAL_LENGTH, MAX_VISION_GOALS, VISION_CATEGORY_DETAILS, VISION_TEMPLATE_LAYOUT, normalizeVisionGoals } from "@/lib/vision-board";
 
+type TemplatePage = {
+  template: string;
+  visionBoard?: string;
+  trackerChecks: unknown[];
+  moodEntries: ({ marker: string; color: string } | null)[];
+  weeklyNotes: unknown[];
+  visionGoals: { id: number; category: string; text: string; done: boolean }[];
+  templateLayout: Record<string, number>;
+  pattern: string;
+  paperColor: string;
+  textColor: string;
+  joysVisible: boolean;
+};
+
 // mobile/test/page_templates_test.dart writes these pages with the Flutter app's code.
-const pages = JSON.parse(readFileSync(join(process.cwd(), "mobile/test/fixtures/dart_templates.json"), "utf8")) as Record<string, any>[];
+const pages = JSON.parse(readFileSync(join(process.cwd(), "mobile/test/fixtures/dart_templates.json"), "utf8")) as TemplatePage[];
 const page = (template: string) => pages.find((p) => p.template === template)!;
 
 describe("template pages written by the mobile app", () => {
@@ -21,7 +35,11 @@ describe("template pages written by the mobile app", () => {
   it("mood entries have a marker and a hex colour, holes are null", () => {
     const { moodEntries } = page("mood");
     expect(moodEntries).toHaveLength(31);
-    for (const e of moodEntries) if (e !== null) expect(e.color).toMatch(/^#[0-9a-f]{6}$/), expect(typeof e.marker).toBe("string");
+    for (const e of moodEntries) {
+      if (e === null) continue;
+      expect(e.color).toMatch(/^#[0-9a-f]{6}$/);
+      expect(typeof e.marker).toBe("string");
+    }
   });
   it("weekly notes are seven short strings", () => {
     const { weeklyNotes } = page("weekly");
