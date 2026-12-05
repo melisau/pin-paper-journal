@@ -59,6 +59,25 @@ describe("encrypted page sync", () => {
     expect(mocks.loadAsset.mock.calls.map(call => call[0])).toEqual(["photo-asset", "drawing-asset"]);
   });
 
+  it("after a successful save sends only changed pages through the delta RPC", async () => {
+    const pages = [makePage("14ca2633-3490-48b2-90f5-5d53a537a27e", "One"), makePage("24ca2633-3490-48b2-90f5-5d53a537a27e", "Two")];
+    const base = { userId: "user", journalId: "delta-journal", masterKey: {} as CryptoKey };
+    const first = await syncEncryptedPages({ ...base, pages, expectedRevision: 10 });
+    expect(mocks.rpc.mock.calls[0][0]).toBe("sync_encrypted_pages");
+    const edited = [pages[0], { ...pages[1], note: "changed" }];
+    await syncEncryptedPages({ ...base, pages: edited, expectedRevision: first.revision });
+    const [name, args] = mocks.rpc.mock.calls[1];
+    expect(name).toBe("sync_encrypted_pages_delta");
+    expect(args.p_order).toEqual([pages[0].id, pages[1].id]);
+    expect(args.p_changed.map((page: { id: string }) => page.id)).toEqual([pages[1].id]);
+    const third = await syncEncryptedPages({ ...base, pages: edited, expectedRevision: first.revision + 1 });
+    expect(mocks.rpc.mock.calls[2][1].p_changed).toEqual([]);
+    expect(third.revision).toBe(first.revision + 2);
+    // A different starting revision (someone else saved) falls back to the full replace.
+    await syncEncryptedPages({ ...base, pages: edited, expectedRevision: 99 });
+    expect(mocks.rpc.mock.calls[3][0]).toBe("sync_encrypted_pages");
+  });
+
   it("keeps the page usable and marks an encrypted photo when its object is missing", async () => {
     const page = makePage("14ca2633-3490-48b2-90f5-5d53a537a27e", "Still readable");
     const encrypted_payload = await encryptJson({
@@ -150,7 +169,8 @@ describe("encrypted page sync", () => {
       await syncEncryptedPages({ userId: "user", journalId: "journal", masterKey: {} as CryptoKey, pages: [page], expectedRevision: revision });
     }
     expect(mocks.upload).not.toHaveBeenCalled();
-    const last = mocks.rpc.mock.calls.at(-1)![1].p_pages[0];
+    const lastArgs = mocks.rpc.mock.calls.at(-1)![1];
+    const last = (lastArgs.p_pages ?? lastArgs.p_changed)[0]; // later saves go through the delta RPC
     mocks.rows = [{ ...last, updated_at: "2026-10-22T00:00:00Z" }];
     const restored = await loadEncryptedPages({} as CryptoKey, "journal");
     expect(restored.pages[0].drawingData).toBe(page.drawingData);
