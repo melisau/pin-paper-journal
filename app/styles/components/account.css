@@ -7,3 +7,50 @@
 .delete-account-list { margin: 0 0 var(--space-3); padding-left: 1.2em; }
 .delete-account-submit { background: #a8362f; color: #fff; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
 .delete-account-home { display: inline-block; text-align: center; text-decoration: none; }
+
+/* Recovery: save-the-code card, lost-code reset, settings. */
+.recovery-saver { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.recovery-saver h2 { margin: 0; font-family: var(--brand-heading); font-size: var(--text-xl); line-height: var(--text-xl-lh); font-weight: 500; }
+.recovery-saver-kicker { display: flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--primary); font-size: var(--text-xs); font-weight: var(--weight-bold); letter-spacing: .08em; text-transform: uppercase; }
+.recovery-saver-kicker svg { width: var(--icon-sm); height: var(--icon-sm); }
+.recovery-saver-copy, .recovery-saver-hint, .recovery-help p, .recovery-callout p { margin: 0; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.recovery-saver-hint { color: var(--muted-foreground); }
+.recovery-saver-code { display: block; padding: var(--space-2); border: 2px dashed var(--primary); border-radius: var(--radius-card); background: var(--background); color: var(--foreground); font: 600 var(--text-md)/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; word-spacing: .3em; overflow-wrap: anywhere; user-select: all; }
+.recovery-saver-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); }
+.recovery-saver-actions button, .recovery-reminder-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: var(--touch-target); padding: 0 var(--space-1-5); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font: 500 var(--text-sm) var(--brand-ui); cursor: pointer; text-decoration: none; }
+.recovery-saver-actions button:hover, .recovery-reminder-action:hover { border-color: var(--primary); }
+.recovery-saver-actions svg, .recovery-reset-submit svg, .recovery-callout svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
+.recovery-saver-check { display: flex; gap: var(--space-1); align-items: flex-start; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.recovery-saver-check input { width: 18px; height: 18px; min-height: 0; margin-top: 2px; }
+.recovery-saver-last { display: grid; gap: var(--space-0-5); font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: .06em; }
+.recovery-saver-last input { width: 8ch; min-height: var(--control-md); font: 600 var(--text-md) ui-monospace, monospace; text-align: center; letter-spacing: .2em; }
+.recovery-saver-error { margin: 0; color: var(--color-danger); font-size: var(--text-sm); }
+.recovery-saver .auth-submit:disabled { opacity: .5; cursor: not-allowed; }
+.recovery-help { margin: 0 0 var(--space-2); padding: var(--space-1-5) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-card); display: grid; gap: var(--space-1); }
+.recovery-help summary { cursor: pointer; font-weight: var(--weight-bold); font-size: var(--text-sm); }
+.recovery-help[open] summary { margin-bottom: var(--space-1); }
+.recovery-help p + p { margin-top: var(--space-1); }
+.recovery-callout { display: flex; gap: var(--space-1-5); align-items: flex-start; margin: 0 0 var(--space-2); padding: var(--space-1-5) var(--space-2); border-radius: var(--radius-card); border: 1px solid; }
+.recovery-callout p + p { margin-top: var(--space-1); }
+.recovery-callout-good { border-color: var(--primary); background: color-mix(in srgb, var(--primary), transparent 90%); }
+.recovery-callout-danger { border-color: var(--color-danger); background: color-mix(in srgb, var(--color-danger), transparent 92%); }
+.recovery-callout-danger svg { color: var(--color-danger); }
+.recovery-reset-submit { display: inline-flex; gap: var(--space-1); align-items: center; justify-content: center; background: #a8362f; border-color: #a8362f; color: #fff; }
+.recovery-reset-submit:disabled { opacity: .5; cursor: not-allowed; }
+.recovery-mode-links { display: grid; justify-items: center; gap: var(--space-0-5); margin-top: var(--space-1); }
+.recovery-mode-links .auth-link { margin: 0; min-height: var(--touch-target); }
+.recovery-lost-link { font-weight: var(--weight-bold); }
+.recovery-reminder { align-items: center; }
+@media (max-width: 420px) { .recovery-saver-actions { grid-template-columns: 1fr; } }
+@media print {
+  body * { visibility: hidden; }
+  .recovery-saver, .recovery-saver * { visibility: visible; }
+  .recovery-saver { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .recovery-saver-actions, .recovery-saver-check, .recovery-saver-last, .recovery-saver-error, .recovery-saver .auth-submit { display: none; }
+}
+.auth-paper .recovery-saver-check, .recovery-page form .security-mode { display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-1); text-transform: none; letter-spacing: normal; font: var(--weight-regular) var(--text-sm)/var(--text-sm-lh) var(--brand-ui); color: var(--foreground); }
+.auth-paper .recovery-saver-check input, .recovery-page form .security-mode input { flex: none; width: 18px; height: 18px; min-height: 0; margin-top: 2px; }
+.auth-paper .recovery-saver-check span, .recovery-page form .security-mode span { display: block; font: inherit; letter-spacing: normal; text-transform: none; }
+.recovery-panel-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-2); background: color-mix(in srgb, #000, transparent 55%); overflow: auto; }
+.recovery-panel { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; }
+.library-account-links button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -22,7 +22,7 @@ Source of truth for each rule is named in brackets.
 
 | What | How | Notes |
 |---|---|---|
-| Account key bundle | `user_key_bundles` select / insert / update | `wrapped_by_password`, `wrapped_by_recovery` (WrappedKey JSON) |
+| Account key bundle | `user_key_bundles` select / insert / update / upsert | `wrapped_by_password`, `wrapped_by_recovery` (WrappedKey JSON). Recovery paths in §3.1 |
 | Journal list | `journals` select `id, encrypted_metadata, wrapped_key_by_master` order by `created_at` | |
 | Create journal | `journals` insert `owner_id, encrypted_metadata, wrapped_key_by_master` | |
 | Rename / recover journal | `journals` update `encrypted_metadata` / `wrapped_key_by_master`, `updated_at` | other columns are not writable |
@@ -47,7 +47,9 @@ All content is encrypted on the device. The server only sees ciphertext.
   Wrapping key = PBKDF2-HMAC-SHA256(UTF-8(secret), salt, iterations, 32 bytes).
   The plaintext is the raw 32-byte key being wrapped. Always read
   `iterations` from the stored value; write 600000.
-- Recovery code = 32 random bytes, base64url without padding.
+- Recovery code = 32 random bytes, base64url without padding. Shown in
+  groups of four separated by spaces; readers remove all whitespace before
+  using it (`normalizeRecoveryCode`), so a pasted or retyped grouped code works.
 - Account master key: random AES-256 key. Stored twice in `user_key_bundles`:
   wrapped by the account password and by the recovery code. Created on the
   first successful sign-in when no bundle exists; the recovery code is shown
@@ -72,6 +74,35 @@ All content is encrypted on the device. The server only sees ciphertext.
 - Unlocked keys may be kept on the device (web: IndexedDB, non-extractable
   except where the format needs raw bytes; mobile: platform secure storage)
   unless the user turns on high-security mode.
+
+### 3.1 Recovery code: saving it, replacing it, losing it
+
+- **Save step.** Whenever a recovery code is created, the client shows it on
+  a save screen (web: copy, download `scraply-recovery-code.txt`, print;
+  mobile: copy). Continue stays disabled until the person ticks "I saved it"
+  and types the code's last four characters. Until then the client keeps
+  `pin-paper-recovery-unconfirmed:{userId}` (web localStorage, mobile shared
+  preferences) and the library shows a reminder that links to a new code.
+- **New code (Settings).** Re-check the password with Supabase Auth, unwrap
+  the master key from `wrapped_by_password` with it, write only a new
+  `wrapped_by_recovery`. The old code stops working; journals are untouched.
+  Web: `/account/recovery-code`; mobile: Settings → Recovery code.
+- **Reset link with the key still on this device (web).** On
+  `/account/recovery`, if the browser still holds the master key
+  (IndexedDB, not high-security mode) and it opens at least one of the
+  account's journals (or there are none), the person can set a new password
+  without the code. Both wraps are replaced together (new password wrap and a
+  new recovery code), so the bundle never mixes keys.
+- **No code at all ("I don't have my recovery code").** The old content can
+  never be decrypted. After an explicit warning, a checkbox and typing
+  `DELETE` (Turkish: `SİL`): set the new password (a `same_password` error on
+  retry is ignored), delete every journal and photo as in account deletion
+  (§2), forget local keys and drafts, then upsert a brand-new bundle (new
+  master key, new recovery code) and show the save step. If content deletion
+  fails, the old bundle stays and the person retries. The account and email
+  stay the same. Mobile signed-out users need the current password for this
+  path; with a forgotten password, mobile sends the reset email whose link
+  opens the web recovery page.
 
 `mobile/test/crypto_compat_test.dart` decrypts values made by `lib/crypto.ts`
 and `mobile/tool/verify_dart_fixtures.mjs` decrypts values made by Dart, so a

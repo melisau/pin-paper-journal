@@ -5,6 +5,7 @@ import '../../core/theme/tokens.dart';
 import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
 import 'auth_screen.dart';
+import 'reset_vault_screen.dart';
 
 /// Recovery code → new password, as on the web's recovery form. The person
 /// must be able to sign in (current password or an existing session); the
@@ -65,6 +66,8 @@ class _RecoverScreenState extends State<RecoverScreen> {
       appBar: AppBar(),
       children: [
         BrandHeader(title: context.t('Use recovery code')),
+        const SizedBox(height: Space.s2),
+        const RecoveryCodeHelp(),
         const SizedBox(height: Space.s3),
         Form(
           key: _form,
@@ -108,7 +111,45 @@ class _RecoverScreenState extends State<RecoverScreen> {
         if (_error != null) ...[const SizedBox(height: Space.s2), InlineMessage(text: _error!)],
         const SizedBox(height: Space.s3),
         FilledButton(onPressed: _busy ? null : _submit, child: Text(context.t('Reset password and unlock'))),
+        const SizedBox(height: Space.s1),
+        TextButton(
+          key: const ValueKey('no-recovery-code'),
+          onPressed: _busy
+              ? null
+              : () =>
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ResetVaultScreen(email: _email.text))),
+          child: Text(context.t("I don't have my recovery code")),
+        ),
       ],
+    );
+  }
+}
+
+/// Where the recovery code came from (web: the "Where is my recovery code?" box).
+class RecoveryCodeHelp extends StatelessWidget {
+  const RecoveryCodeHelp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(Space.s2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t('Where is my recovery code?'), style: theme.textTheme.titleSmall),
+          const SizedBox(height: Space.s1),
+          for (final line in const [
+            'It was shown once, on the “Save your recovery code” screen right after your first sign-in (on the web or in the app). It is a long code of letters and numbers.',
+            'Look in your password manager, notes, screenshots, a downloaded scraply-recovery-code.txt file, or a printout.',
+            'Scraply never stores it, so we cannot look it up or email it to you.',
+          ]) ...[Text(context.t(line), style: theme.textTheme.bodySmall), const SizedBox(height: Space.s1)],
+        ],
+      ),
     );
   }
 }

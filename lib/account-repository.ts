@@ -27,6 +27,36 @@ async function listOwnedObjects(userId: string): Promise<string[]> {
 }
 
 /**
+ * Deletes every journal, page and encrypted photo the signed-in user owns, and any
+ * Storage object left under `{userId}/`. Used by account deletion and by the
+ * "I lost my recovery code" vault reset. The key bundle and auth user stay.
+ */
+export async function deleteAllEncryptedContent(userId: string) {
+  const supabase = createClient();
+  const { data: journals, error: journalsError } = await supabase.from("journals").select("id");
+  if (journalsError) throw new AccountDeletionError("server", journalsError.message);
+  for (const journal of journals ?? []) {
+    try {
+      await deleteEncryptedJournal(journal.id as string);
+    } catch (error) {
+      if (!(error instanceof JournalDeletionCleanupError)) throw new AccountDeletionError("server", error instanceof Error ? error.message : undefined);
+    }
+  }
+
+  try {
+    for (const job of await listPendingAssetDeletions()) await retryPendingAssetDeletion(job);
+    const leftovers = await listOwnedObjects(userId);
+    if (leftovers.length) {
+      const { error } = await supabase.storage.from(BUCKET).remove(leftovers);
+      if (error) throw new AccountDeletionError("cleanup", error.message);
+    }
+  } catch (error) {
+    if (error instanceof AccountDeletionError) throw error;
+    throw new AccountDeletionError("cleanup", error instanceof Error ? error.message : undefined);
+  }
+}
+
+/**
  * Permanently deletes the signed-in account: re-checks the password, deletes every
  * journal (and its encrypted photos), then removes the auth user through the
  * `delete_own_account` RPC. Local keys and caches are cleared afterwards.
@@ -40,27 +70,7 @@ export async function deleteOwnAccount(password: string) {
   const { error: authError } = await supabase.auth.signInWithPassword({ email: user.email, password });
   if (authError) throw new AccountDeletionError("wrong-password", authError.message);
 
-  const { data: journals, error: journalsError } = await supabase.from("journals").select("id");
-  if (journalsError) throw new AccountDeletionError("server", journalsError.message);
-  for (const journal of journals ?? []) {
-    try {
-      await deleteEncryptedJournal(journal.id as string);
-    } catch (error) {
-      if (!(error instanceof JournalDeletionCleanupError)) throw new AccountDeletionError("server", error instanceof Error ? error.message : undefined);
-    }
-  }
-
-  try {
-    for (const job of await listPendingAssetDeletions()) await retryPendingAssetDeletion(job);
-    const leftovers = await listOwnedObjects(user.id);
-    if (leftovers.length) {
-      const { error } = await supabase.storage.from(BUCKET).remove(leftovers);
-      if (error) throw new AccountDeletionError("cleanup", error.message);
-    }
-  } catch (error) {
-    if (error instanceof AccountDeletionError) throw error;
-    throw new AccountDeletionError("cleanup", error instanceof Error ? error.message : undefined);
-  }
+  await deleteAllEncryptedContent(user.id);
 
   const { error: deleteError } = await supabase.rpc("delete_own_account");
   if (deleteError) {
@@ -77,7 +87,7 @@ export function clearLocalAccountData(userId: string) {
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const key = localStorage.key(i);
-      if (key && (key.startsWith("pin-paper-cloud-draft-v2:") || key === `pin-paper-wrapped-key:${userId}`)) localStorage.removeItem(key);
+      if (key && (key.startsWith("pin-paper-cloud-draft-v2:") || key === `pin-paper-wrapped-key:${userId}` || key === `pin-paper-recovery-unconfirmed:${userId}`)) localStorage.removeItem(key);
     }
   } catch { /* storage may be unavailable */ }
   try { indexedDB.deleteDatabase("pin-paper-encrypted-assets"); } catch { /* ignore */ }

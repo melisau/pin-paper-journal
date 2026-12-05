@@ -141,6 +141,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
           key: const ValueKey('library-list'),
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            if (SessionScope.of(context).recoveryUnconfirmed)
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
+                sliver: SliverToBoxAdapter(child: _RecoveryReminder()),
+              ),
             if (_usage != null)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
@@ -220,6 +225,49 @@ class _JournalTile extends StatelessWidget {
                 onPressed: onManage,
               ),
             ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown while a recovery code was never confirmed as saved (web: RecoveryReminder).
+class _RecoveryReminder extends StatelessWidget {
+  const _RecoveryReminder();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      key: const ValueKey('recovery-reminder'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.s2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.key_outlined, color: theme.colorScheme.primary),
+                const SizedBox(width: Space.s1),
+                Expanded(child: Text(context.t('Save a recovery code'), style: theme.textTheme.titleSmall)),
+              ],
+            ),
+            const SizedBox(height: Space.s1),
+            Text(
+              context.t(
+                'You have not confirmed saving your recovery code. Without it, a forgotten password means losing your journals. Create a new one and keep it safe.',
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () => showNewRecoveryCodeDialog(context),
+                child: Text(context.t('Create recovery code')),
+              ),
+            ),
           ],
         ),
       ),
