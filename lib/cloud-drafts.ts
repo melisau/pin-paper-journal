@@ -1,4 +1,5 @@
 import { decryptJson, encryptJson, type EncryptedValue } from "@/lib/crypto";
+import { commitDraftMediaRefs, externalizeDraftMedia, hydrateDraftMedia } from "@/lib/draft-media-store";
 import type { JournalDocument, PageData } from "@/lib/journal-model";
 
 const PREFIX = "pin-paper-cloud-draft-v2:";
@@ -67,7 +68,7 @@ export async function readCloudDraft(journalId: string, key: CryptoKey, slot?: s
     try {
       const payload = await decryptJson<DraftPayload>(envelope.payload, key);
       if (payload.journalId !== journalId || !isJournalDocument(payload.document) || payload.document.pendingSync !== envelope.pendingSync) return null;
-      return { ...normalizeDocument(payload.document), draftSlot: slot };
+      return { ...normalizeDocument(await hydrateDraftMedia(journalId, payload.document, key)), draftSlot: slot };
     } catch {
       // Never fall back to treating failed ciphertext as readable journal data.
       return null;
@@ -117,11 +118,13 @@ export async function readTabCloudDraft(journalId: string, key: CryptoKey, slot:
 
 async function storeCloudDraft(journalId: string, document: JournalDocument, pendingSync: boolean, key: CryptoKey, expectedRaw?: string, slot?: string): Promise<JournalDocument | null> {
   const encryptedDocument = { ...document, pendingSync };
-  const payload = await encryptJson<DraftPayload>({ journalId, document: encryptedDocument }, key);
+  const slim = await externalizeDraftMedia(journalId, encryptedDocument, key);
+  const payload = await encryptJson<DraftPayload>({ journalId, document: slim.document }, key);
   const envelope: EncryptedCloudDraft = { format: FORMAT, version: FORMAT_VERSION, pendingSync, payload };
   const storageKey = cloudDraftKey(journalId, slot);
   if (expectedRaw !== undefined && localStorage.getItem(storageKey) !== expectedRaw) return null;
   localStorage.setItem(storageKey, JSON.stringify(envelope));
+  await commitDraftMediaRefs(journalId, storageKey, slim.refs);
   return encryptedDocument;
 }
 
@@ -152,7 +155,10 @@ export async function acknowledgeRecoveredDraft(journalId: string, key: CryptoKe
   const storageKey = cloudDraftKey(journalId, recovered.draftSlot);
   const raw = localStorage.getItem(storageKey);
   const latest = await readCloudDraft(journalId, key, recovered.draftSlot ?? "");
-  if (latest && latest.updatedAt === recovered.updatedAt && latest.draftToken === recovered.draftToken && localStorage.getItem(storageKey) === raw) localStorage.removeItem(storageKey);
+  if (latest && latest.updatedAt === recovered.updatedAt && latest.draftToken === recovered.draftToken && localStorage.getItem(storageKey) === raw) {
+    localStorage.removeItem(storageKey);
+    await commitDraftMediaRefs(journalId, storageKey, []);
+  }
 }
 
 export async function discardRecoveredDraft(journalId: string, key: CryptoKey, recovered: JournalDocument, currentSlot: string) {
@@ -161,6 +167,7 @@ export async function discardRecoveredDraft(journalId: string, key: CryptoKey, r
   const current = await readCloudDraft(journalId, key, currentSlot);
   if (current?.pendingSync && current.updatedAt === recovered.updatedAt && current.draftToken === recovered.draftToken) {
     localStorage.removeItem(cloudDraftKey(journalId, currentSlot));
+    await commitDraftMediaRefs(journalId, cloudDraftKey(journalId, currentSlot), []);
   }
 }
 

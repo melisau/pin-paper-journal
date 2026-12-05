@@ -1,3 +1,4 @@
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { decryptJson, generateEncryptionKey } from "@/lib/crypto";
 import { acknowledgeRecoveredDraft, cloudDraftKey, hasPendingCloudDraft, markCloudDraftSynced, readCloudDraft, readTabCloudDraft, writeCloudDraft } from "@/lib/cloud-drafts";
@@ -101,5 +102,29 @@ describe("cloud draft queue", () => {
     await writeCloudDraft("shared", [{ ...page, note: "Other tab kept writing" }], "Sage", true, key, 2, "old-tab");
     await acknowledgeRecoveredDraft("shared", key, recovered);
     expect((await readCloudDraft("shared", key, "old-tab"))?.pages[0].note).toBe("Other tab kept writing");
+  });
+
+  it("keeps big photos and drawings out of localStorage and restores them on read", async () => {
+    const bigPhoto = `data:image/webp;base64,${"A".repeat(300_000)}`;
+    const bigDrawing = `data:image/webp;base64,${"B".repeat(200_000)}`;
+    const withMedia: PageData = { ...page, drawingData: bigDrawing, photos: [{ id: 1, src: bigPhoto, x: 0, y: 0, rotation: 0, framed: false, z: 1, size: 100, shape: "square" } as PageData["photos"][number]] };
+    await writeCloudDraft("journal-media", [withMedia], "Blush", true, key);
+    const raw = localStorage.getItem(cloudDraftKey("journal-media"))!;
+    expect(raw.length).toBeLessThan(5_000);
+    const restored = await readCloudDraft("journal-media", key);
+    expect(restored?.pages[0].photos[0].src).toBe(bigPhoto);
+    expect(restored?.pages[0].drawingData).toBe(bigDrawing);
+    // Small media stays inline and an unchanged rewrite reuses the same stored blobs.
+    await writeCloudDraft("journal-media", [withMedia, page], "Blush", true, key);
+    expect((await readCloudDraft("journal-media", key))?.pages[0].photos[0].src).toBe(bigPhoto);
+  });
+
+  it("reports an unsaved photo whose offline copy is gone instead of failing the draft", async () => {
+    const bigPhoto = `data:image/webp;base64,${"C".repeat(100_000)}`;
+    await writeCloudDraft("journal-lost", [{ ...page, photos: [{ id: 2, src: bigPhoto, x: 0, y: 0, rotation: 0, framed: false, z: 1, size: 100, shape: "square" } as PageData["photos"][number]] }], "Blush", true, key);
+    await new Promise<void>(resolve => { const request = indexedDB.deleteDatabase("pin-paper-draft-media"); request.onsuccess = () => resolve(); request.onerror = () => resolve(); request.onblocked = () => resolve(); });
+    const restored = await readCloudDraft("journal-lost", key);
+    expect(restored?.pages[0].photos[0]).toMatchObject({ src: "", loadError: expect.stringContaining("offline draft") });
+    expect(restored?.pages[0].note).toBe("Safe locally");
   });
 });
