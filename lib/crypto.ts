@@ -163,7 +163,23 @@ export async function addLegacyJournalWrap(masterKey: CryptoKey, journalKey: Cry
   return { ...await wrapKey(journalKey, masterRaw), fast_wrap: fastWrap };
 }
 
+/** Removes the spaces and line breaks people add when they copy or write the code down. */
+export function normalizeRecoveryCode(code: string) {
+  return code.replace(/\s+/g, "");
+}
+
+/** Groups of four for reading and writing down; the code itself never contains spaces. */
+export function formatRecoveryCode(code: string) {
+  return normalizeRecoveryCode(code).match(/.{1,4}/g)?.join(" ") ?? "";
+}
+
+/** A fresh recovery code and its wrap of the existing account master key. */
+export async function createRecoveryWrap(masterKey: CryptoKey) {
+  const recoveryCode = createRecoveryCode();
+  return { recoveryCode, wrappedByRecovery: await wrapKey(masterKey, recoveryCode) };
+}
+
 export async function rewrapAccountKeyWithRecovery(wrappedByRecovery: WrappedKey, recoveryCode: string, newPassword: string) {
-  const masterKey = await unwrapKey(wrappedByRecovery, recoveryCode.trim());
+  const masterKey = await unwrapKey(wrappedByRecovery, normalizeRecoveryCode(recoveryCode));
   return { masterKey, wrappedByPassword: await wrapKey(masterKey, newPassword) };
 }

@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { createAccountKeyBundle, unwrapKey, type WrappedKey } from "@/lib/crypto";
 import { isHighSecurityMode, restoreAccountMasterKey, setAccountMasterKey, setHighSecurityMode } from "@/lib/key-vault";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
+import { RecoveryCodeSaver } from "@/components/recovery-code-saver";
+import { confirmRecoveryCodeSaved, markRecoveryCodeUnconfirmed } from "@/lib/recovery-reminder";
 import { recordOperationalTiming, reportOperationalError, safeErrorCode } from "@/lib/error-monitoring";
 
 const wrappedKeyCacheKey = (userId: string) => `pin-paper-wrapped-key:${userId}`;
@@ -30,6 +32,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
   const [authFailureCode, setAuthFailureCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState("");
+  const [recoveryUserId, setRecoveryUserId] = useState("");
   const [needsRecovery, setNeedsRecovery] = useState(false);
   const [highSecurity, setHighSecurity] = useState(false);
   const entryAttempt = useRef(0);
@@ -98,6 +101,8 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
     if (error) throw new Error(error.message);
     await setAccountMasterKey(bundle.masterKey, userId, !highSecurity);
     localStorage.setItem(wrappedKeyCacheKey(userId), JSON.stringify(bundle.wrappedByPassword));
+    markRecoveryCodeUnconfirmed(userId);
+    setRecoveryUserId(userId);
     setRecoveryCode(bundle.recoveryCode);
     return true;
   }
@@ -118,7 +123,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
         password,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
-      setMessage(error ? error.message : "Check your email to confirm your account.");
+      setMessage(error ? error.message : "Check your email to confirm your account. After your first sign-in you will get a recovery code: save it, it is the only way back in if you forget your password.");
     } else {
       const signInStarted = performance.now();
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -129,7 +134,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
           const unlockStarted = performance.now();
           const created = await ensureEncryptionKeys(data.user.id);
           recordOperationalTiming("auth", "master-key-unlock", unlockStarted);
-          if (created) setMessage("Save your recovery code before continuing.");
+          if (created) setMessage("");
           else { router.replace("/journal"); navigating = true; }
         } catch (error) {
           const encryptionMessage = formatEncryptionSetupError(error);
@@ -159,12 +164,23 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/callback?next=/account/recovery`,
       });
-      setMessage(error ? error.message : "If an account exists for this email, a reset link has been sent. Check spam too. You will need your Pin & Paper recovery code after opening the link.");
+      setMessage(error ? error.message : "If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Pin & Paper recovery code.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The reset request could not be sent.");
     } finally {
       setBusy(false);
     }
+  }
+
+  if (recoveryCode) {
+    return <main className="auth-screen">
+      <section className="auth-paper recovery-page">
+        <LanguageSwitcher/>
+        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+        <p className="auth-copy" role="status">{t("Your encrypted journal is ready.")}</p>
+        <RecoveryCodeSaver code={recoveryCode} email={email} onDone={() => { confirmRecoveryCodeSaved(recoveryUserId); router.push("/journal"); }}/>
+      </section>
+    </main>;
   }
 
   return <main className="auth-screen">
@@ -182,7 +198,6 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
       </form>
       {message && <p className="auth-message" role="status">{t(message)}{authFailureCode && <small> ({authFailureCode})</small>}</p>}
       {needsRecovery && <button className="auth-link recovery-link" onClick={() => router.push("/account/recovery")}>{t("Use recovery code")}</button>}
-      {recoveryCode && <div className="recovery-card"><strong>{t("Your recovery code")}</strong><code>{recoveryCode}</code><p>{t("Store it in a password manager. It is not saved as readable text.")}</p><button onClick={() => navigator.clipboard.writeText(recoveryCode)}>{t("Copy code")}</button><button onClick={() => router.push("/journal")}>{t("I saved it — continue")}</button></div>}
       {mode === "signin" && <button className="auth-link" onClick={resetPassword}>{t("Forgot password?")}</button>}
       <button className="auth-switch" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); }}>
         {t(mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in")}

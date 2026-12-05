@@ -31,6 +31,42 @@ String displayPageName(BuildContext context, String name) {
 }
 
 const _turkish = <String, String>{
+  // Recovery code (lib/i18n.ts)
+  'If you forget your password, this code is the only way to open your journals. Pin & Paper never stores it and cannot show it again.':
+      'Şifreni unutursan defterlerini açmanın tek yolu bu koddur. Pin & Paper bu kodu saklamaz ve bir daha gösteremez.',
+  'Copy code': 'Kodu kopyala',
+  'Type the last 4 characters of the code': 'Kodun son 4 karakterini yaz',
+  'Those characters do not match the end of the code.': 'Bu karakterler kodun sonuyla eşleşmiyor.',
+  'I saved it — continue': 'Kaydettim — devam et',
+  'Where is my recovery code?': 'Kurtarma kodum nerede?',
+  'It was shown once, on the “Save your recovery code” screen right after your first sign-in (on the web or in the app). It is a long code of letters and numbers.': 'Kod, ilk girişinden hemen sonra (web\'de ya da uygulamada) “Kurtarma kodunu sakla” ekranında bir kez gösterildi. Harf ve rakamlardan oluşan uzun bir koddur.',
+  'Look in your password manager, notes, screenshots, a downloaded pin-paper-recovery-code.txt file, or a printout.': 'Şifre yöneticine, notlarına, ekran görüntülerine, indirilen pin-paper-recovery-code.txt dosyasına veya bir çıktıya bak.',
+  'Pin & Paper never stores it, so we cannot look it up or email it to you.':
+      'Pin & Paper bu kodu saklamaz; bu yüzden senin için bulamaz veya e-postayla gönderemeyiz.',
+  'I don\'t have my recovery code': 'Kurtarma kodum yok',
+  'Start over without the code': 'Kod olmadan baştan başla',
+  'Without the recovery code, your current journals cannot be opened by anyone, including us.':
+      'Kurtarma kodu olmadan mevcut defterlerini biz dahil hiç kimse açamaz.',
+  'You can keep this account and start again: this permanently deletes every journal, page and photo in it, sets your new password and gives you a new recovery code.': 'Bu hesabı koruyup yeniden başlayabilirsin: hesaptaki tüm defterler, sayfalar ve fotoğraflar kalıcı olarak silinir, yeni şifren ayarlanır ve yeni bir kurtarma kodu alırsın.',
+  'I understand that my current journals and photos will be permanently deleted and cannot be recovered.':
+      'Mevcut defterlerimin ve fotoğraflarımın kalıcı olarak silineceğini ve kurtarılamayacağını anlıyorum.',
+  'Type {word} to confirm': 'Onaylamak için {word} yaz',
+  'Starting over…': 'Baştan başlanıyor…',
+  'Delete everything and start over': 'Her şeyi sil ve baştan başla',
+  'Forgot password?': 'Şifremi unuttum',
+  'Enter your email first.': 'Önce e-posta adresini gir.',
+  'If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Pin & Paper recovery code.': 'Bu e-posta için bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gereksiz posta klasörünü de kontrol et. Bağlantıyı genellikle kullandığın tarayıcıda aç: defter anahtarın orada hâlâ kayıtlı olabilir. Değilse Pin & Paper kurtarma kodun gerekecek.',
+  'Your recovery code is never stored, so it cannot be shown again. You can create a new one at any time: the old code stops working, and your journals stay as they are.': 'Kurtarma kodun hiçbir yerde saklanmaz, bu yüzden yeniden gösterilemez. İstediğin zaman yeni bir kod oluşturabilirsin: eski kod çalışmaz olur, defterlerin olduğu gibi kalır.',
+  'Creating…': 'Oluşturuluyor…',
+  'Create a new recovery code': 'Yeni kurtarma kodu oluştur',
+  'Save a recovery code': 'Bir kurtarma kodu kaydet',
+  'You have not confirmed saving your recovery code. Without it, a forgotten password means losing your journals. Create a new one and keep it safe.': 'Kurtarma kodunu kaydettiğini onaylamadın. Kod olmadan, unutulan bir şifre defterlerini kaybetmek demek. Yeni bir kod oluştur ve güvenle sakla.',
+  'Create recovery code': 'Kurtarma kodu oluştur',
+  'Good places: a password manager, or written down and kept at home. Avoid keeping it only on this phone.':
+      'İyi yerler: bir şifre yöneticisi ya da yazıp evde sakladığın bir kâğıt. Yalnızca bu telefonda tutma.',
+  'I saved my recovery code somewhere safe outside this phone.':
+      'Kurtarma kodumu bu telefonun dışında güvenli bir yere kaydettim.',
+  'Create a new code. The old one stops working.': 'Yeni bir kod oluştur. Eskisi çalışmaz olur.',
   // Errors shared with the web (lib/i18n.ts)
   'Your encrypted storage is full (250 MB). Remove unused journals or reduce page content before adding more images.': 'Şifreli depolaman dolu (250 MB). Yeni görsel eklemeden önce kullanmadığın defterleri kaldır veya sayfa içeriğini azalt.',
   'This page is too large to save. Move some content to another page and try again.':

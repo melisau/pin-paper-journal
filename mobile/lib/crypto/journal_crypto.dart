@@ -200,6 +200,23 @@ Future<JournalKey> unwrapJournalKey(JournalKey master, Map<String, dynamic> wrap
 /// again with a new password.
 Future<({JournalKey masterKey, Map<String, dynamic> wrappedByPassword})> rewrapAccountKeyWithRecovery(
     Map<String, dynamic> wrappedByRecovery, String recoveryCode, String newPassword) async {
-  final master = await unwrapKey(wrappedByRecovery, recoveryCode.trim());
+  final master = await unwrapKey(wrappedByRecovery, normalizeRecoveryCode(recoveryCode));
   return (masterKey: master, wrappedByPassword: await wrapKey(master, newPassword));
+}
+
+/// Removes the spaces and line breaks people add when they copy or write the
+/// code down (web: normalizeRecoveryCode).
+String normalizeRecoveryCode(String code) => code.replaceAll(RegExp(r'\s+'), '');
+
+/// Groups of four for reading and writing down (web: formatRecoveryCode).
+String formatRecoveryCode(String code) {
+  final raw = normalizeRecoveryCode(code);
+  return [for (var i = 0; i < raw.length; i += 4) raw.substring(i, i + 4 > raw.length ? raw.length : i + 4)].join(' ');
+}
+
+/// A fresh recovery code and its wrap of the existing master key
+/// (web: createRecoveryWrap).
+Future<({String recoveryCode, Map<String, dynamic> wrappedByRecovery})> createRecoveryWrap(JournalKey master) async {
+  final code = createRecoveryCode();
+  return (recoveryCode: code, wrappedByRecovery: await wrapKey(master, code));
 }

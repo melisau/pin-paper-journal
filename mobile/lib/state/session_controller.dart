@@ -24,6 +24,13 @@ enum SessionStatus { starting, signedOut, locked, unlocked }
 
 const onboardingKey = 'pin-paper-onboarding:v1';
 
+/// Set while a recovery code was shown but its saving not confirmed (web:
+/// lib/recovery-reminder.ts uses the same name in localStorage).
+String recoveryUnconfirmedKey(String userId) => 'pin-paper-recovery-unconfirmed:$userId';
+
+/// The confirmation word for the lost-code reset, as on the web.
+String resetConfirmWord(AppLanguage language) => language == AppLanguage.tr ? 'SİL' : 'DELETE';
+
 class SessionController extends ChangeNotifier {
   SessionController(this.client, {LocalStore? localStore})
     : keys = KeyService(client),
@@ -43,6 +50,9 @@ class SessionController extends ChangeNotifier {
   SessionStatus status = SessionStatus.starting;
   JournalKey? _masterKey;
   String? pendingRecoveryCode;
+
+  /// A recovery code was shown on this device but saving it was not confirmed.
+  bool recoveryUnconfirmed = false;
   ThemeMode themeMode = ThemeMode.system;
   AppLanguage language = AppLanguage.en;
   bool highSecurity = false;
@@ -98,6 +108,7 @@ class SessionController extends ChangeNotifier {
     } else {
       _masterKey = await keys.restore(user.id);
       status = _masterKey == null ? SessionStatus.locked : SessionStatus.unlocked;
+      recoveryUnconfirmed = prefs.getString(recoveryUnconfirmedKey(user.id)) != null;
     }
     notifyListeners();
   }
@@ -113,10 +124,74 @@ class SessionController extends ChangeNotifier {
     if (id == null) return 'Sign in';
     final result = await keys.unlockWithPassword(id, password);
     _masterKey = result.masterKey;
-    pendingRecoveryCode = result.newRecoveryCode;
+    if (result.newRecoveryCode != null) {
+      await _showRecoveryCode(id, result.newRecoveryCode!);
+    } else {
+      recoveryUnconfirmed = (await SharedPreferences.getInstance()).getString(recoveryUnconfirmedKey(id)) != null;
+    }
     status = SessionStatus.unlocked;
     notifyListeners();
     return null;
+  }
+
+  Future<void> _showRecoveryCode(String userId, String code) async {
+    pendingRecoveryCode = code;
+    recoveryUnconfirmed = true;
+    await (await SharedPreferences.getInstance()).setString(
+      recoveryUnconfirmedKey(userId),
+      DateTime.now().toUtc().toIso8601String(),
+    );
+  }
+
+  /// Sends the password-reset email. The link opens the web recovery page,
+  /// which also offers the lost-code reset.
+  Future<void> sendPasswordReset(String email) async {
+    final redirect = AppConfig.authRedirectUrl;
+    await client.auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: redirect.isEmpty ? null : '$redirect?next=/account/recovery',
+    );
+  }
+
+  /// Settings: replaces the recovery code after checking the password. The
+  /// new code is shown by the app like the first one.
+  Future<void> rotateRecoveryCode(String password) async {
+    final id = userId, mail = email;
+    if (id == null || mail == null) throw JournalException('Sign in');
+    try {
+      await client.auth.signInWithPassword(email: mail, password: password);
+    } on AuthException {
+      throw WrongPasswordException();
+    }
+    final code = await keys.rotateRecoveryCode(id, password);
+    await _showRecoveryCode(id, code);
+    notifyListeners();
+  }
+
+  /// No recovery code: with the person's explicit confirmation, sets the new
+  /// password, deletes every journal and photo (they can never be opened
+  /// again) and starts a fresh encrypted vault on the same account. Each step
+  /// can be retried after a failure (web: startFreshVault).
+  Future<void> startFreshVault({required String email, String? currentPassword, required String newPassword}) async {
+    if (userId == null) {
+      await client.auth.signInWithPassword(email: email.trim(), password: currentPassword ?? '');
+    }
+    final id = userId!;
+    try {
+      await client.auth.updateUser(UserAttributes(password: newPassword));
+    } on AuthException catch (error) {
+      // A retry with the same new password is fine.
+      if (error.code != 'same_password') rethrow;
+    }
+    await AccountRepository(client, journals).deleteAllEncryptedContent(id);
+    journals.clearKeys();
+    assets.clearMemory();
+    await local.clearUser(id);
+    final result = await keys.startFreshVault(id, newPassword);
+    _masterKey = result.masterKey;
+    await _showRecoveryCode(id, result.newRecoveryCode!);
+    status = SessionStatus.unlocked;
+    notifyListeners();
   }
 
   Future<void> signUp(String email, String password) async {
@@ -143,9 +218,12 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void acknowledgeRecoveryCode() {
+  Future<void> acknowledgeRecoveryCode() async {
     pendingRecoveryCode = null;
+    recoveryUnconfirmed = false;
     notifyListeners();
+    final id = userId;
+    if (id != null) await (await SharedPreferences.getInstance()).remove(recoveryUnconfirmedKey(id));
   }
 
   Future<void> signOut() async {
@@ -177,6 +255,7 @@ class SessionController extends ChangeNotifier {
     journals.clearKeys();
     assets.clearMemory();
     pendingRecoveryCode = null;
+    recoveryUnconfirmed = false;
     status = signedOut ? SessionStatus.signedOut : SessionStatus.locked;
     notifyListeners();
   }

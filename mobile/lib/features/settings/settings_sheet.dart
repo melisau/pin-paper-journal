@@ -55,6 +55,14 @@ class _SettingsSheet extends StatelessWidget {
               value: session.highSecurity,
               onChanged: session.setHighSecurity,
             ),
+            ListTile(
+              key: const ValueKey('recovery-code-settings'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.key_outlined),
+              title: Text(context.t('Recovery code')),
+              subtitle: Text(context.t('Create a new code. The old one stops working.')),
+              onTap: () => showNewRecoveryCodeDialog(context),
+            ),
             const Divider(),
             const SizedBox(height: Space.s1),
             OutlinedButton.icon(
@@ -78,6 +86,98 @@ class _SettingsSheet extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Asks for the password, then replaces the recovery code. The app then shows
+/// the new code on the save screen (web: /account/recovery-code).
+Future<void> showNewRecoveryCodeDialog(BuildContext context) async {
+  final created = await showDialog<bool>(context: context, builder: (_) => const _NewRecoveryCodeDialog());
+  if (created == true && context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+}
+
+class _NewRecoveryCodeDialog extends StatefulWidget {
+  const _NewRecoveryCodeDialog();
+
+  @override
+  State<_NewRecoveryCodeDialog> createState() => _NewRecoveryCodeDialogState();
+}
+
+class _NewRecoveryCodeDialogState extends State<_NewRecoveryCodeDialog> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    final session = SessionScope.read(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await session.rotateRecoveryCode(_password.text);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = friendlyError(context, e);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: Text(context.t('Recovery code')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.t(
+                'Your recovery code is never stored, so it cannot be shown again. You can create a new one at any time: the old code stops working, and your journals stay as they are.',
+              ),
+            ),
+            const SizedBox(height: Space.s2),
+            TextField(
+              key: const ValueKey('recovery-password'),
+              controller: _password,
+              obscureText: true,
+              enabled: !_busy,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(labelText: context.t('Password')),
+              onChanged: (_) => setState(() {}),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.s1),
+              Text(
+                _error!,
+                key: const ValueKey('recovery-error'),
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context, false), child: Text(context.t('Cancel'))),
+        FilledButton(
+          key: const ValueKey('recovery-submit'),
+          onPressed: _busy || _password.text.isEmpty ? null : _create,
+          child: Text(context.t(_busy ? 'Creating…' : 'Create a new recovery code')),
+        ),
+      ],
     );
   }
 }

@@ -22,6 +22,11 @@ class FakeBackend {
   bool accountDeleted = false;
   bool wrongPassword = false;
 
+  /// The account's `user_key_bundles` row, as stored.
+  Map<String, dynamic>? keyBundle;
+  String? authPassword;
+  final resetEmails = <Map<String, dynamic>>[];
+
   late final SupabaseClient client = SupabaseClient(
     'https://example.supabase.co',
     'sb_publishable_test',
@@ -33,6 +38,15 @@ class FakeBackend {
 
   http.Response _json(Object? body, [int status = 200]) =>
       http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+
+  static const _user = {
+    'id': testUserId,
+    'aud': 'authenticated',
+    'email': 'melis@example.com',
+    'app_metadata': {},
+    'user_metadata': {},
+    'created_at': '2026-01-01T00:00:00Z',
+  };
 
   http.Response _handle(http.Request request) {
     final path = request.url.path;
@@ -53,17 +67,28 @@ class FakeBackend {
         'token_type': 'bearer',
         'expires_in': 3600,
         'refresh_token': 'r',
-        'user': {
-          'id': testUserId,
-          'aud': 'authenticated',
-          'email': 'melis@example.com',
-          'app_metadata': {},
-          'user_metadata': {},
-          'created_at': '2026-01-01T00:00:00Z',
-        },
+        'user': _user,
       });
     }
     if (path == '/auth/v1/logout') return _json(null, 204);
+    if (path == '/auth/v1/user' && request.method == 'PUT') {
+      authPassword = (jsonDecode(request.body) as Map)['password'] as String?;
+      return _json(_user);
+    }
+    if (path == '/auth/v1/recover') {
+      resetEmails.add({...Map<String, dynamic>.from(jsonDecode(request.body) as Map), 'query': request.url.query});
+      return _json({});
+    }
+    if (path == '/rest/v1/user_key_bundles') {
+      if (request.method == 'GET') {
+        final single = request.headers['Accept']?.contains('vnd.pgrst.object') ?? false;
+        return single ? _json(keyBundle) : _json(keyBundle == null ? [] : [keyBundle]);
+      }
+      final body = jsonDecode(request.body);
+      final row = Map<String, dynamic>.from((body is List ? body.first : body) as Map);
+      keyBundle = request.method == 'PATCH' ? {...?keyBundle, ...row} : row;
+      return _json(null, 201);
+    }
     if (path == '/rest/v1/rpc/delete_encrypted_journal_with_cleanup') {
       final id = (jsonDecode(request.body) as Map)['p_journal_id'] as String;
       journals.removeWhere((j) => j['id'] == id);

@@ -55,8 +55,10 @@ lib/
 
 ## What works
 
-- Sign in, sign up, unlock, recovery code (shown once on first key setup) and
-  recovery-code password reset. Key bundle is shared with the web.
+- Sign in, sign up, unlock, recovery code (shown once on first key setup,
+  with a save step), recovery-code password reset, forgot-password email,
+  new recovery code from Settings and the "I don't have my recovery code"
+  fresh start (SHARED_CONTRACT §3.1). Key bundle is shared with the web.
 - Master key kept in Keychain / Keystore; high-security mode asks every time.
 - Journal library with covers, create, rename, delete (with Storage cleanup),
   storage use against the 250 MB allowance.

@@ -10,6 +10,7 @@ import { formatStorage, type StorageUsage } from "@/lib/storage-usage";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 import { LibraryLoadingBooks } from "@/components/library-loading-books";
 import type { PendingAssetDeletion } from "@/lib/journal-repository";
+import { RecoveryReminder } from "@/components/recovery-reminder";
 
 export type { Book } from "@/lib/journal-model";
 
@@ -110,7 +111,8 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       <div><strong>{t("Encrypted storage")}</strong><span>{formatStorage(storageUsage.usedBytes)} {t("of")} {formatStorage(storageUsage.quotaBytes)}</span></div>
       <progress value={storageUsage.usedBytes} max={storageUsage.quotaBytes}/>
     </section>}
-    {onSignOut && <p className="library-account-links"><Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
+    {onSignOut && <p className="library-account-links"><Link href="/account/recovery-code">{t("Recovery code")}</Link> · <Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
+    {onSignOut && <RecoveryReminder/>}
     {localMigrationCount > 0 && <section className="migration-card">
       <span><CloudUpload/></span><div><strong>{t("Bring your local journals with you")}</strong><p>{language === "tr" ? `${localMigrationCount} defter şifrelenip özel bulut rafına taşınmaya hazır. Önce parola korumalı bir yedek indirilir; yerel kopyalar korunur.` : `${localMigrationCount} ${localMigrationCount === 1 ? "journal is" : "journals are"} ready to encrypt and move to your private cloud shelf. A password-protected backup downloads first, and the local copies stay untouched.`}</p></div>
       {!migrationPasswordOpen ? <button onClick={() => setMigrationPasswordOpen(true)} disabled={migrationBusy}>{t("Back up & move to cloud")}</button> : <form className="migration-password-form" onSubmit={event => {event.preventDefault();if(migrationPassword.length<10){setMigrationPasswordError(t("Use at least 10 characters for the backup password."));return}if(migrationPassword!==migrationPasswordConfirmation){setMigrationPasswordError(t("The backup passwords do not match."));return}setMigrationPasswordError("");onMigrateLocal?.(migrationPassword);setMigrationPassword("");setMigrationPasswordConfirmation("")}}>
