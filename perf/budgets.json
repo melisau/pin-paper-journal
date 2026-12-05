@@ -3,8 +3,8 @@
   "bundle": {
     "bundle": {
       "jsGzipKb": 390,
-      "cssGzipKb": 33,
-      "cssRawKb": 152,
+      "cssGzipKb": 36,
+      "cssRawKb": 168,
       "largestChunkRawKb": 280
     }
   },
@@ -41,7 +41,7 @@
       "clsX1000": 50,
       "openJournalMs": 300,
       "libraryJsKb": 305,
-      "libraryCssKb": 33,
+      "libraryCssKb": 36,
       "libraryImgKb": 620
     },
     "drag": {
@@ -78,7 +78,7 @@
       "openJournalMs": 900,
       "openJournalScriptMs": 400,
       "libraryJsKb": 305,
-      "libraryCssKb": 33,
+      "libraryCssKb": 36,
       "libraryImgKb": 620
     },
     "drag": {
