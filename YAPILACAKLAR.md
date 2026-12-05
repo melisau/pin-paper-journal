@@ -30,9 +30,9 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Kanıt: components/journal-app.tsx openBook ve queueCloudSync. Eşitleme sonuçları yalnızca syncRequest ile süzülüyor; aktif defter kimliğiyle ayrıca korunmuyor. openBook yüklemeleri için de güncellik kontrolü gerekiyor.
   Tamamlanma: yavaş ağda A defterini kaydedip B'yi açınca A'nın geç yanıtı B'nin görünümünü, fotoğraf referansını veya kayıt durumunu değiştirmez.
 
-- [ ] G03 — Yedeğin eksiksizliğini garanti et.
+- [x] G03 — Yedeğin eksiksizliğini garanti et.
   Kanıt: lib/cloud-backup.ts makeCloudBackup buluttaki sayfaları okur; bekleyen yerel taslakları bu fonksiyonda birleştirmez. lib/page-repository.ts medya yükleme hatasını sayfa üzerinde tutabilir; portablePage boş kaynağı kabul eder.
-  Not (5 Aralık 2026): yedeğin henüz kaydedilmemiş değişiklikleri de alması sıradaki kod işlerinden biri.
+  Durum (6 Aralık 2026): tamamlandı. makeCloudBackup bekleyen yerel taslağı (pendingSync) buluttaki sayfaların yerine alır; açılamayan fotoğraf/çizim varsa yedek hata verir, sessizce başarılı sayılmaz. Testler: tests/cloud-backup.test.ts.
   Tamamlanma: bekleyen çevrimdışı değişiklikler de yedeklenir. Eksik fotoğraf/çizim açıkça bildirilir; eksik yedek sessizce başarılı sayılmaz. Boş test hesabına geri yüklemede içerik ve medya eşleşir.
 
 - [x] G04 — Defter silmeyi yarıda kalmaya dayanıklı yap.

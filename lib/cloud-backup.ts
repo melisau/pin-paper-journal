@@ -2,6 +2,7 @@ import { createEncryptedJournal } from "@/lib/journal-repository";
 import type { Book, PageData } from "@/lib/journal-model";
 import type { EncryptedJournalBackup, JournalBackup } from "@/lib/local-backup";
 import { normalizeVisionGoals } from "@/lib/vision-board";
+import { readCloudDraft } from "@/lib/cloud-drafts";
 import { loadEncryptedPageMedia, loadEncryptedPages, syncEncryptedPages } from "@/lib/page-repository";
 
 async function sourceToDataUrl(source: string) {
@@ -18,6 +19,11 @@ async function sourceToDataUrl(source: string) {
 }
 
 async function portablePage(page: PageData): Promise<PageData> {
+  // A backup that silently drops media would look successful but lose data.
+  const label = page.title || page.pageName || page.id;
+  if (page.photos.some(photo => !photo.src) || (page.drawingAssetId && !page.drawingData)) {
+    throw new Error(`The backup was stopped because a photo or drawing on "${label}" could not be opened.`);
+  }
   const photos = await Promise.all(page.photos.map(async photo => ({ ...photo, src: await sourceToDataUrl(photo.src), assetId: undefined })));
   return { ...page, photos, drawingData: await sourceToDataUrl(page.drawingData), drawingAssetId: undefined };
 }
@@ -26,9 +32,12 @@ export async function makeCloudBackup(books: Book[], masterKey: CryptoKey): Prom
   const journals: Record<string, unknown> = {};
   for (const book of books) {
     const loaded = await loadEncryptedPages(masterKey, book.id);
+    // Edits made offline live in an encrypted local draft until they sync; they are newer than the cloud copy.
+    const draft = await readCloudDraft(book.id, masterKey).catch(() => null);
+    const pending = draft?.pendingSync === true ? draft : null;
     const openedPages = [] as PageData[];
-    for (const page of loaded.pages) openedPages.push(await loadEncryptedPageMedia(masterKey, book.id, page));
-    journals[book.id] = { version: 1, pages: await Promise.all(openedPages.map(portablePage)), theme: "Blush", updatedAt: loaded.updatedAt };
+    for (const page of pending?.pages ?? loaded.pages) openedPages.push(await loadEncryptedPageMedia(masterKey, book.id, page));
+    journals[book.id] = { version: 1, pages: await Promise.all(openedPages.map(portablePage)), theme: "Blush", updatedAt: pending?.updatedAt ?? loaded.updatedAt };
   }
   return { app: "pin-paper-journal", version: 1, exportedAt: new Date().toISOString(), books, journals };
 }
