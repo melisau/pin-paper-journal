@@ -1,0 +1,5 @@
+:root{--background:#efe9df;--foreground:#51463e;--card:#fffdf8;--card-foreground:#51463e;--primary:#9c6868;--primary-foreground:#fff;--secondary:#f5ede5;--secondary-foreground:#51463e;--muted:#f5ede5;--muted-foreground:#8b7c72;--accent:#f5ede5;--accent-foreground:#51463e;--destructive:#b64d4d;--border:#d8ccc0;--input:#d8ccc0;--ring:#9c6868;--radius:.8rem}
+*{box-sizing:border-box}
+body{margin:0;color:#51463e;font-family:Georgia,"Times New Roman",serif;background:#efe9df}
+button,input,textarea{font:inherit}
+main{min-height:100vh;background-color:#efe9df;background-image:radial-gradient(#cabeb2 .7px,transparent .7px);background-size:13px 13px}
