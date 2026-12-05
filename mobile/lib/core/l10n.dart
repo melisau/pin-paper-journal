@@ -149,4 +149,22 @@ const _turkish = <String, String>{
   'Journal': 'Defter',
   'Something went wrong. Check your connection and try again.': 'Bir şeyler ters gitti. Bağlantını kontrol edip yeniden dene.',
   'Done': 'Bitti',
+  // Onboarding
+  'Skip': 'Atla',
+  'Next': 'İleri',
+  'Back': 'Geri',
+  'I already have an account': 'Zaten hesabım var',
+  'Your memories, on paper again': 'Anıların yeniden kâğıtta',
+  'A digital bullet journal that feels like real paper, with pages, washi tape and covers you choose.':
+      'Gerçek kâğıt hissi veren dijital bir bullet journal: sayfalar, washi bantlar ve senin seçtiğin kapaklar.',
+  'Pin photos, stickers and little joys': 'Fotoğraf, çıkartma ve küçük mutluluklar',
+  'Add photos and stickers, pick a template for your day and keep a list of the little joys.':
+      'Fotoğraf ve çıkartma ekle, gününe uygun bir şablon seç, küçük mutluluklarını not et.',
+  'Dream it, then pin it': 'Hayal et, panoya iğnele',
+  'Build a vision board with goal cards, collage layouts and affirmations on a cork board.':
+      'Hedef kartları, kolaj düzenleri ve olumlamalarla mantar panoda kendi vision board\'unu oluştur.',
+  'Only you can read it': 'Sadece sen okuyabilirsin',
+  'Every page is encrypted on your device before it is saved. One account on web and mobile.':
+      'Her sayfa kaydedilmeden önce cihazında şifrelenir. Web ve mobilde tek hesap.',
+  'Step {current} of {total}': 'Adım {current} / {total}',
 };

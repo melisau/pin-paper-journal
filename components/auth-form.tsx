@@ -19,10 +19,10 @@ function initialMessage(authIssue?: string, callbackError?: string) {
   return "";
 }
 
-export default function AuthForm({ authIssue, callbackError }: { authIssue?: string; callbackError?: string }) {
+export default function AuthForm({ authIssue, callbackError, initialMode = "signin" }: { authIssue?: string; callbackError?: string; initialMode?: "signin" | "signup" }) {
   const router = useRouter();
   const { t } = useLanguage();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState(() => initialMessage(authIssue, callbackError));

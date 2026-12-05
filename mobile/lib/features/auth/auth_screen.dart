@@ -15,7 +15,10 @@ String? validatePassword(BuildContext context, String? value) =>
     (value ?? '').length >= 8 ? null : context.t('Use at least 8 characters.');
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.initialSignup = false});
+
+  /// Opens on "Create account" (chosen at the end of the intro).
+  final bool initialSignup;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -25,7 +28,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _signup = false;
+  late bool _signup = widget.initialSignup;
   bool _busy = false;
   bool _obscure = true;
   String? _message;

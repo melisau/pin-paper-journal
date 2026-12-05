@@ -21,6 +21,8 @@ import '../data/page_repository.dart';
 
 enum SessionStatus { starting, signedOut, locked, unlocked }
 
+const onboardingKey = 'pin-paper-onboarding:v1';
+
 class SessionController extends ChangeNotifier {
   SessionController(this.client, {LocalStore? localStore})
       : keys = KeyService(client),
@@ -43,6 +45,12 @@ class SessionController extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   AppLanguage language = AppLanguage.en;
   bool highSecurity = false;
+
+  /// False until the intro screens were finished or skipped once.
+  bool onboardingDone = true;
+
+  /// Which form the auth screen opens with after the intro.
+  bool authStartsWithSignup = false;
   StreamSubscription<AuthState>? _authSub;
 
   String? get userId => _testUserId ?? client.auth.currentUser?.id;
@@ -74,6 +82,7 @@ class SessionController extends ChangeNotifier {
     language = savedLanguage == 'tr' || (savedLanguage == null && PlatformDispatcher.instance.locale.languageCode == 'tr')
         ? AppLanguage.tr
         : AppLanguage.en;
+    onboardingDone = prefs.getBool(onboardingKey) ?? false;
     highSecurity = await keys.isHighSecurity();
     _authSub = client.auth.onAuthStateChange.listen((event) {
       if (event.event == AuthChangeEvent.signedOut) _lock(signedOut: true);
@@ -154,6 +163,14 @@ class SessionController extends ChangeNotifier {
     } else {
       await prefs.setString('pin-paper-theme:v1', mode == ThemeMode.dark ? 'dark' : 'light');
     }
+  }
+
+  /// Remembers that the intro was seen, so it is shown only on first launch.
+  Future<void> completeOnboarding({required bool signup}) async {
+    onboardingDone = true;
+    authStartsWithSignup = signup;
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setBool(onboardingKey, true);
   }
 
   Future<void> setLanguage(AppLanguage value) async {
