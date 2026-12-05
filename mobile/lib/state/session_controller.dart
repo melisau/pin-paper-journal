@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/config.dart';
 import '../core/l10n.dart';
 import '../crypto/journal_crypto.dart';
+import '../data/account_repository.dart';
 import '../data/asset_repository.dart';
 import '../data/errors.dart';
 import '../data/journal_repository.dart';
@@ -25,10 +26,10 @@ const onboardingKey = 'pin-paper-onboarding:v1';
 
 class SessionController extends ChangeNotifier {
   SessionController(this.client, {LocalStore? localStore})
-      : keys = KeyService(client),
-        journals = JournalRepository(client),
-        assets = AssetRepository(client),
-        local = localStore ?? LocalStore() {
+    : keys = KeyService(client),
+      journals = JournalRepository(client),
+      assets = AssetRepository(client),
+      local = localStore ?? LocalStore() {
     pages = PageRepository(client, assets);
   }
 
@@ -55,16 +56,19 @@ class SessionController extends ChangeNotifier {
 
   String? get userId => _testUserId ?? client.auth.currentUser?.id;
   String? _testUserId;
+  String? _testEmail;
 
   /// Opens the session without Supabase Auth (widget tests and previews).
   @visibleForTesting
-  void debugUnlock(String userId, JournalKey key) {
+  void debugUnlock(String userId, JournalKey key, {String? email}) {
     _testUserId = userId;
+    _testEmail = email;
     _masterKey = key;
     status = SessionStatus.unlocked;
     notifyListeners();
   }
-  String? get email => client.auth.currentUser?.email;
+
+  String? get email => _testEmail ?? client.auth.currentUser?.email;
   JournalKey get masterKey {
     final key = _masterKey;
     if (key == null) throw JournalException('Your encryption key is locked. Sign in again to unlock your journals.');
@@ -79,7 +83,8 @@ class SessionController extends ChangeNotifier {
       _ => ThemeMode.system,
     };
     final savedLanguage = prefs.getString('pin-paper-language');
-    language = savedLanguage == 'tr' || (savedLanguage == null && PlatformDispatcher.instance.locale.languageCode == 'tr')
+    language =
+        savedLanguage == 'tr' || (savedLanguage == null && PlatformDispatcher.instance.locale.languageCode == 'tr')
         ? AppLanguage.tr
         : AppLanguage.en;
     onboardingDone = prefs.getBool(onboardingKey) ?? false;
@@ -124,7 +129,12 @@ class SessionController extends ChangeNotifier {
 
   /// Signs in with the email and the new password after the recovery code
   /// has opened the key (the password itself is changed in [KeyService.recover]).
-  Future<void> recover({required String email, required String currentPassword, required String recoveryCode, required String newPassword}) async {
+  Future<void> recover({
+    required String email,
+    required String currentPassword,
+    required String recoveryCode,
+    required String newPassword,
+  }) async {
     if (client.auth.currentUser == null) {
       await client.auth.signInWithPassword(email: email.trim(), password: currentPassword);
     }
@@ -142,6 +152,23 @@ class SessionController extends ChangeNotifier {
     final id = userId;
     if (id != null) await keys.forget(id);
     await client.auth.signOut();
+    _lock(signedOut: true);
+  }
+
+  /// Permanently deletes the account after re-checking [password], then
+  /// forgets everything stored on this device.
+  Future<void> deleteAccount(String password) async {
+    final id = userId;
+    await AccountRepository(client, journals).deleteOwnAccount(password, userId: id, email: email);
+    if (id != null) {
+      await keys.forget(id);
+      await local.clearUser(id);
+    }
+    try {
+      await client.auth.signOut();
+    } catch (_) {
+      // The user row is already gone; the local session is cleared below.
+    }
     _lock(signedOut: true);
   }
 
@@ -197,7 +224,7 @@ class SessionController extends ChangeNotifier {
 /// Makes the session available to every screen.
 class SessionScope extends InheritedNotifier<SessionController> {
   const SessionScope({super.key, required SessionController controller, required super.child})
-      : super(notifier: controller);
+    : super(notifier: controller);
 
   static SessionController of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SessionScope>()!.notifier!;
@@ -214,6 +241,8 @@ String friendlyError(BuildContext context, Object error) {
     JournalStorageLimitException(:final message) => message,
     JournalCryptoException(:final message) => message,
     PasswordNoLongerOpensKey() => error.toString(),
+    WrongPasswordException() => error.toString(),
+    AccountCleanupException() => error.toString(),
     JournalSyncConflictException() => syncConflictMessage,
     _ => 'Something went wrong. Check your connection and try again.',
   };

@@ -32,14 +32,12 @@ String displayPageName(BuildContext context, String name) {
 
 const _turkish = <String, String>{
   // Errors shared with the web (lib/i18n.ts)
-  'Your encrypted storage is full (250 MB). Remove unused journals or reduce page content before adding more images.':
-      'Şifreli depolaman dolu (250 MB). Yeni görsel eklemeden önce kullanmadığın defterleri kaldır veya sayfa içeriğini azalt.',
+  'Your encrypted storage is full (250 MB). Remove unused journals or reduce page content before adding more images.': 'Şifreli depolaman dolu (250 MB). Yeni görsel eklemeden önce kullanmadığın defterleri kaldır veya sayfa içeriğini azalt.',
   'This page is too large to save. Move some content to another page and try again.':
       'Bu sayfa kaydedilemeyecek kadar büyük. İçeriğin bir kısmını başka sayfaya taşı ve yeniden dene.',
   'This group of pages is too large to save at once. Save fewer pages at a time.':
       'Bu sayfa grubu tek seferde kaydedilemeyecek kadar büyük. Daha az sayfayı aynı anda kaydet.',
-  'This journal changed on another device or tab. Your draft is safe here. Save it as a separate journal to keep both versions.':
-      'Bu defter başka bir cihazda veya sekmede değişti. Taslağın bu cihazda güvende. İki sürümü de korumak için taslağını ayrı bir defter olarak kaydet.',
+  'This journal changed on another device or tab. Your draft is safe here. Save it as a separate journal to keep both versions.': 'Bu defter başka bir cihazda veya sekmede değişti. Taslağın bu cihazda güvende. İki sürümü de korumak için taslağını ayrı bir defter olarak kaydet.',
   'Keep both versions': 'İki sürümü de koru',
   'Save draft as a separate journal': 'Taslağı ayrı defter olarak kaydet',
   'Separate copy': 'Ayrı kopya',
@@ -49,8 +47,7 @@ const _turkish = <String, String>{
   'Images must be 10 MB or smaller.': 'Görseller en fazla 10 MB olabilir.',
   'This image format could not be opened. Try a JPG, PNG, or WebP image.':
       'Bu görsel biçimi açılamadı. JPG, PNG veya WebP bir görsel dene.',
-  'Your account password is valid, but it no longer opens the journal encryption key. Use your recovery code to reconnect it.':
-      'Hesap şifren doğru, ancak artık defter şifreleme anahtarını açmıyor. Yeniden bağlamak için kurtarma kodunu kullan.',
+  'Your account password is valid, but it no longer opens the journal encryption key. Use your recovery code to reconnect it.': 'Hesap şifren doğru, ancak artık defter şifreleme anahtarını açmıyor. Yeniden bağlamak için kurtarma kodunu kullan.',
   'That recovery code does not match this account.': 'Bu kurtarma kodu bu hesapla eşleşmiyor.',
   // Auth
   'Sign in': 'Giriş yap',
@@ -71,6 +68,16 @@ const _turkish = <String, String>{
       'Şifreleme anahtarını bu cihazda açmak için şifreni gir.',
   'Unlock': 'Kilidi aç',
   'Sign out': 'Çıkış yap',
+  'Delete account': 'Hesabı sil',
+  'Delete your account': 'Hesabını sil',
+  'This permanently deletes your account, every journal, every page and every photo stored in Pin & Paper. It cannot be undone and we cannot recover it for you.': 'Bu işlem hesabını ve Pin & Paper\'da saklanan tüm defter, sayfa ve fotoğrafları kalıcı olarak siler. Geri alınamaz ve senin için de kurtaramayız.',
+  'I understand that this permanently deletes everything and cannot be undone.':
+      'Bunun her şeyi kalıcı olarak sildiğini ve geri alınamayacağını anlıyorum.',
+  'Delete my account permanently': 'Hesabımı kalıcı olarak sil',
+  'Deleting…': 'Siliniyor…',
+  'That password is not correct.': 'Bu şifre doğru değil.',
+  'Some photos could not be removed yet. Nothing else was lost; please try again in a moment.':
+      'Bazı fotoğraflar henüz kaldırılamadı. Başka bir şey kaybolmadı; birazdan yeniden dene.',
   'Save your recovery code': 'Kurtarma kodunu sakla',
   'This code is the only way to open your journals if you forget your password. We cannot show it again.':
       'Şifreni unutursan defterlerini açmanın tek yolu bu kod. Bir daha gösteremeyiz.',
@@ -147,7 +154,8 @@ const _turkish = <String, String>{
   'Photo could not be opened': 'Fotoğraf açılamadı',
   'Cloud sync could not finish. Your local draft is safe.': 'Bulut eşitlemesi tamamlanamadı. Yerel taslağın güvende.',
   'Journal': 'Defter',
-  'Something went wrong. Check your connection and try again.': 'Bir şeyler ters gitti. Bağlantını kontrol edip yeniden dene.',
+  'Something went wrong. Check your connection and try again.':
+      'Bir şeyler ters gitti. Bağlantını kontrol edip yeniden dene.',
   'Done': 'Bitti',
   // Onboarding
   'Skip': 'Atla',

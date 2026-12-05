@@ -18,6 +18,9 @@ class FakeBackend {
   final pages = <String, List<Map<String, dynamic>>>{};
   final revisions = <String, int>{};
   int conflictsToRaise = 0;
+  final calls = <String>[];
+  bool accountDeleted = false;
+  bool wrongPassword = false;
 
   late final SupabaseClient client = SupabaseClient(
     'https://example.supabase.co',
@@ -33,6 +36,7 @@ class FakeBackend {
 
   http.Response _handle(http.Request request) {
     final path = request.url.path;
+    calls.add('${request.method} $path');
     if (path == '/rest/v1/journals' && request.method == 'GET') {
       final id = request.url.queryParameters['id']?.replaceFirst('eq.', '');
       final rows = id == null ? journals : journals.where((j) => j['id'] == id).toList();
@@ -40,8 +44,41 @@ class FakeBackend {
       return _json(single ? rows.first : rows);
     }
     if (path == '/rest/v1/journals' && request.method == 'PATCH') return _json(null, 204);
+    if (path == '/auth/v1/token') {
+      if (wrongPassword) {
+        return _json({'error': 'invalid_grant', 'error_description': 'Invalid login credentials'}, 400);
+      }
+      return _json({
+        'access_token': 'a.b.c',
+        'token_type': 'bearer',
+        'expires_in': 3600,
+        'refresh_token': 'r',
+        'user': {
+          'id': testUserId,
+          'aud': 'authenticated',
+          'email': 'melis@example.com',
+          'app_metadata': {},
+          'user_metadata': {},
+          'created_at': '2026-01-01T00:00:00Z',
+        },
+      });
+    }
+    if (path == '/auth/v1/logout') return _json(null, 204);
+    if (path == '/rest/v1/rpc/delete_encrypted_journal_with_cleanup') {
+      final id = (jsonDecode(request.body) as Map)['p_journal_id'] as String;
+      journals.removeWhere((j) => j['id'] == id);
+      return _json(null);
+    }
+    if (path == '/rest/v1/pending_journal_asset_deletions') return _json([]);
+    if (path.startsWith('/storage/v1/object/list/')) return _json([]);
+    if (path == '/rest/v1/rpc/delete_own_account') {
+      accountDeleted = true;
+      return _json(null, 204);
+    }
     if (path == '/rest/v1/rpc/encrypted_storage_usage') {
-      return _json([{'used_bytes': 18 * 1024 * 1024, 'quota_bytes': 250 * 1024 * 1024}]);
+      return _json([
+        {'used_bytes': 18 * 1024 * 1024, 'quota_bytes': 250 * 1024 * 1024},
+      ]);
     }
     if (path == '/rest/v1/rpc/load_encrypted_journal_snapshot') {
       final id = (jsonDecode(request.body) as Map)['p_journal_id'] as String;
@@ -71,13 +108,19 @@ class FakeBackend {
     });
     pages[book.id] = [
       for (var i = 0; i < content.length; i++)
-        {'id': content[i].id, 'position': i, 'encrypted_payload': await encryptJson(content[i].toPayload(), bundle.journalKey), 'updated_at': ''},
+        {
+          'id': content[i].id,
+          'position': i,
+          'encrypted_payload': await encryptJson(content[i].toPayload(), bundle.journalKey),
+          'updated_at': '',
+        },
     ];
     revisions[book.id] = revision;
   }
 
   SessionController session(JournalKey master) {
     final dir = Directory.systemTemp.createTempSync('pin-paper-widget');
-    return SessionController(client, localStore: LocalStore(dir))..debugUnlock(testUserId, master);
+    return SessionController(client, localStore: LocalStore(dir))
+      ..debugUnlock(testUserId, master, email: 'melis@example.com');
   }
 }
