@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Journal images are local data URLs; Next Image cannot optimize them. */
+import { showUserText } from "@/lib/default-content";
 import { memo, type Dispatch, type SetStateAction } from "react";
 import { Images, LockKeyhole } from "lucide-react";
 import { useLanguage } from "@/components/language-switcher";
@@ -175,7 +176,7 @@ export const FreeTextLayer = memo(function FreeTextLayer({
       key={text.id}
       aria-label={t("Free text box")}
       className={`free-text ${selected === text.id ? "selected" : ""} ${text.locked ? "locked" : ""}`}
-      value={t(text.text)}
+      value={showUserText(t, text.text)}
       readOnly={readingMode}
       tabIndex={readingMode ? -1 : 0}
       onChange={(e) =>
@@ -244,13 +245,13 @@ export const JoyCard = memo(function JoyCard({
           if (!readingMode) beginDrag(e, "joy", 0);
         }}
       >
-        {t(title || "notes")}
+        {showUserText(t, title || "notes")}
       </b>
       {joys.map((j) => (
         <div className="joy-row" key={j.id}>
           <input
-            value={t(j.text)}
-            title={t(j.text)}
+            value={showUserText(t, j.text)}
+            title={showUserText(t, j.text)}
             style={{ color: textColor }}
             className={j.done ? "done" : ""}
             readOnly={readingMode}
@@ -263,7 +264,7 @@ export const JoyCard = memo(function JoyCard({
           />
           <button
             className="remove-joy"
-            aria-label={`${t("Delete")} ${t(j.text)}`}
+            aria-label={`${t("Delete")} ${showUserText(t, j.text)}`}
             onClick={() => setJoys((a) => a.filter((x) => x.id !== j.id))}
           >
             ×

@@ -1,5 +1,6 @@
 "use client";
 
+import { showUserText } from "@/lib/default-content";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -145,9 +146,9 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
         <button onClick={onCreate}><Plus/> {t("Create my first journal")}</button>
       </section> : <>
         {books.map((book, index) => <article key={book.id} className="book-card">
-          <button className={`book-cover ${book.tone} ${book.cover ? "preset-cover" : ""} ${book.cover && JOURNAL_COVERS.find(choice => choice.id === book.cover)?.body ? "normalized-cover" : ""}`} style={{ "--tilt": `${index % 2 ? 2 : -2}deg` } as React.CSSProperties} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${t(book.title)}`}>
+          <button className={`book-cover ${book.tone} ${book.cover ? "preset-cover" : ""} ${book.cover && JOURNAL_COVERS.find(choice => choice.id === book.cover)?.body ? "normalized-cover" : ""}`} style={{ "--tilt": `${index % 2 ? 2 : -2}deg` } as React.CSSProperties} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${showUserText(t, book.title)}`}>
             {book.cover && <CoverArtwork cover={JOURNAL_COVERS.find(choice => choice.id === book.cover) ?? JOURNAL_COVERS[0]} className="book-cover-art" sizes="(max-width: 650px) 170px, 190px"/>}
-            <span className="book-band">{t(book.label)}</span><i>✦</i><strong>{t(book.title)}</strong><small>2026</small>
+            <span className="book-band">{showUserText(t, book.label)}</span><i>✦</i><strong>{showUserText(t, book.title)}</strong><small>2026</small>
           </button>
           {libraryEditing && <div className="book-actions">
             {editingId === book.id ? <>
