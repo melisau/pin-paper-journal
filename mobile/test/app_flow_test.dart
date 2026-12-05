@@ -8,6 +8,7 @@ import 'package:pin_paper/core/theme/app_theme.dart';
 import 'package:pin_paper/crypto/journal_crypto.dart';
 import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
+import 'package:pin_paper/features/drawing/drawing_raster.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
@@ -118,5 +119,40 @@ void main() {
     final draft = await tester.runAsync(() => session.local.readDraft(testUserId, journalId, master));
     expect(draft!.pendingSync, isTrue);
     expect((draft.pages.single.joys[1])['done'], isTrue);
+  });
+
+  testWidgets('drawing mode saves a drawing the web can read next to unknown fields', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('start-drawing')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('drawing-surface')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-sticker')), findsNothing);
+
+    final surface = tester.getTopLeft(find.byKey(const ValueKey('drawing-surface')));
+    final gesture = await tester.startGesture(surface + const Offset(60, 120));
+    await gesture.moveBy(const Offset(120, 10));
+    await gesture.moveBy(const Offset(60, 40));
+    await gesture.up();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await tester.pump();
+    await settleSave(tester);
+
+    final key = await session.journals.journalKey(master, journalId);
+    final saved = await tester.runAsync(() => decryptJson(
+        Map<String, dynamic>.from(backend.pages[journalId]!.single['encrypted_payload'] as Map), key));
+    expect(saved['drawingData'], startsWith('data:image/png;base64,'));
+    expect(isValidInlineDrawing(saved['drawingData'] as String), isTrue);
+    expect(saved['visionBoard'], {'web-only': true});
+
+    await tester.tap(find.byKey(const ValueKey('drawing-done')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('drawing-surface')), findsNothing);
+    expect(find.byKey(const ValueKey('add-sticker')), findsOneWidget);
   });
 }

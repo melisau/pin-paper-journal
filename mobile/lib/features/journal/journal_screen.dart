@@ -9,6 +9,8 @@ import '../../data/journal_page.dart';
 import '../../state/journal_controller.dart';
 import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
+import '../drawing/drawing_overlay.dart';
+import '../drawing/drawing_session.dart';
 import 'page_edit_sheet.dart';
 import 'paper_page.dart';
 import 'sticker_sheet.dart';
@@ -27,15 +29,37 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   final _pager = PageController();
   int _index = 0;
   bool _busy = false;
+  bool _drawing = false;
+  late final DrawingSession _pen;
 
   @override
   void initState() {
     super.initState();
     _journal = JournalController(session: SessionScope.read(context), book: widget.book)..open();
+    _pen = DrawingSession(
+      read: () => _index < _journal.pages.length ? _journal.pages[_index].drawingData : null,
+      write: (drawing) => _journal.updatePage(_index, (data) {
+        if (drawing == null) {
+          data.remove('drawingData');
+        } else {
+          data['drawingData'] = drawing;
+        }
+      }),
+      onError: (error) {
+        if (mounted) _snack(context.t('This drawing is too large to save. Keep this page open and simplify the drawing.'));
+      },
+    );
+  }
+
+  void _toggleDrawing(bool on) {
+    _pen.resetHistory();
+    if (on && _index < _journal.pages.length) _pen.fontSize = _journal.pages[_index].fontSize;
+    setState(() => _drawing = on);
   }
 
   @override
   void dispose() {
+    _pen.dispose();
     _journal.dispose();
     _pager.dispose();
     super.dispose();
@@ -239,6 +263,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                     ? const Center(child: CircularProgressIndicator())
                     : PageView.builder(
                         controller: _pager,
+                        physics: _drawing ? const NeverScrollableScrollPhysics() : null,
                         itemCount: pages.length,
                         onPageChanged: (i) => setState(() => _index = i),
                         itemBuilder: (context, i) => Center(
@@ -249,19 +274,23 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                               page: pages[i],
                               index: i,
                               host: this,
-                              editable: !conflict,
+                              editable: !conflict && !_drawing,
+                              overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
                             ),
                           ),
                         ),
                       ),
               ),
-              if (!loading) _PageIndicator(index: _index, count: pages.length, pager: _pager),
-              if (!loading)
+              if (!loading && !_drawing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
+              if (!loading && _drawing)
+                DrawingBar(session: _pen, onDone: () => _toggleDrawing(false))
+              else if (!loading)
                 _Toolbar(
                   enabled: !conflict && !_busy,
                   onWrite: editText,
                   onPhoto: _addPhoto,
                   onSticker: _addSticker,
+                  onDraw: () => _toggleDrawing(true),
                 ),
             ]),
           ),
@@ -368,12 +397,13 @@ class _PageIndicator extends StatelessWidget {
 }
 
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker});
+  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker, required this.onDraw});
 
   final bool enabled;
   final VoidCallback onWrite;
   final VoidCallback onPhoto;
   final VoidCallback onSticker;
+  final VoidCallback onDraw;
 
   @override
   Widget build(BuildContext context) {
@@ -408,6 +438,7 @@ class _Toolbar extends StatelessWidget {
         item(Icons.edit_note_rounded, context.t('Edit page'), onWrite),
         item(Icons.add_photo_alternate_outlined, context.t('Add photo'), onPhoto),
         item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker, key: const ValueKey('add-sticker')),
+        item(Icons.draw_outlined, context.t('Draw'), onDraw, key: const ValueKey('start-drawing')),
       ]),
     );
   }

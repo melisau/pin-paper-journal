@@ -28,12 +28,15 @@ abstract interface class PageHost {
 }
 
 class PaperPage extends StatelessWidget {
-  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true});
+  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay});
 
   final JournalPage page;
   final int index;
   final PageHost host;
   final bool editable;
+
+  /// Drawn above everything and given all touches (drawing mode).
+  final Widget? overlay;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +76,7 @@ class PaperPage extends StatelessWidget {
               if (page.template != 'free' && page.template != 'todo') _templateNotice(context, w, h, scale, ink),
               if (page.joysVisible && page.joys.isNotEmpty) _joys(context, w, h, scale),
               for (final o in objects) o.child,
+              if (overlay != null) Positioned.fill(child: overlay!),
             ]),
           ),
         );
