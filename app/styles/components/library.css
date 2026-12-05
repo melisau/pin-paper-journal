@@ -15,3 +15,6 @@
   .library-screen .backup-actions label { flex-direction: column; gap: 2px; padding: var(--space-1) var(--space-0-5); border-radius: var(--radius-card); }
   .library-screen .backup-action-text { font-size: 11px; }
 }
+
+.library-account-links { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+.library-account-links a { color: inherit; text-decoration: underline; }

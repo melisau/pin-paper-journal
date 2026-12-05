@@ -147,7 +147,7 @@
   .page-finder .mobile-page-actions svg{width:14px}
 }
 /* Final kraft override: map the two halves of the supplied book artwork to the spread. */
-.journal-page.paper-retro, .companion-page.paper-retro{ background-color:transparent!important; background-image:url("/aged-parchment-book.png")!important; background-repeat:no-repeat!important; background-size:200% 100%!important; background-blend-mode:normal!important; border-color:transparent!important; }
+.journal-page.paper-retro, .companion-page.paper-retro{ background-color:transparent!important; background-image:url("/aged-parchment-book.webp")!important; background-repeat:no-repeat!important; background-size:200% 100%!important; background-blend-mode:normal!important; border-color:transparent!important; }
 .book-spread .paper-retro.side-left{ background-position:left center!important; box-shadow:none!important; }
 .book-spread .paper-retro.side-right{ background-position:right center!important; box-shadow:none!important; }
 .book-spread:has(.paper-retro){ filter:none!important; }
