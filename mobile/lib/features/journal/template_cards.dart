@@ -231,7 +231,6 @@ class WeeklyPlan extends StatelessWidget {
         ]),
       ),
     );
-    controller.dispose();
   }
 }
 
@@ -402,5 +401,4 @@ Future<void> showGoalSheet(
       ),
     ),
   );
-  controller.dispose();
 }
