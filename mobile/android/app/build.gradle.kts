@@ -19,7 +19,7 @@ val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
 val hasReleaseSigning = releaseStoreFile != null
 
 android {
-    namespace = "com.pinpaper.journal"
+    namespace = "com.scraply.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -30,7 +30,7 @@ android {
 
     defaultConfig {
         // Fixed once the app is on Google Play: never change it.
-        applicationId = "com.pinpaper.journal"
+        applicationId = "com.scraply.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Both come from `version:` in pubspec.yaml (name+code).

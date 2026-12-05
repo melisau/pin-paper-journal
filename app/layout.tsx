@@ -12,7 +12,7 @@ const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-f
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "Pin & Paper Journal",
+  title: "Scraply",
   description: "A private, encrypted digital journal for memories, photos and little joys.",
 };
 

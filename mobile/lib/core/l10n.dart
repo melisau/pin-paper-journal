@@ -70,7 +70,7 @@ const _turkish = <String, String>{
   'Sign out': 'Çıkış yap',
   'Delete account': 'Hesabı sil',
   'Delete your account': 'Hesabını sil',
-  'This permanently deletes your account, every journal, every page and every photo stored in Pin & Paper. It cannot be undone and we cannot recover it for you.': 'Bu işlem hesabını ve Pin & Paper\'da saklanan tüm defter, sayfa ve fotoğrafları kalıcı olarak siler. Geri alınamaz ve senin için de kurtaramayız.',
+  'This permanently deletes your account, every journal, every page and every photo stored in Scraply. It cannot be undone and we cannot recover it for you.': 'Bu işlem hesabını ve Scraply\'da saklanan tüm defter, sayfa ve fotoğrafları kalıcı olarak siler. Geri alınamaz ve senin için de kurtaramayız.',
   'I understand that this permanently deletes everything and cannot be undone.':
       'Bunun her şeyi kalıcı olarak sildiğini ve geri alınamayacağını anlıyorum.',
   'Delete my account permanently': 'Hesabımı kalıcı olarak sil',

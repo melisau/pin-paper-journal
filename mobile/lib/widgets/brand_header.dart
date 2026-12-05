@@ -21,7 +21,7 @@ class BrandHeader extends StatelessWidget {
               width: Sizes.controlLg, height: Sizes.controlLg, excludeFromSemantics: true),
         ),
         const SizedBox(height: Space.s3),
-        Text('Pin & Paper', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+        Text('Scraply', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
         const SizedBox(height: Space.s1),
         Text(title, style: theme.textTheme.headlineSmall),
         if (subtitle != null) ...[

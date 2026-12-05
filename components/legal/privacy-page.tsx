@@ -17,7 +17,7 @@ const en: Copy = {
   home: "Back to home",
   delete: "Delete your account",
   sections: [
-    { title: "What Pin & Paper is", body: ["Pin & Paper is a private journal for the web and Android. Your account works on both."] },
+    { title: "What Scraply is", body: ["Scraply is a private journal for the web and Android. Your account works on both."] },
     { title: "What we store", body: [
       "Your email address and a password-protected sign-in, handled by our hosting provider Supabase.",
       "Your journals, pages, stickers and photos, stored only in encrypted form. They are encrypted on your device with a key derived from your password before they are uploaded.",
@@ -41,7 +41,7 @@ const tr: Copy = {
   home: "Ana sayfaya dön",
   delete: "Hesabını sil",
   sections: [
-    { title: "Pin & Paper nedir", body: ["Pin & Paper, web ve Android için özel bir günlük defteridir. Hesabın ikisinde de çalışır."] },
+    { title: "Scraply nedir", body: ["Scraply, web ve Android için özel bir günlük defteridir. Hesabın ikisinde de çalışır."] },
     { title: "Neleri saklıyoruz", body: [
       "E-posta adresin ve parolayla korunan girişin; bunu barındırma sağlayıcımız Supabase yönetir.",
       "Defterlerin, sayfaların, çıkartmaların ve fotoğrafların; yalnızca şifreli biçimde. Yüklenmeden önce, parolandan türetilen bir anahtarla cihazında şifrelenir.",
@@ -64,7 +64,7 @@ export function PrivacyPage() {
   return <main className="auth-screen">
     <article className="auth-paper privacy-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
       <p className="privacy-draft" role="note">{copy.draft}</p>
       <h1>{copy.title}</h1>
       <p className="auth-kicker">{copy.updated}</p>

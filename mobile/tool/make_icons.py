@@ -1,4 +1,4 @@
-"""Draws the Pin & Paper icon and writes every size the apps need.
+"""Draws the Scraply icon and writes every size the apps need.
 
 A cream journal page with ruled lines, held by a gold pin, on the sage
 brand colour (app/themes.css --primary #345c4b, dark --primary #d9ba83).

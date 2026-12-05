@@ -1,6 +1,6 @@
 # Releasing the Android app on Google Play
 
-Package name: **com.pinpaper.journal** (fixed forever once uploaded).
+Package name: **com.scraply.app** (fixed forever once uploaded).
 Version: `version:` in `pubspec.yaml`, `name+code`, e.g. `1.0.0+1`. Raise the
 number after `+` for every upload; Play rejects a code it has already seen.
 
@@ -42,7 +42,7 @@ request to prove the release build compiles; that one cannot be uploaded.
 
 ## 3. Play Console checklist (internal testing)
 
-1. Create app → name "Pin & Paper", app, free.
+1. Create app → name "Scraply", app, free.
 2. Testing → Internal testing → create release → keep **Play App Signing**
    on → upload `app-release.aab`.
 3. Add testers (email list or Google Group) and share the opt-in link.
