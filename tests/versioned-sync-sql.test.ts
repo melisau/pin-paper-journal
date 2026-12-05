@@ -54,6 +54,7 @@ describe("versioned sync migration on PostgreSQL", () => {
     await db.exec(await readFile(new URL("../supabase/migrations/007_atomic_journal_deletion.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/008_protect_cleanup_jobs.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/009_close_audit_findings.sql", import.meta.url), "utf8"));
+    await db.exec(await readFile(new URL("../supabase/migrations/011_delta_page_sync.sql", import.meta.url), "utf8"));
   }, 30000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
@@ -113,6 +114,33 @@ describe("versioned sync migration on PostgreSQL", () => {
     await db.exec("set role authenticated");
     await expect(save(0, [[P2, "forged"]])).rejects.toThrow("invalid_page_record");
     expect((await snapshot()).rows[0].snapshot.revision).toBe(0);
+  });
+  describe("delta sync", () => {
+    const delta = (revision: number, changed: Array<[string, string]>, order: string[]) => db.query<{ revision: number }>(
+      "select public.sync_encrypted_pages_delta($1, $2::jsonb, $3::jsonb, $4) as revision",
+      [J, JSON.stringify(changed.map(([id, ciphertext]) => ({ id, encrypted_payload: { ciphertext, iv: "test", version: 1 } }))), JSON.stringify(order), revision]);
+    it("updates only changed pages, keeps unchanged ones, reorders, adds and deletes", async () => {
+      await save(0, [[P1, "one"], [P2, "two"]]);
+      await delta(1, [[P3, "three"]], [P2, P3, P1]);
+      const pages = (await snapshot()).rows[0].snapshot;
+      expect(pages.revision).toBe(2);
+      expect(pages.pages.map(p => [p.id, p.encrypted_payload.ciphertext])).toEqual([[P2, "two"], [P3, "three"], [P1, "one"]]);
+      await delta(2, [[P1, "one edited"]], [P1, P3]);
+      expect((await snapshot()).rows[0].snapshot.pages.map(p => [p.id, p.encrypted_payload.ciphertext])).toEqual([[P1, "one edited"], [P3, "three"]]);
+    });
+    it("rejects a stale revision, unknown unchanged ids, foreign pages and malformed input", async () => {
+      await save(0, [[P1, "one"]]);
+      await expect(delta(0, [], [P1])).rejects.toThrow("journal_revision_conflict");
+      await expect(delta(1, [], [P1, P2])).rejects.toThrow("invalid_page_record");
+      await expect(delta(1, [[P2, "x"]], [P1])).rejects.toThrow("invalid_page_record");
+      await expect(delta(1, [], [P1, P1])).rejects.toThrow("invalid_page_record");
+      await db.exec("reset role");
+      await db.query("insert into public.pages(id,journal_id,owner_id,position,encrypted_payload) values ($1,$2,$3,0,'{}'::jsonb)", [P3, OTHER, B]);
+      await db.exec("set role authenticated");
+      await expect(delta(1, [], [P1, P3])).rejects.toThrow("invalid_page_record");
+      await expect(delta(1, [[P3, "forged"]], [P1, P3])).rejects.toThrow("invalid_page_record");
+      expect((await snapshot()).rows[0].snapshot).toMatchObject({ revision: 1, pages: [{ id: P1, encrypted_payload: { ciphertext: "one" } }] });
+    });
   });
   it("allows explicit journal deletion followed by storage cleanup", async () => {
     await db.query("delete from public.journals where id = $1", [J]);

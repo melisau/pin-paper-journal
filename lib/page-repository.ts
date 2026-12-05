@@ -21,12 +21,20 @@ type PersistedPage = Omit<PageData, "id" | "photos" | "drawingData"> & {
   drawingAssetId?: string;
 };
 
+/**
+ * What the server holds after our last successful save, per journal. When the next
+ * save starts from that exact revision only pages whose content changed are encrypted
+ * and sent (AES-GCM is randomised, so we compare plaintext fingerprints, not ciphertext).
+ */
+const savedState = new Map<string, { revision: number; fingerprints: Map<string, string> }>();
+
 function fail(error: { message: string } | null) {
   if (error?.message.includes("encrypted_storage_quota_exceeded")) throw new JournalStorageLimitError();
   if (error?.message.includes("encrypted_page_too_large")) throw new JournalStorageLimitError("This page is too large to save. Move some content to another page and try again.");
   if (error?.message.includes("page_payload_too_large")) throw new JournalStorageLimitError("This page is too large to save. Move some content to another page and try again.");
   if (error?.message.includes("page_batch_too_large")) throw new Error("This group of pages is too large to save at once. Save fewer pages at a time.");
   if (error?.message.includes("journal_revision_conflict")) throw new JournalSyncConflictError();
+  if (error && /sync_encrypted_pages_delta/.test(error.message)) throw new Error("Apply supabase/migrations/011_delta_page_sync.sql before syncing pages.");
   if (error) throw new Error(/sync_encrypted_pages|load_encrypted_journal_snapshot/.test(error.message) ? "Apply supabase/migrations/004_versioned_page_sync.sql before syncing pages." : error.message);
 }
 
@@ -113,8 +121,10 @@ export async function syncEncryptedPages(options: {
     uploadEncryptedAsset({ userId, journalId, journalKey, source: photo.src, name: `photo-${photo.id}` }).then(id => { progressed(); return id; }));
   const uploaded = new Map(pendingPhotos.map((photo, index) => [photo, uploadedIds[index]] as const));
 
+  const known = savedState.get(journalId);
+  const baseline = known && known.revision === options.expectedRevision ? known.fingerprints : undefined;
   const prepared = await mapWithConcurrency(options.pages, PAGE_CONCURRENCY, async (original, position) => {
-    const id = pageUuid(original.id);
+    const id = pageUuid(original.id).toLowerCase();
     const photos = (original.photos ?? []).map(photo => {
       const assetId = photo.assetId ?? uploaded.get(photo);
       if (!assetId) throw new Error("The encrypted photo upload did not return an asset ID.");
@@ -158,14 +168,31 @@ export async function syncEncryptedPages(options: {
       fontSize: runtimePage.fontSize,
       textColor: runtimePage.textColor,
     };
-    const encrypted_payload = await encryptJson(payload, journalKey);
-    return { runtimePage, record: { id, position, encrypted_payload } };
+    const fingerprint = JSON.stringify(payload);
+    const unchanged = baseline?.get(id) === fingerprint;
+    const encrypted_payload = unchanged ? undefined : await encryptJson(payload, journalKey);
+    return { runtimePage, fingerprint, record: { id, position, encrypted_payload } };
   });
   const runtimePages = prepared.map(item => item.runtimePage);
-  const records = prepared.map(item => item.record);
 
-  const { data, error } = await createClient().rpc("sync_encrypted_pages", { p_journal_id: journalId, p_pages: records, p_expected_revision: options.expectedRevision });
+  const rpc = createClient().rpc.bind(createClient());
+  let data: unknown, error: { message: string } | null;
+  if (baseline) {
+    const changed = prepared.filter(item => item.record.encrypted_payload).map(item => ({ id: item.record.id, encrypted_payload: item.record.encrypted_payload }));
+    ({ data, error } = await rpc("sync_encrypted_pages_delta", {
+      p_journal_id: journalId, p_changed: changed, p_order: prepared.map(item => item.record.id), p_expected_revision: options.expectedRevision,
+    }));
+  } else {
+    const records = prepared.map(item => ({ id: item.record.id, position: item.record.position, encrypted_payload: item.record.encrypted_payload }));
+    ({ data, error } = await rpc("sync_encrypted_pages", { p_journal_id: journalId, p_pages: records, p_expected_revision: options.expectedRevision }));
+  }
+  if (error && baseline && /sync_encrypted_pages_delta/.test(error.message) && /does not exist|schema cache|not find/i.test(error.message)) {
+    // Migration 010 is not applied yet: forget the baseline so the next save uses the full RPC.
+    savedState.delete(journalId);
+  }
+  if (error) savedState.delete(journalId);
   fail(error);
-  if (!validRevision(data) || data !== options.expectedRevision + 1) throw new Error("The saved journal revision could not be verified. Reopen the journal before retrying.");
+  if (!validRevision(data) || data !== options.expectedRevision + 1) { savedState.delete(journalId); throw new Error("The saved journal revision could not be verified. Reopen the journal before retrying."); }
+  savedState.set(journalId, { revision: data, fingerprints: new Map(prepared.map(item => [item.record.id, item.fingerprint] as const)) });
   return { pages: runtimePages, revision: data };
 }
