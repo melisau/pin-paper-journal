@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import '../../data/page_templates.dart';
 import '../../state/journal_controller.dart';
 
 /// Text, lists and paper style of one page. Every change is applied at once
@@ -29,6 +30,15 @@ class _PageEditor extends StatefulWidget {
   @override
   State<_PageEditor> createState() => _PageEditorState();
 }
+
+const templateLabels = {
+  'free': 'Free writing',
+  'habit': 'Habit tracker',
+  'mood': 'Mood tracker',
+  'weekly': 'Weekly planner',
+  'todo': 'To-do checklist',
+  'vision': 'Vision board',
+};
 
 class _PageEditorState extends State<_PageEditor> {
   JournalPage get page => widget.journal.pages[widget.index];
@@ -95,6 +105,46 @@ class _PageEditorState extends State<_PageEditor> {
             textCapitalization: TextCapitalization.sentences,
             onChanged: (v) => _edit((d) => d['note'] = v),
           ),
+          const SizedBox(height: Space.s3),
+          Text(context.t('Page design'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: Space.s1),
+          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+            for (final id in templateIds)
+              ChoiceChip(
+                key: ValueKey('template-$id'),
+                label: Text(context.t(templateLabels[id]!)),
+                selected: p.template == id,
+                onSelected: (_) => _edit((d) => applyTemplate(d, id)),
+              ),
+          ]),
+          if (p.template != 'free') ...[
+            const SizedBox(height: Space.s2),
+            TextFormField(
+              key: ValueKey('template-title-${p.template}'),
+              initialValue: p.templateTitle,
+              maxLength: 48,
+              decoration: InputDecoration(labelText: context.t('Template title')),
+              onChanged: (v) => _edit((d) => d['templateTitle'] = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t('Card background')),
+              value: p.data['templateBackground'] != false,
+              onChanged: (v) => _edit((d) => d['templateBackground'] = v),
+            ),
+            _layoutSlider(context, 'Width', 'width', 30, 95),
+            _layoutSlider(context, 'Height', 'height', 15, 80),
+            _layoutSlider(context, 'Left', 'x', 0, 70),
+            _layoutSlider(context, 'Top', 'y', 0, 80),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => _edit((d) => d['templateLayout'] =
+                    Map<String, dynamic>.from(p.template == 'vision' ? visionTemplateLayout : defaultTemplateLayout)),
+                child: Text(context.t('Reset position')),
+              ),
+            ),
+          ],
           if (p.template == 'todo') ...[
             const SizedBox(height: Space.s3),
             Text(context.t('To-do list'), style: theme.textTheme.titleMedium),
@@ -143,6 +193,31 @@ class _PageEditorState extends State<_PageEditor> {
       ),
     );
   }
+
+  Widget _layoutSlider(BuildContext context, String label, String key, double min, double max) {
+    final layout = page.data['templateLayout'];
+    final fallback = (p.template == 'vision' ? visionTemplateLayout : defaultTemplateLayout)[key]!;
+    final value = ((layout is Map ? layout[key] : null) as num? ?? fallback).toDouble().clamp(min, max);
+    return Row(children: [
+      SizedBox(width: 64, child: Text(context.t(label))),
+      Expanded(
+        child: Slider(
+          value: value,
+          min: min,
+          max: max,
+          semanticFormatterCallback: (v) => '${v.round()}%',
+          onChanged: (v) => _edit((d) {
+            final current = d['templateLayout'] is Map ? Map<String, dynamic>.from(d['templateLayout'] as Map) : Map<String, dynamic>.from(defaultTemplateLayout);
+            current[key] = v.round();
+            d['templateLayout'] = current;
+          }),
+        ),
+      ),
+      SizedBox(width: 40, child: Text('${value.round()}%')),
+    ]);
+  }
+
+  JournalPage get p => page;
 
   List<Widget> _itemList(String list, List<Map<String, dynamic>> items) => [
         for (final item in items)

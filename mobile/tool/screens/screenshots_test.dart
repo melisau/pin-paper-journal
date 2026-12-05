@@ -11,6 +11,7 @@ import 'package:pin_paper/core/l10n.dart';
 import 'package:pin_paper/core/theme/app_theme.dart';
 import 'package:pin_paper/crypto/journal_crypto.dart';
 import 'package:pin_paper/data/journal_page.dart';
+import 'package:pin_paper/data/page_templates.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
@@ -135,5 +136,40 @@ void main() {
         });
       });
     }
+  }
+
+  // Template pages: habit, mood, weekly, vision board.
+  for (var i = 0; i < 4; i++) {
+    final template = ['habit', 'mood', 'weekly', 'vision'][i];
+    final journalId = '4444444$i-4444-4444-8444-444444444444';
+    testWidgets('template $template', (t) async {
+      final page = JournalPage.blank(1).copyWith((d) {
+        d['title'] = 'Aralık';
+        applyTemplate(d, template);
+        if (template == 'habit') {
+          for (final n in [0, 1, 2, 4, 5, 9]) {
+            toggleHabit(d, n);
+          }
+        } else if (template == 'mood') {
+          for (var n = 0; n < 9; n++) {
+            setMood(d, n, moodMarkers[n % 5]);
+          }
+        } else if (template == 'weekly') {
+          setWeeklyNote(d, 0, 'Diş hekimi 10:00');
+          setWeeklyNote(d, 2, 'Anneyle yemek');
+          setWeeklyNote(d, 6, 'Dinlen');
+        } else {
+          final texts = ['5 km koş', 'Kuzey ışıklarını gör', 'Acil durum birikimi', 'Bir konsere git'];
+          final areas = ['health', 'travel', 'money', 'fun'];
+          for (var n = 0; n < 4; n++) {
+            addVisionGoal(d, areas[n], id: n + 1);
+            updateVisionGoal(d, n + 1, text: texts[n], done: n == 0);
+          }
+        }
+      });
+      final book = Book(id: journalId, title: 'Şablonlar', tone: 'sage', label: '');
+      await t.runAsync(() => backend.addJournal(master, book, [page]));
+      await shoot(t, 'sablon-$template', JournalScreen(book: book), session: backend.session(master));
+    });
   }
 }

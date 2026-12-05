@@ -16,6 +16,7 @@ const defaultTemplateTitles = {
   'mood': 'Mood tracker',
   'weekly': 'Weekly plan',
   'todo': 'To-do list',
+  'vision': 'Vision board',
 };
 
 /// Fields that exist only on a device and are never written to the server.

@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import 'template_cards.dart';
 
 const journalDesignWidth = 560.0;
 const pageAspectRatio = 7 / 10;
@@ -25,6 +26,9 @@ abstract interface class PageHost {
   void selectObject(String list, Map<String, dynamic> item);
   void editText();
   void toggleListItem(String list, Object id);
+
+  /// Edits the open page's data (template fields).
+  void editPage(void Function(Map<String, dynamic> data) change);
 }
 
 class PaperPage extends StatelessWidget {
@@ -73,7 +77,7 @@ class PaperPage extends StatelessWidget {
                 child: _Writing(page: page, index: index, scale: scale, ink: ink, onTap: editable ? host.editText : null),
               ),
               if (page.template == 'todo') _todo(context, w, h, scale, ink),
-              if (page.template != 'free' && page.template != 'todo') _templateNotice(context, w, h, scale, ink),
+              if (const {'habit', 'mood', 'weekly', 'vision'}.contains(page.template)) _template(context, w, h, scale, ink),
               if (page.joysVisible && page.joys.isNotEmpty) _joys(context, w, h, scale),
               for (final o in objects) o.child,
               if (overlay != null) Positioned.fill(child: overlay!),
@@ -210,11 +214,17 @@ class PaperPage extends StatelessWidget {
           ),
       ]);
 
-  Widget _templateNotice(BuildContext context, double w, double h, double scale, Color ink) =>
-      _templateCard(context, w, h, scale, ink, [
-        Text(context.t('This page uses a layout that is edited on the web for now.'),
-            style: _inkStyle('sans', 14 * scale, ink.withValues(alpha: .8))),
-      ]);
+  Widget _template(BuildContext context, double w, double h, double scale, Color ink) {
+    final PageEdit? edit = editable ? host.editPage : null;
+    final title = context.t(page.templateTitle);
+    final body = switch (page.template) {
+      'habit' => HabitGrid(data: page.data, scale: scale, ink: ink, edit: edit, title: title),
+      'mood' => MoodTracker(data: page.data, scale: scale, ink: ink, edit: edit, title: title),
+      'weekly' => WeeklyPlan(data: page.data, scale: scale, ink: ink, edit: edit),
+      _ => VisionGoals(data: page.data, scale: scale, ink: ink, edit: edit),
+    };
+    return _templateCard(context, w, h, scale, ink, [Expanded(child: ClipRect(child: body))]);
+  }
 
   Widget _joys(BuildContext context, double w, double h, double scale) {
     final pos = page.joyPosition;
@@ -460,6 +470,16 @@ class PaperPatternPainter extends CustomPainter {
           for (var x = step; x < size.width; x += step) {
             canvas.drawCircle(Offset(x, y), math.max(1, 1.4 * scale), dot);
           }
+        }
+      case 'cork':
+        final speck = Paint()..color = const Color(0xFFA9835A).withValues(alpha: .35);
+        var seed = 7;
+        for (var i = 0; i < size.width * size.height / (260 * scale * scale); i++) {
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          final x = seed % 1000 / 1000 * size.width;
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          final y = seed % 1000 / 1000 * size.height;
+          canvas.drawCircle(Offset(x, y), (.8 + seed % 3 * .5) * scale, speck);
         }
       case 'grid':
         for (var y = step; y < size.height; y += step) {
