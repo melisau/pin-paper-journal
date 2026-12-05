@@ -15,11 +15,10 @@ class BrandHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: Sizes.controlLg,
-          height: Sizes.controlLg,
-          decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(Radii.card)),
-          child: Icon(Icons.menu_book_rounded, color: theme.colorScheme.onPrimary, size: Sizes.iconLg),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.card),
+          child: Image.asset('assets/branding/icon-1024.png',
+              width: Sizes.controlLg, height: Sizes.controlLg, excludeFromSemantics: true),
         ),
         const SizedBox(height: Space.s3),
         Text('Pin & Paper', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
