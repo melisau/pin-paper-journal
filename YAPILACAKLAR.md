@@ -164,7 +164,7 @@ Aynı listedeki diğer işler mevcut maddelere bağlandı: yalnızca değişen s
   Tamamlanma: sıkıştırma ve şifreleme ana iş parçacığının dışına (Web Worker / OffscreenCanvas) taşınır; yükleme sırasında arayüz akıcı kalır ve perf bütçesine girer.
 - [ ] G34 — Kütüphane sayfası bütün editör paketini indiriyor.
   Tamamlanma: editör kodu dinamik içe aktarmayla ayrılır; kütüphane sayfasının JS boyutu ölçülür ve bütçeye eklenir.
-- [ ] G35 — Raf görseli 560 KB (public/library-shelf.png); WebP'ye çevrilmeli.
+- [x] G35 — Raf görseli 560 KB (public/library-shelf.png); WebP'ye çevrilmeli.
   Tamamlanma: WebP (gerekirse PNG yedekli) kullanılır ve boyut belirgin şekilde düşer. public/covers altındaki 0,5–1,4 MB'lık kapak PNG'leri de aynı şekilde ele alınabilir.
 - [ ] G36 — Sticker sürükleme E2E testi ara sıra kırmızı oluyor (flaky).
   Tamamlanma: nedeni bulunur (zamanlama/animasyon beklemesi) ve test art arda 20 koşuda kararlı geçer. Test atlanarak veya devre dışı bırakılarak kapatılmaz.
