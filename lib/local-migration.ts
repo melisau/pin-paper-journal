@@ -3,6 +3,7 @@ import type { Book, PageData } from "@/lib/journal-model";
 import { loadEncryptedPages, syncEncryptedPages } from "@/lib/page-repository";
 import { encryptBackup, type JournalBackup } from "@/lib/local-backup";
 import { downloadBackupFile } from "@/lib/cloud-backup";
+import { normalizeVisionGoals } from "@/lib/vision-board";
 
 const BOOKS_KEY = "pin-paper-journal-books";
 const LEDGER_KEY = "pin-paper-cloud-migration-v1";
@@ -42,6 +43,20 @@ function normalizePage(value: Partial<PageData>, index: number): PageData {
     joysVisible: value.joysVisible !== false,
     joyLocked: value.joyLocked === true,
     joyPosition: value.joyPosition,
+    joyTitle: value.joyTitle,
+    joyColor: value.joyColor,
+    joyTextColor: value.joyTextColor,
+    // Templates used to be dropped here, so a migrated page lost its tracker, list or vision board.
+    template: value.template,
+    templateTitle: value.templateTitle,
+    templateBackground: value.templateBackground,
+    templateBorderColor: value.templateBorderColor,
+    templateLayout: value.templateLayout,
+    trackerChecks: Array.isArray(value.trackerChecks) ? value.trackerChecks : undefined,
+    todoItems: Array.isArray(value.todoItems) ? value.todoItems : undefined,
+    moodEntries: Array.isArray(value.moodEntries) ? value.moodEntries : undefined,
+    weeklyNotes: Array.isArray(value.weeklyNotes) ? value.weeklyNotes : undefined,
+    visionGoals: value.visionGoals === undefined ? undefined : normalizeVisionGoals(value.visionGoals),
     freeTexts: Array.isArray(value.freeTexts) ? value.freeTexts : [],
     pattern: value.pattern || "lined",
     paperColor: value.paperColor || "#fffdf7",

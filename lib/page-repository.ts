@@ -149,6 +149,7 @@ export async function syncEncryptedPages(options: {
       todoItems: runtimePage.todoItems,
       moodEntries: runtimePage.moodEntries,
       weeklyNotes: runtimePage.weeklyNotes,
+      visionGoals: runtimePage.visionGoals,
       templateLayout: runtimePage.templateLayout,
       freeTexts: runtimePage.freeTexts,
       pattern: runtimePage.pattern,

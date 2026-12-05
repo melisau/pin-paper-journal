@@ -93,12 +93,15 @@ describe("encrypted page sync", () => {
     const page = makePage(1, "Media");
     page.photos = [{ id: 1, src: "data:image/jpeg;base64,plain", x: 0, y: 0, rotation: 0, framed: false, z: 1, size: 100, shape: "square", locked: true }];
     page.drawingData = "data:image/png;base64,drawing";
+    page.template = "vision";
+    page.visionGoals = [{ id: 7, category: "career", text: "Open a studio", done: false }];
     const progress = vi.fn();
 
     await syncEncryptedPages({ userId: "user", journalId: "journal", masterKey: {} as CryptoKey, pages: [page], expectedRevision: 0, onAssetProgress: progress });
     const payload = await decryptJson<Record<string, unknown>>(mocks.rpc.mock.calls[0][1].p_pages[0].encrypted_payload, mocks.key!);
     expect(payload).toMatchObject({ drawingData: page.drawingData, photos: [{ assetId: "photo-asset", locked: true }] });
     expect(payload).not.toHaveProperty("drawingAssetId");
+    expect(payload).toMatchObject({ template: "vision", visionGoals: [{ id: 7, category: "career", text: "Open a studio" }] });
     expect(JSON.stringify(mocks.rpc.mock.calls[0][1])).not.toContain("data:image");
     expect(mocks.upload).toHaveBeenCalledTimes(1);
     expect(progress.mock.calls).toEqual([[0, 1], [1, 1]]);

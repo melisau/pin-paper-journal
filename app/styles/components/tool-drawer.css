@@ -100,3 +100,9 @@
 @media (min-width: 651px) and (max-width: 1050px) {
   .desk-screen .toolbox .tool-drawer > .tape { transform: rotate(-1deg); }
 }
+
+/* Selected pills in the drawer (template, pen, paper scope): the generic drawer-button
+   colour rule above outranked the active colour, leaving dark text on the primary fill. */
+.tool-drawer button.active:not(.swatches button):not(.washi-grid button):not(.paper-color-presets button) {
+  color: var(--primary-foreground);
+}

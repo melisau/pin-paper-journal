@@ -122,6 +122,7 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
         todoItems={page.todoItems}
         moodEntries={page.moodEntries}
         weeklyNotes={page.weeklyNotes}
+        visionGoals={page.visionGoals}
         layout={page.templateLayout || DEFAULT_TEMPLATE_LAYOUT}
         readOnly
       />

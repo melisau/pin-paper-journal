@@ -74,4 +74,10 @@ describe("blankPage", () => {
     const page = blankPage(2, current);
     expect(page).toMatchObject({ pageName: "Page 2", title: "A fresh page…", note: "", placed: [], joys: [], pattern: "grid", paperColor: "#11100f", font: "serif", fontSize: 22, textColor: "#fffaf0" });
   });
+
+  it("goes back to writing paper after a cork vision board page", async () => {
+    const { blankPage, initialEditablePage } = await import("@/components/journal-editor/editor-defaults");
+    const page = blankPage(3, { ...initialEditablePage(), pattern: "cork", paperColor: "#c99f73", textColor: "#3f2c20", font: "ink" });
+    expect(page).toMatchObject({ pattern: "lined", paperColor: "#fffdf7", textColor: "#66564b", font: "ink", template: "free", visionGoals: [] });
+  });
 });
