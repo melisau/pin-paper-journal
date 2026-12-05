@@ -54,7 +54,7 @@ jobs:
   webkit-e2e:
     # Safari engine (iPhone viewports). Runs in parallel with mobile-e2e.
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
@@ -67,9 +67,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npm run test:e2e -- --project=webkit-320 --project=webkit-390 --trace off
+      - run: npm run test:e2e -- --project=webkit-320 --project=webkit-390 --trace off --retries=0 --max-failures=15 --reporter=github,list
       - uses: actions/upload-artifact@v5
-        if: failure()
+        if: always()
         with:
           name: playwright-report-webkit
           path: |
