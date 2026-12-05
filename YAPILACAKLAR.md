@@ -97,9 +97,9 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Kanıt: lib/page-export.ts şifresiz .journal.json üretir; PNG/PDF üretmez. Blob medya referansları başka cihazda taşınabilir değildir.
   Tamamlanma: PNG/PDF paylaşımı ve taşınabilir veri dışa aktarma ayrı seçenekler olur. Şifresiz içerik dışarı çıkarken kullanıcı bunu açıkça görür; görseller dosyaya dahil edilir.
 
-- [ ] G17 — Dil değişiminin kullanıcı içeriğine dokunmasını önle.
+- [x] G17 — Dil değişiminin kullanıcı içeriğine dokunmasını önle.
   Kanıt: components/journal-app.tsx kullanıcı başlığı, not ve kart metinlerini de t(...) üzerinden gösteriyor. Sözlükle birebir eşleşen kullanıcı metni dil değişince farklı görünebilir.
-  Not (5 Aralık 2026): hâlâ açık; "kullanıcı metinlerinin çeviriden geçmesi" hatası bu madde.
+  Durum (6 Aralık 2026): tamamlandı. lib/default-content.ts: yalnızca uygulamanın kendi yazdığı başlangıç metinleri (Today, little joys vb.) çevrilir; kullanıcı metni olduğu gibi gösterilir. Bilinen sınır: kullanıcı bu başlangıç metinlerinden birini birebir yazarsa o da çevrilir. Test: tests/default-content.test.ts.
   Tamamlanma: yalnızca arayüz ve açıkça işaretlenmiş varsayılan metinler çevrilir. Kullanıcı metni korunur; hata mesajlarının Türkçe karşılıkları tamamlanır.
 
 - [ ] G18 — Koyu tema ve erişilebilirliği bütün pencerelerde tamamla.

@@ -155,4 +155,86 @@ void main() {
     expect(find.byKey(const ValueKey('drawing-surface')), findsNothing);
     expect(find.byKey(const ValueKey('add-sticker')), findsOneWidget);
   });
+
+  Future<Map<String, dynamic>> openAndSwitch(WidgetTester tester, SessionController session, String template) async {
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.text('Edit page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('template-$template')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    return {};
+  }
+
+  Future<Map<String, dynamic>> savedPage(WidgetTester tester, SessionController session) async {
+    await settleSave(tester);
+    await settleSave(tester);
+    final key = await session.journals.journalKey(master, journalId);
+    return (await tester.runAsync(() => decryptJson(
+        Map<String, dynamic>.from(backend.pages[journalId]!.single['encrypted_payload'] as Map), key)))!;
+  }
+
+  testWidgets('habit tracker, mood and weekly plan are edited on the phone', (tester) async {
+    final session = backend.session(master);
+    await openAndSwitch(tester, session, 'habit');
+    expect(find.text('This page uses a layout that is edited on the web for now.'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('habit-2')));
+    await tester.pump();
+    var saved = await savedPage(tester, session);
+    expect(saved['template'], 'habit');
+    expect((saved['trackerChecks'] as List)[2], isTrue);
+    expect(saved['visionBoard'], {'web-only': true});
+
+    await tester.tap(find.text('Edit page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-mood')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mood-marker-1')));
+    await tester.tap(find.byKey(const ValueKey('mood-day-4')));
+    await tester.pump();
+    saved = await savedPage(tester, session);
+    expect((saved['moodEntries'] as List)[4], {'marker': '😌', 'color': '#9fc7ad'});
+    expect((saved['moodEntries'] as List).take(4), everyElement(isNull));
+
+    await tester.tap(find.text('Edit page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-weekly')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('weekly-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('weekly-note')), 'Dentist at 10');
+    await tester.pump();
+    saved = await savedPage(tester, session);
+    expect((saved['weeklyNotes'] as List)[1], 'Dentist at 10');
+  });
+
+  testWidgets('vision board: add, edit and finish a goal', (tester) async {
+    final session = backend.session(master);
+    await openAndSwitch(tester, session, 'vision');
+    await tester.tap(find.byKey(const ValueKey('vision-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('vision-area-travel')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('vision-goal-text')), 'See the northern lights');
+    await tester.pump();
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    final saved = await savedPage(tester, session);
+    expect(saved['template'], 'vision');
+    expect(saved['pattern'], 'cork');
+    final goals = saved['visionGoals'] as List;
+    expect(goals.single['category'], 'travel');
+    expect(goals.single['text'], 'See the northern lights');
+    expect(goals.single['done'], isTrue);
+  });
 }

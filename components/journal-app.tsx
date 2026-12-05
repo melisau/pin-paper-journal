@@ -1,4 +1,5 @@
 "use client";
+import { showUserText } from "@/lib/default-content";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Brush, FileText, Images, RotateCcw, Sparkles, Type, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -1310,13 +1311,13 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 <span>{page.pageDate ? formatPageDate(page.pageDate, language) : t("Undated page")}</span>
               </div>
               {readingMode ? (
-                <div className="journal-title saved-title">{t(page.title)}</div>
+                <div className="journal-title saved-title">{showUserText(t, page.title)}</div>
               ) : (
                 <textarea
                   className="journal-title"
                   rows={2}
                   aria-label={t("Page title")}
-                  value={t(page.title)}
+                  value={showUserText(t, page.title)}
                   onChange={(e) => setTitle(e.target.value)}
                 />
               )}
@@ -1334,7 +1335,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                         } as React.CSSProperties
                       }
                     >
-                      {t(page.note || "Write freely…")}
+                      {page.note || t("Write freely…")}
                     </div>
                   ) : (
                     <Textarea
