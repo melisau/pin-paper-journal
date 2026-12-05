@@ -18,7 +18,7 @@ abstract final class _Art {
   static const ink = PaperColors.defaultInk;
   static const line = Color(0xFFE6DCCD);
   static const tapeRose = Color(0xB3E7B7AE);
-  static const tapeSage = Color(0xB3B8CBB6);
+  static const tapeSage = Color(0xB3E8C8C7);
   static const tapeGold = Color(0xB3E9D29A);
   static const cork = Color(0xFFC9A57A);
   static const corkDark = Color(0xFFB08A5E);
@@ -212,7 +212,7 @@ class OnboardingArt extends StatelessWidget {
           depth: .6,
           child: _Pinned(
             pin: _Art.pinBlue,
-            child: _GoalCard(color: const Color(0xFFF3E3D3), icon: Icons.flight_takeoff_rounded, iconColor: const Color(0xFF345C4B)),
+            child: _GoalCard(color: const Color(0xFFF3E3D3), icon: Icons.flight_takeoff_rounded, iconColor: const Color(0xFF965966)),
           ),
         ),
         const _Layer(
@@ -220,7 +220,7 @@ class OnboardingArt extends StatelessWidget {
           top: 168,
           angle: -4,
           depth: .75,
-          child: _Pinned(pin: _Art.pinGold, child: _GoalCard(color: Color(0xFFE3ECDF), icon: Icons.self_improvement_rounded, iconColor: Color(0xFF345C4B))),
+          child: _Pinned(pin: _Art.pinGold, child: _GoalCard(color: Color(0xFFF0E5DD), icon: Icons.self_improvement_rounded, iconColor: Color(0xFF965966))),
         ),
         const _Layer(left: 44, top: 196, angle: 3, depth: .9, child: _Affirmation()),
         const _Layer(left: 250, top: 22, angle: 14, depth: 1.1, child: _Sticker(icon: Icons.auto_awesome_rounded, color: Color(0xFFD9BD72), size: 48)),
@@ -381,7 +381,7 @@ class _Pen extends StatelessWidget {
   Widget build(BuildContext context) => Transform.rotate(
         angle: -0.5,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 110, height: 12, decoration: BoxDecoration(color: const Color(0xFF345C4B), borderRadius: BorderRadius.circular(6))),
+          Container(width: 110, height: 12, decoration: BoxDecoration(color: const Color(0xFF965966), borderRadius: BorderRadius.circular(6))),
           Container(width: 16, height: 8, decoration: const BoxDecoration(color: Color(0xFFD9BD72), borderRadius: BorderRadius.horizontal(right: Radius.circular(8)))),
         ]),
       );

@@ -70,6 +70,32 @@ flutter:
   assets:
     - assets/covers/
     - assets/branding/icon-1024.png
+  fonts:
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-500.ttf
+          weight: 500
+        - asset: assets/fonts/CormorantGaramond-600.ttf
+          weight: 600
+        - asset: assets/fonts/CormorantGaramond-700.ttf
+          weight: 700
+        - asset: assets/fonts/CormorantGaramond-Italic-500.ttf
+          weight: 500
+          style: italic
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-400.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-600.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-700.ttf
+          weight: 700
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat-400.ttf
+          weight: 400
+        - asset: assets/fonts/Caveat-700.ttf
+          weight: 700
 
   fonts:
     - family: ScraplyHand
