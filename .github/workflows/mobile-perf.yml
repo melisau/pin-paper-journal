@@ -1,0 +1,64 @@
+name: Mobile performance
+
+# Runs the Flutter performance scenarios (perf/mobile) in profile mode on a
+# Linux desktop build under Xvfb. Rasterizing is in software there, so only
+# UI-thread (build) timings are compared with perf/budgets.json; check raster
+# and overall jank on a real phone. Skips itself while there is no mobile/ app.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "perf/mobile/**"
+      - "perf/budgets.json"
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: app
+        run: |
+          if [ -f mobile/pubspec.yaml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No mobile/ app yet, skipping." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.app.outputs.present == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgtk-3-dev xvfb ninja-build clang pkg-config liblzma-dev
+      - if: steps.app.outputs.present == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: steps.app.outputs.present == 'true'
+        run: |
+          flutter config --enable-linux-desktop
+          bash perf/mobile/install.sh mobile
+          cd mobile
+          flutter create --platforms=linux . >/dev/null
+          flutter pub get
+      - if: steps.app.outputs.present == 'true'
+        working-directory: mobile
+        run: xvfb-run -a flutter drive --profile -d linux --driver=test_driver/perf_driver.dart --target=integration_test/perf_test.dart
+      - if: steps.app.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.app.outputs.present == 'true'
+        run: node scripts/perf-check.mjs
+      - if: always() && steps.app.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-perf-results
+          path: |
+            perf-results
+            mobile/build/perf
+          retention-days: 30
