@@ -4,6 +4,11 @@ import { useEffect, useSyncExternalStore } from "react";
 import { LANGUAGE_STORAGE_KEY, dictionaryLoaded, loadDictionary, subscribeDictionary, translate, type Language } from "@/lib/i18n";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
+// Start fetching the Turkish chunk as soon as this bundle runs, before React effects.
+if (typeof window !== "undefined") {
+  try { if (localStorage.getItem(LANGUAGE_STORAGE_KEY) === "tr") void loadDictionary("tr"); } catch { /* Storage can be blocked. */ }
+}
+
 const EVENT_NAME = "pin-paper-language-change";
 
 function subscribe(listener: () => void) {

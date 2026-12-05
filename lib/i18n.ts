@@ -2,6 +2,17 @@ export type Language = "en" | "tr";
 
 export const LANGUAGE_STORAGE_KEY = "pin-paper-language";
 
+/**
+ * Runs in <head> before first paint. Turkish visitors get the page hidden until the
+ * Turkish dictionary has loaded, so they never see English text flash first. The
+ * timeout guarantees the page appears even if the chunk cannot be fetched.
+ */
+export const LANGUAGE_BOOTSTRAP = `try{if(localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})==="tr"){var d=document.documentElement;d.lang="tr";d.setAttribute("data-i18n-pending","");setTimeout(function(){d.removeAttribute("data-i18n-pending")},3000)}}catch(e){}`;
+
+function revealPage() {
+  if (typeof document !== "undefined") requestAnimationFrame(() => document.documentElement.removeAttribute("data-i18n-pending"));
+}
+
 let turkish: Record<string, string> | null = null;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
@@ -9,7 +20,7 @@ const listeners = new Set<() => void>();
 /** Loads the Turkish dictionary once, as its own shared chunk. English needs nothing. */
 export function loadDictionary(language: Language): Promise<void> {
   if (language !== "tr" || turkish) return Promise.resolve();
-  loading ??= import("@/lib/i18n-tr").then(module => { turkish = module.turkish; listeners.forEach(listener => listener()); }, () => { loading = null; });
+  loading ??= import("@/lib/i18n-tr").then(module => { turkish = module.turkish; listeners.forEach(listener => listener()); revealPage(); }, () => { loading = null; revealPage(); });
   return loading;
 }
 
