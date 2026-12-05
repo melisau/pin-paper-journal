@@ -250,6 +250,7 @@ export const JoyCard = memo(function JoyCard({
         <div className="joy-row" key={j.id}>
           <input
             value={t(j.text)}
+            title={t(j.text)}
             style={{ color: textColor }}
             className={j.done ? "done" : ""}
             readOnly={readingMode}

@@ -1,0 +1,85 @@
+/* Pages panel: search, page list and (on phones) page actions and settings. */
+.page-finder {
+  border-radius: var(--radius-sheet);
+  font-family: var(--brand-ui);
+}
+.page-finder > input {
+  min-height: var(--control-md);
+  padding-inline: var(--space-1-5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-input);
+  font-size: var(--text-sm);
+}
+.page-finder > input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.page-finder button {
+  border: 0;
+  border-radius: var(--radius-control);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+.page-finder button:not(.active):hover { background-color: color-mix(in srgb, var(--secondary), var(--foreground) 6%); }
+.page-finder button strong { font-weight: var(--weight-medium); }
+.page-finder button small { color: inherit; opacity: .8; }
+
+@media (min-width: 1051px) {
+  .page-finder { left: var(--space-2); top: calc(var(--topbar-height) + var(--space-2)); width: 216px; padding: var(--space-2); }
+  .page-finder > div { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
+  .page-finder button { display: grid; gap: 2px; padding: var(--space-1) var(--space-1-5); }
+  .page-finder button strong { font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+  .page-finder button small { font-size: var(--text-xs); line-height: var(--text-xs-lh); }
+  .page-finder > div:first-of-type > button:last-child { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
+  .page-finder > div:first-of-type > button:last-child svg { width: var(--icon-sm); height: var(--icon-sm); }
+}
+
+.page-finder-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: var(--space-1-5);
+  padding-top: var(--space-1-5);
+  border-top: 1px solid var(--color-border);
+  font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui);
+  color: var(--color-text-muted);
+}
+.page-finder-settings .language-switcher { margin: 0; }
+@media (max-width: 650px) {
+  .page-finder button strong { font-size: var(--text-xs); }
+  .page-finder button small { font-size: 11px; }
+}
+
+/* Tablet: a slim horizontal strip above the spread. */
+@media (min-width: 651px) and (max-width: 1050px) {
+  .page-finder { align-items: center; gap: var(--space-1); width: calc(100% - var(--space-4)); margin: var(--space-2) auto 0; padding: var(--space-1); }
+  .page-finder > input { width: 200px; flex: none; margin: 0; }
+  .page-finder > div { display: flex; gap: var(--space-1); min-width: 0; overflow-x: auto; }
+  .page-finder button { display: grid; gap: 0; min-height: var(--control-lg); padding: var(--space-0-5) var(--space-1-5); }
+  .page-finder button strong { font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+  .page-finder button small { font-size: var(--text-xs); line-height: var(--text-xs-lh); }
+  .page-finder > div:first-of-type > button:last-child { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
+  .page-finder > div:first-of-type > button:last-child svg { width: var(--icon-sm); height: var(--icon-sm); }
+}
+
+/* The language switcher inside the panel keeps its own pill look. */
+.page-finder .page-finder-settings > span { min-width: 0; }
+.page-finder .page-finder-settings .language-switcher { flex: none; }
+.page-finder .page-finder-settings .language-switcher button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: auto;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  text-align: center;
+  scroll-snap-align: none;
+}
+.page-finder .page-finder-settings .language-switcher button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-contrast); }
+@media (max-width: 650px) {
+  .page-finder > div:first-of-type > button:last-child { display: flex; align-items: center; justify-content: center; gap: var(--space-0-5); font-size: var(--text-sm); }
+  .page-finder > div:first-of-type > button:last-child svg { width: var(--icon-sm); height: var(--icon-sm); }
+  .page-finder .mobile-page-actions button { min-height: var(--touch-target); border-radius: var(--radius-control); font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui); }
+}

@@ -13,7 +13,7 @@ import {
   Type,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
+import { useLanguage } from "@/components/language-switcher";
 import { StickerCatalog, type CatalogSticker } from "@/components/sticker-catalog";
 import type { FreeText, JournalTemplate, Photo, Sticker } from "@/lib/journal-model";
 import {
@@ -372,10 +372,6 @@ export const WriteTools = memo(function WriteTools({
             ＋ {t("Add list card")}
           </Button>
         )}
-      </div>
-      <div className="language-setting">
-        <span>{t("Language")}</span>
-        <LanguageSwitcher />
       </div>
     </section>
   );

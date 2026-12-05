@@ -1,0 +1,79 @@
+/*
+ * Journal page content: readable writing on phones, list cards that show
+ * every item, and quieter helper text.
+ */
+
+/* Little joys: the card grows with its items instead of hiding them behind a
+   hidden scrollbar. Both leaves keep the same rows so a spread stays mirrored. */
+.desk-screen .book-spread .tiny-list,
+.desk-screen .book-spread .saved-joys {
+  height: auto;
+  min-height: 32cqw;
+  max-height: none;
+  overflow: visible;
+  border-radius: 2px;
+}
+.desk-screen .book-spread .joy-row,
+.desk-screen .book-spread .saved-joy { min-height: 28px; }
+.desk-screen .book-spread .saved-joy { display: flex; align-items: center; line-height: 1.25; }
+.desk-screen .book-spread .add-joy { display: block; min-height: 28px; margin-top: 0; padding: 0; text-align: left; }
+/* Reserve the "add item" row on the read-only leaf so both cards match. */
+.desk-screen .book-spread .saved-joys::after { content: ""; display: block; height: 28px; }
+.desk-screen .book-spread .joy-row input { min-height: 24px; text-overflow: ellipsis; }
+
+@media (max-width: 650px) {
+  .desk-screen .book-spread .tiny-list,
+  .desk-screen .book-spread .saved-joys { min-height: 0; }
+  .desk-screen .book-spread .joy-row,
+  .desk-screen .book-spread .saved-joy,
+  .desk-screen .book-spread .add-joy,
+  .desk-screen .book-spread .joy-row button,
+  .desk-screen .book-spread .remove-joys { min-height: 24px; }
+  .desk-screen .book-spread .saved-joys::after { height: 24px; }
+  .desk-screen .book-spread .remove-joy { min-width: 24px; }
+}
+
+/* Phones: writing never drops below 16px and sits on the ruled lines.
+   --journal-font-size is the page-scaled size chosen in Writing style. */
+@media (max-width: 650px) {
+  .book-spread .writing-area textarea,
+  .book-spread .saved-note {
+    --journal-mobile-font: max(var(--text-md), var(--journal-font-size, 16px));
+    --journal-line-height: calc(var(--journal-mobile-font) * 1.5) !important;
+    font-size: var(--journal-mobile-font) !important;
+    line-height: var(--journal-line-height) !important;
+  }
+  /* Move each rule up from the bottom of its line box to just under the baseline. */
+  .book-spread .journal-page.paper-lined .writing-area textarea {
+    background-position: 0 calc(var(--journal-mobile-font) * -0.3) !important;
+  }
+}
+
+/* Helper line under the spread. */
+.desk-screen .hint {
+  margin-top: var(--space-2);
+  font: var(--text-xs)/var(--text-xs-lh) var(--brand-ui);
+  color: var(--color-text-muted);
+}
+
+/* Tablet and desktop: the page scales as one canvas, but writing stays legible.
+   Line height is left alone so text keeps following the printed rules. */
+@media (min-width: 651px) {
+  .book-spread .writing-area textarea,
+  .book-spread .saved-note { font-size: max(var(--text-sm), var(--journal-font-size, 14px)) !important; }
+}
+
+/* The card's close button floats in its corner instead of taking a row. */
+.desk-screen .book-spread .tiny-list .remove-joys {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}

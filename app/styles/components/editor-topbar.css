@@ -1,0 +1,187 @@
+/*
+ * Editor top bar: one control height (40px), one icon size per context,
+ * 8px-grid gaps and a single primary action (Save).
+ */
+.desk-screen .topbar {
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--brand-ui);
+}
+@media (min-width: 651px) {
+  .desk-screen .topbar { height: var(--topbar-height); min-height: var(--topbar-height); gap: var(--space-2); padding-inline: var(--space-3); }
+}
+
+/* Shared button anatomy for every top-bar control. */
+.desk-screen .topbar button {
+  font-family: var(--brand-ui);
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+.desk-screen .topbar button:focus-visible,
+.desk-screen .topbar summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (min-width: 651px) {
+  .desk-screen .topbar [data-slot="button"],
+  .desk-screen .topbar .back-library,
+  .desk-screen .topbar .editor-settings-trigger {
+    height: var(--control-md);
+    min-height: var(--control-md);
+    border-radius: var(--radius-control);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm-lh);
+    font-weight: var(--weight-medium);
+  }
+  .desk-screen .topbar [data-slot="button"][data-size="sm"],
+  .desk-screen .topbar [data-slot="button"][data-size="default"] { padding-inline: var(--space-2); gap: var(--space-1); }
+  .desk-screen .topbar [data-slot="button"][data-size="icon"] { width: var(--control-md); padding: 0; }
+  .desk-screen .topbar [data-slot="button"] svg,
+  .desk-screen .topbar .reading-toggle svg { width: var(--icon-md); height: var(--icon-md); }
+  .desk-screen .topbar [data-slot="button"][data-size="sm"] svg,
+  .desk-screen .topbar [data-slot="button"][data-size="default"] svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+  .desk-screen .topbar [data-variant="outline"] {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: none;
+  }
+  .desk-screen .topbar [data-variant="outline"]:hover { background: var(--color-surface-muted); border-color: var(--color-primary); }
+  .desk-screen .topbar [data-variant="ghost"] { color: var(--color-text); }
+  .desk-screen .topbar [data-variant="ghost"]:hover:not(:disabled) { background: var(--color-surface-muted); }
+
+  .desk-screen .topbar .back-library {
+    gap: var(--space-1);
+    padding-inline: var(--space-1-5);
+    color: var(--color-text);
+  }
+  .desk-screen .topbar .back-library:hover { background: var(--color-surface-muted); }
+  .desk-screen .topbar .back-library svg { width: var(--icon-md); height: var(--icon-md); }
+
+  .desk-screen .page-history { gap: var(--space-0-5); padding-left: var(--space-1); border-left: 1px solid var(--color-border); }
+  .desk-screen .page-history svg { width: var(--icon-md); }
+
+  .desk-screen .page-nav { gap: var(--space-1); font: var(--weight-medium) var(--text-sm)/var(--text-sm-lh) var(--brand-ui); }
+  .desk-screen .page-turn-controls { gap: var(--space-0-5); }
+  .desk-screen .page-nav-label { min-width: 88px; text-align: center; color: var(--color-text); }
+
+  /* Save is the one primary action; flat like the other controls. */
+  .desk-screen .topbar .save-button {
+    min-width: 96px;
+    padding-inline: var(--space-2) !important;
+    border-radius: var(--radius-control) !important;
+    box-shadow: none !important;
+  }
+  .desk-screen .topbar .save-button:hover { background: color-mix(in srgb, var(--primary), #000 12%) !important; }
+}
+
+/* Tablet: keep one row of primary controls, drop the longer labels to icons. */
+@media (min-width: 651px) and (max-width: 1050px) {
+  .desk-screen .topbar {
+    height: auto;
+    min-height: var(--topbar-height);
+    flex-wrap: wrap;
+    row-gap: 0;
+    column-gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+  .desk-screen .topbar .back-library { font-size: 0; width: var(--control-md); justify-content: center; padding: 0; }
+  .desk-screen .topbar .page-nav { order: 0; flex: 1 1 auto; flex-basis: auto; min-width: 0; }
+  .desk-screen .topbar .export-page-button,
+  .desk-screen .topbar .desktop-reading-toggle { width: var(--control-md); padding: 0 !important; font-size: 0; }
+  .desk-screen .topbar .export-page-button span,
+  .desk-screen .topbar .desktop-reading-toggle span:last-child { display: none; }
+  .desk-screen .topbar .page-history {
+    order: 5;
+    flex: 1 0 100%;
+    justify-content: center;
+    padding: var(--space-0-5) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+    margin-top: var(--space-1);
+  }
+}
+
+/* Settings menu (language + theme). */
+.editor-settings { position: relative; flex: none; }
+.editor-settings-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.editor-settings-trigger:hover,
+.editor-settings-trigger[aria-expanded="true"] { background: var(--color-surface-muted); }
+.editor-settings-trigger svg { width: var(--icon-md); height: var(--icon-md); }
+.editor-settings-panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 120;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 224px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+.editor-settings-label {
+  font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui);
+  color: var(--color-text-muted);
+}
+.editor-settings-panel .language-switcher { margin: 0; width: max-content; }
+
+/* Phones: the menu lives in the Pages panel instead. */
+@media (max-width: 650px) {
+  .topbar > .editor-settings { display: none; }
+}
+@media (min-width: 651px) {
+  .page-finder-settings { display: none !important; }
+}
+
+/* Phones: 40px controls, one quiet style for the page actions, readable labels. */
+@media (max-width: 650px) {
+  .desk-screen .topbar { padding-inline: var(--space-1); }
+  .topbar > .back-library,
+  .topbar > .page-nav button,
+  .topbar > .page-nav .page-label-details summary,
+  .topbar > .save-button { height: var(--control-md); min-height: var(--control-md); }
+  .topbar > .back-library { border-radius: var(--radius-control); }
+  .topbar > .back-library svg { width: var(--icon-md); height: var(--icon-md); }
+  .topbar > .page-nav .page-label-details summary { border-radius: var(--radius-control); }
+  .topbar > .page-nav .page-label-details summary span { font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui); }
+  .topbar > .page-nav > button,
+  .topbar > .page-nav > .mobile-reading-toggle {
+    gap: 2px;
+    border: 0 !important;
+    border-radius: var(--radius-control);
+    background: var(--color-surface-muted) !important;
+    color: var(--color-text);
+    box-shadow: none;
+    font: var(--weight-medium) 11px/12px var(--brand-ui) !important;
+  }
+  .topbar > .page-nav > button svg { width: var(--icon-sm); height: var(--icon-sm); }
+  .topbar > .page-nav > button[aria-expanded="true"],
+  .topbar > .page-nav > .mobile-reading-toggle[aria-pressed="true"] {
+    background: var(--color-primary) !important;
+    color: var(--color-primary-contrast);
+  }
+  .topbar .page-action-label-mobile,
+  .topbar .page-panel-toggle span { font-size: 11px; }
+  .topbar > .save-button {
+    border-radius: var(--radius-control) !important;
+    box-shadow: none !important;
+  }
+  .topbar > .save-button .save-label-mobile { font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui); }
+}
+@media (min-width: 651px) {
+  .desk-screen .topbar .page-panel-toggle { border: 1px solid var(--color-border); background: var(--color-surface); }
+  .desk-screen .topbar .page-panel-toggle[aria-expanded="true"] { border-color: var(--color-primary); background: var(--color-surface-muted); }
+}

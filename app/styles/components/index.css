@@ -1,0 +1,6 @@
+/* Token-based component styles. Loaded after themes.css so they win over the legacy layers. */
+@import "./editor-topbar.css";
+@import "./tool-drawer.css";
+@import "./page-finder.css";
+@import "./journal-page.css";
+@import "./library.css";

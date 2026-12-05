@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
-import { useLanguage } from "@/components/language-switcher";
+import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 
 export type PageSummary = { id: string | number; pageName: string; pageDate: string; title: string };
 
@@ -43,6 +43,10 @@ export function PageFinder({ activeIndex, onAdd, onSelect, pages, query, setQuer
       <button disabled={!canMoveLeft} onClick={onMoveLeft} aria-label={t("Move page left")}><ArrowLeft/> {t("Move left")}</button>
       <button disabled={!canMoveRight} onClick={onMoveRight} aria-label={t("Move page right")}><ArrowRight/> {t("Move right")}</button>
       <button onClick={onDelete} aria-label={t("Delete page")}><Trash2/> {t("Delete")}</button>
+    </div>
+    <div className="page-finder-settings">
+      <span>{t("Language and theme")}</span>
+      <LanguageSwitcher/>
     </div>
   </nav>;
 }

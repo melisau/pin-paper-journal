@@ -1278,6 +1278,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                         {
                           fontSize: pageScaledPixels(page.fontSize),
                           color: page.textColor,
+                          "--journal-font-size": pageScaledPixels(page.fontSize),
                           "--journal-line-height": lineHeight,
                         } as React.CSSProperties
                       }
@@ -1290,6 +1291,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                         {
                           fontSize: pageScaledPixels(page.fontSize),
                           color: page.textColor,
+                          "--journal-font-size": pageScaledPixels(page.fontSize),
                           "--journal-line-height": lineHeight,
                         } as React.CSSProperties
                       }
@@ -1363,7 +1365,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               />
             </div>
           </div>
-          {!readingMode && (
+          {!readingMode && (drawing || !singlePage) && (
             <p className="hint">
               {t(
                 drawing
