@@ -10,7 +10,7 @@ export type PageSetters = { [K in keyof EditablePage as Capitalized<K & string>]
 const FIELDS = [
   "pageName", "pageDate", "title", "note", "placed", "photos", "drawingData", "drawingAssetId", "joys", "joysVisible",
   "joyLocked", "joyPosition", "joyTitle", "joyColor", "joyTextColor", "template", "templateTitle", "templateBackground",
-  "templateBorderColor", "trackerChecks", "todoItems", "moodEntries", "weeklyNotes", "templateLayout", "freeTexts",
+  "templateBorderColor", "trackerChecks", "todoItems", "moodEntries", "weeklyNotes", "visionGoals", "templateLayout", "freeTexts",
   "pattern", "paperColor", "font", "fontSize", "textColor",
 ] as const satisfies ReadonlyArray<keyof EditablePage>;
 

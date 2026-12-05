@@ -38,10 +38,12 @@ import { clampJournalPosition, pageScaledPixels } from "@/lib/journal-layout";
 import { useDebouncedEffect } from "@/lib/use-debounced-effect";
 import { journalChangeSignature } from "@/lib/journal-change-signature";
 import { useStableCallback } from "@/lib/use-stable-callback";
+import { addVisionGoal, arrangeCollage, CORK_PAPER, VISION_AFFIRMATIONS, VISION_TEMPLATE_LAYOUT, type CollageLayout } from "@/lib/vision-board";
 import { useLanguage } from "@/components/language-switcher";
 import {
   blankPage,
   DARK_PAPER,
+  DEFAULT_TEMPLATE_LAYOUT,
   DEFAULT_TEMPLATE_TITLES,
   displayPageName,
   editablePageFromPage,
@@ -329,18 +331,24 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
       );
   };
   const applyPaperPattern = (next: string) => {
-    const retro = next === "retro";
+    // Parchment and cork are textured surfaces with their own base colour and a darker ink.
+    const surface =
+      next === "retro"
+        ? { paperColor: "#d8aa73", textColor: "#4b3426" }
+        : next === CORK_PAPER.pattern
+          ? { paperColor: CORK_PAPER.paperColor, textColor: CORK_PAPER.textColor }
+          : null;
     setPattern(next);
-    if (retro) {
-      setPaperColor("#d8aa73");
-      setTextColor("#4b3426");
+    if (surface) {
+      setPaperColor(surface.paperColor);
+      setTextColor(surface.textColor);
     }
     if (paperScope === "journal")
       setPages(
         pagesWithCurrent().map((item) => ({
           ...item,
           pattern: next,
-          ...(retro ? { paperColor: "#d8aa73", textColor: "#4b3426" } : {}),
+          ...(surface ?? {}),
         })),
       );
   };
@@ -793,10 +801,49 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   const deselectText = useCallback(() => setSelectedText(null), []);
   const hideJoys = useCallback(() => setJoysVisible(false), [setJoysVisible]);
   const changeTemplate = useStableCallback((id: JournalTemplate) => {
-    if (id !== page.template) {
-      setTemplate(id);
-      setTemplateTitle(DEFAULT_TEMPLATE_TITLES[id]);
+    if (id === page.template) return;
+    setTemplate(id);
+    setTemplateTitle(DEFAULT_TEMPLATE_TITLES[id]);
+    // The vision board's goal cards sit in a strip at the bottom; other templates use the centre of the page.
+    if (id === "vision" || page.template === "vision")
+      setTemplateLayout(id === "vision" ? VISION_TEMPLATE_LAYOUT : DEFAULT_TEMPLATE_LAYOUT);
+    // The little-joys card would sit under the collage; the Write tools can show it again.
+    if (id === "vision") setJoysVisible(false);
+    // A new vision board starts on cork, on this page only. Undo or the paper menu bring the old paper back.
+    if (id === "vision" && page.pattern !== CORK_PAPER.pattern) {
+      setPattern(CORK_PAPER.pattern);
+      setPaperColor(CORK_PAPER.paperColor);
+      setTextColor(CORK_PAPER.textColor);
     }
+  });
+  const arrangePhotos = useStableCallback((layout: CollageLayout) => {
+    setDrawing(false);
+    setPhotos((items) => arrangeCollage(items, layout));
+  });
+  const addAffirmation = useStableCallback(() => {
+    setDrawing(false);
+    const id = Date.now();
+    setFreeTexts((items) => {
+      const used = new Set(items.map((item) => item.text));
+      const text = VISION_AFFIRMATIONS.find((entry) => !used.has(t(entry))) ?? VISION_AFFIRMATIONS[0];
+      return [
+        ...items,
+        {
+          id,
+          text: t(text),
+          // Spread affirmations across the collage area, clear of the goal strip at the bottom.
+          x: 8 + (items.length % 3) * 26,
+          y: 44 + (items.length % 2) * 6,
+          rotation: items.length % 2 ? 3 : -3,
+          size: 24,
+          // Above the collage photos too, so the saved page shows the words on top.
+          z: Math.max(0, ...items.map((item) => item.z), ...photos.map((photo) => photo.z)) + 1,
+        },
+      ];
+    });
+    setSelectedText(id);
+    setSelectedSticker(null);
+    setSelected(null);
   });
   const onPaperColor = useStableCallback(applyPaperColor);
   const onPaperPattern = useStableCallback(applyPaperPattern);
@@ -1132,6 +1179,10 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               pattern={page.pattern}
               setters={setters}
               onTemplateChange={changeTemplate}
+              photoCount={photos.length}
+              onArrangePhotos={arrangePhotos}
+              onAddAffirmation={addAffirmation}
+              onAddPhotos={upload}
               onThemeChange={setTheme}
               onPaperScopeChange={setPaperScope}
               onPaperColor={onPaperColor}
@@ -1394,7 +1445,7 @@ function TemplateEditorLayer({
   onTitleChange: (title: string) => void;
   beginDrag: ReturnType<typeof useObjectDrag>["beginDrag"];
 }) {
-  const { setTrackerChecks, setTodoItems, setMoodEntries, setWeeklyNotes } = setters;
+  const { setTrackerChecks, setTodoItems, setMoodEntries, setWeeklyNotes, setVisionGoals } = setters;
   return (
     <JournalTemplateLayer
       template={page.template}
@@ -1405,6 +1456,7 @@ function TemplateEditorLayer({
       todoItems={page.todoItems}
       moodEntries={page.moodEntries}
       weeklyNotes={page.weeklyNotes}
+      visionGoals={page.visionGoals}
       layout={page.templateLayout}
       readOnly={readingMode}
       onMoveStart={(e) => beginDrag(e, "template", 0)}
@@ -1431,6 +1483,12 @@ function TemplateEditorLayer({
           return next;
         })
       }
+      onVisionAdd={(category) => setVisionGoals((goals) => addVisionGoal(goals, category))}
+      onVisionChange={(id, text) => setVisionGoals((goals) => goals.map((goal) => (goal.id === id ? { ...goal, text } : goal)))}
+      onVisionToggle={(id) =>
+        setVisionGoals((goals) => goals.map((goal) => (goal.id === id ? { ...goal, done: !goal.done } : goal)))
+      }
+      onVisionDelete={(id) => setVisionGoals((goals) => goals.filter((goal) => goal.id !== id))}
       onWeeklyChange={(index, note) =>
         setWeeklyNotes(items => {
           const next = [...items];

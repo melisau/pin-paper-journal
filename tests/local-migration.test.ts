@@ -36,4 +36,13 @@ describe("local journal migration safety", () => {
     await expect(decryptBackup(JSON.stringify(encrypted), "backup-password-123")).resolves.toEqual(backup);
     expect(localStorage.getItem("pin-paper-journal-notes")).toContain("unpublished secret");
   });
+
+  it("keeps templates and vision board goals when a local journal is migrated", () => {
+    localStorage.setItem("pin-paper-journal-books", JSON.stringify([{ id: "dreams", title: "Dreams", tone: "rose", label: "2027" }]));
+    localStorage.setItem("pin-paper-journal-dreams", JSON.stringify({ pages: [{ id: 1, pattern: "cork", template: "vision", templateTitle: "My 2027", templateLayout: { x: 6, y: 62, width: 88, height: 32 }, visionGoals: [{ id: 1, category: "travel", text: "Japan", done: false }, { id: "bad" }] }] }));
+    const [page] = getLocalMigrationSources()[0].pages;
+    expect(page).toMatchObject({ pattern: "cork", template: "vision", templateTitle: "My 2027", templateLayout: { y: 62 } });
+    expect(page.visionGoals).toEqual([{ id: 1, category: "travel", text: "Japan", done: false }]);
+  });
 });
+

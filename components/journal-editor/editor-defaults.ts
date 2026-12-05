@@ -1,4 +1,5 @@
 import type { Book, JournalTemplate, Joy, PageData } from "@/lib/journal-model";
+import { CORK_PAPER, normalizeVisionGoals } from "@/lib/vision-board";
 
 export const themes = [
   { name: "Blush", color: "#df9b9b", pale: "#f8e9e5" },
@@ -25,6 +26,7 @@ export const DEFAULT_TEMPLATE_TITLES: Record<JournalTemplate, string> = {
   mood: "Mood tracker",
   weekly: "Weekly plan",
   todo: "To-do list",
+  vision: "Vision board",
 };
 export const DEFAULT_JOY_POSITION = { x: 53, y: 61 };
 export type PenType = "fine" | "pencil" | "highlighter" | "brush" | "eraser";
@@ -72,6 +74,7 @@ function basePage(): EditablePage {
     todoItems: [],
     moodEntries: [],
     weeklyNotes: [],
+    visionGoals: [],
     templateLayout: DEFAULT_TEMPLATE_LAYOUT,
     freeTexts: [],
     pattern: "lined",
@@ -121,6 +124,7 @@ export function editablePageFromStored(first: any): EditablePage {
     todoItems: first.todoItems || [],
     moodEntries: first.moodEntries || [],
     weeklyNotes: first.weeklyNotes || [],
+    visionGoals: normalizeVisionGoals(first.visionGoals),
     templateLayout: first.templateLayout || DEFAULT_TEMPLATE_LAYOUT,
     drawingData: first.drawingData || "",
     drawingAssetId: first.drawingAssetId,
@@ -157,6 +161,7 @@ export function editablePageFromPage(p: PageData, index: number): EditablePage {
     todoItems: p.todoItems || [],
     moodEntries: p.moodEntries || [],
     weeklyNotes: p.weeklyNotes || [],
+    visionGoals: p.visionGoals || [],
     templateLayout: p.templateLayout || DEFAULT_TEMPLATE_LAYOUT,
     drawingData: p.drawingData,
     drawingAssetId: p.drawingAssetId,
@@ -197,6 +202,7 @@ export function blankPage(
     todoItems: [],
     moodEntries: [],
     weeklyNotes: [],
+    visionGoals: [],
     templateLayout: DEFAULT_TEMPLATE_LAYOUT,
     drawingData: "",
     joys: [],
@@ -206,11 +212,12 @@ export function blankPage(
     joyTitle: "little joys",
     joyColor: "#eee2a9",
     joyTextColor: "#66564b",
-    pattern: style.pattern,
-    paperColor: style.paperColor,
+    // Cork belongs to a vision board; the next page goes back to writing paper.
+    ...(style.pattern === CORK_PAPER.pattern
+      ? { pattern: "lined", paperColor: "#fffdf7", textColor: "#66564b" }
+      : { pattern: style.pattern, paperColor: style.paperColor, textColor: style.textColor }),
     font: style.font,
     fontSize: style.fontSize,
-    textColor: style.textColor,
   };
 }
 

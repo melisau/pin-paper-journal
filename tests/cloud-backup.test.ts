@@ -33,4 +33,16 @@ describe("cloud backups", () => {
     expect(uploadedPage.id).not.toBe(page.id);
     expect(mocks.sync).toHaveBeenCalledWith(expect.objectContaining({ journalId: "new-journal", userId: "user" }));
   });
+
+  it("imports vision board goals and drops malformed cards from the file", async () => {
+    mocks.create.mockResolvedValue({ ...book, id: "new-journal" });
+    mocks.sync.mockResolvedValue(undefined);
+    const visionPage = { ...page, template: "vision", visionGoals: [{ id: 1, category: "love", text: "Weekly dates", done: true }, { text: "no id" }] };
+    const backup = { app: "pin-paper-journal" as const, version: 1 as const, exportedAt: new Date().toISOString(), books: [book], journals: { [book.id]: { pages: [visionPage] } } };
+    await importCloudBackup({ backup, userId: "user", masterKey: {} as CryptoKey });
+    const uploadedPage = mocks.sync.mock.calls[0][0].pages[0] as PageData;
+    expect(uploadedPage.template).toBe("vision");
+    expect(uploadedPage.visionGoals).toEqual([{ id: 1, category: "love", text: "Weekly dates", done: true }]);
+  });
 });
+

@@ -4,6 +4,7 @@ import {
   Brush,
   Frame,
   ImagePlus,
+  LayoutGrid,
   Layers,
   LockKeyhole,
   LockKeyholeOpen,
@@ -25,6 +26,7 @@ import {
   type PenType,
 } from "@/components/journal-editor/editor-defaults";
 import type { PageSetters } from "@/components/journal-editor/use-page-state";
+import { CORK_PAPER, VISION_TEMPLATE_LAYOUT, type CollageLayout } from "@/lib/vision-board";
 
 const updateById = <T extends { id: number }>(items: T[], id: number, changes: Partial<T> | ((item: T) => Partial<T>)) =>
   items.map((item) => (item.id === id ? { ...item, ...(typeof changes === "function" ? changes(item) : changes) } : item));
@@ -136,6 +138,13 @@ const TEMPLATE_CHOICES: [JournalTemplate, string][] = [
   ["mood", "Mood tracker"],
   ["weekly", "Weekly planner"],
   ["todo", "To-do checklist"],
+  ["vision", "Vision board"],
+];
+
+const COLLAGE_CHOICES: [CollageLayout, string][] = [
+  ["grid", "Tidy grid"],
+  ["scatter", "Scattered"],
+  ["focus", "One big dream"],
 ];
 
 export const PaperTools = memo(function PaperTools({
@@ -149,6 +158,10 @@ export const PaperTools = memo(function PaperTools({
   pattern,
   setters,
   onTemplateChange,
+  photoCount,
+  onArrangePhotos,
+  onAddAffirmation,
+  onAddPhotos,
   onThemeChange,
   onPaperScopeChange,
   onPaperColor,
@@ -164,6 +177,10 @@ export const PaperTools = memo(function PaperTools({
   pattern: string;
   setters: Pick<PageSetters, "setTemplateLayout" | "setTemplateBorderColor" | "setTemplateBackground">;
   onTemplateChange: (template: JournalTemplate) => void;
+  photoCount: number;
+  onArrangePhotos: (layout: CollageLayout) => void;
+  onAddAffirmation: () => void;
+  onAddPhotos: (files: FileList | null) => void;
   onThemeChange: (theme: EditorTheme) => void;
   onPaperScopeChange: (scope: "page" | "journal") => void;
   onPaperColor: (color: string) => void;
@@ -183,6 +200,47 @@ export const PaperTools = memo(function PaperTools({
           </button>
         ))}
       </div>
+      {template === "vision" && (
+        <div className="object-tools vision-tools">
+          <strong>
+            <LayoutGrid size={16} /> {t("Vision board")}
+          </strong>
+          <p>
+            {t(
+              photoCount
+                ? "Pick a collage layout for your photos. Locked photos stay where they are."
+                : "Add photos of what you want, then pick a collage layout.",
+            )}
+          </p>
+          <label className="upload">
+            <input multiple type="file" accept="image/*" onChange={(e) => onAddPhotos(e.target.files)} />
+            <ImagePlus size={18} /> {t("Add pictures")}
+          </label>
+          <div className="collage-picker" role="group" aria-label={t("Collage layout")}>
+            {COLLAGE_CHOICES.map(([id, label]) => (
+              <button key={id} type="button" disabled={!photoCount} onClick={() => onArrangePhotos(id)}>
+                <span className={"collage-icon collage-" + id} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          <div className="vision-actions">
+            <Button size="sm" variant="outline" onClick={onAddAffirmation}>
+              <Type /> {t("Add affirmation")}
+            </Button>
+            {pattern !== CORK_PAPER.pattern && (
+              <Button size="sm" variant="ghost" onClick={() => onPaperPattern(CORK_PAPER.pattern)}>
+                {t("Use cork board paper")}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       {template !== "free" && (
         <div className="object-tools template-controls">
           <strong>{t("Template style")}</strong>
@@ -224,7 +282,11 @@ export const PaperTools = memo(function PaperTools({
           <Button size="sm" variant="outline" onClick={() => setTemplateBackground((value) => !value)}>
             {t(templateBackground ? "Remove background" : "Show background")}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setTemplateLayout(DEFAULT_TEMPLATE_LAYOUT)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setTemplateLayout(template === "vision" ? VISION_TEMPLATE_LAYOUT : DEFAULT_TEMPLATE_LAYOUT)}
+          >
             {t("Reset position & size")}
           </Button>
         </div>
@@ -277,6 +339,7 @@ export const PaperTools = memo(function PaperTools({
           <option value="grid">{t("Grid")}</option>
           <option value="plain">{t("Plain")}</option>
           <option value="retro">{t("Aged parchment")}</option>
+          <option value={CORK_PAPER.pattern}>{t("Cork board")}</option>
         </select>
       </div>
     </section>

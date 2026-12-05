@@ -6,7 +6,10 @@ export type Sticker = { id: number; value: string; x: number; y: number; rotatio
 export type Photo = { id: number; src: string; assetId?: string; loadError?: string; x: number; y: number; rotation: number; framed: boolean; z: number; size: number; shape: "square" | "round" | "soft" | "wavy"; locked?: boolean };
 export type Joy = { id: number; text: string; done: boolean };
 export type FreeText = { id: number; text: string; x: number; y: number; rotation: number; size: number; z: number; locked?: boolean };
-export type JournalTemplate = "free" | "habit" | "mood" | "weekly" | "todo";
+export type JournalTemplate = "free" | "habit" | "mood" | "weekly" | "todo" | "vision";
+export const VISION_CATEGORIES = ["health", "career", "travel", "love", "growth", "home", "money", "fun"] as const;
+export type VisionCategory = typeof VISION_CATEGORIES[number];
+export type VisionGoal = { id: number; category: VisionCategory; text: string; done: boolean };
 export type TodoItem = { id: number; text: string; done: boolean };
 export type MoodEntry = { marker: string; color: string };
 export type PageData = {
@@ -34,6 +37,7 @@ export type PageData = {
   todoItems?: TodoItem[];
   moodEntries?: MoodEntry[];
   weeklyNotes?: string[];
+  visionGoals?: VisionGoal[];
   templateLayout?: { x: number; y: number; width: number; height: number };
   freeTexts?: FreeText[];
   pattern: string;

@@ -1,6 +1,7 @@
 import { createEncryptedJournal } from "@/lib/journal-repository";
 import type { Book, PageData } from "@/lib/journal-model";
 import type { EncryptedJournalBackup, JournalBackup } from "@/lib/local-backup";
+import { normalizeVisionGoals } from "@/lib/vision-board";
 import { loadEncryptedPageMedia, loadEncryptedPages, syncEncryptedPages } from "@/lib/page-repository";
 
 async function sourceToDataUrl(source: string) {
@@ -61,6 +62,8 @@ export async function importCloudBackup(options: { backup: JournalBackup; userId
       id: crypto.randomUUID(),
       photos: (page.photos ?? []).map(photo => ({ ...photo, assetId: undefined })),
       drawingAssetId: undefined,
+      // Backup files come from outside the app; keep only well-formed goal cards.
+      ...(page.visionGoals === undefined ? {} : { visionGoals: normalizeVisionGoals(page.visionGoals) }),
     }));
     await syncEncryptedPages({ userId: options.userId, journalId: book.id, masterKey: options.masterKey, pages, expectedRevision: 0 });
     imported.push(book);

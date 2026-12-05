@@ -675,3 +675,52 @@ test("dragging a sticker moves it once, survives saving and can be undone", asyn
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(left).toBeCloseTo(moved, 3);
 });
+
+test("a page becomes a cork vision board with goal cards and a photo collage", async ({ page }) => {
+  await page.getByRole("button", { name: "Open My August Journal" }).click();
+  await page.getByRole("button", { name: "Paper" }).click();
+  await page.locator(".template-picker").getByRole("button", { name: "Vision board" }).click();
+  await expect(page.locator(".journal-page")).toHaveClass(/paper-cork/);
+  const board = page.locator(".journal-page .template-vision");
+  await expect(board).toBeVisible();
+
+  await page.locator(".vision-tools input[type=\"file\"]").setInputFiles(Array.from({ length: 4 }, (_, index) => ({
+    name: `dream-${index}.svg`,
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="hsl(${index * 70} 55% 65%)"/></svg>`),
+  })));
+  const photos = page.locator(".journal-page .placed-photo");
+  await expect(photos).toHaveCount(4, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Tidy grid" }).click();
+  const boardTop = (await board.boundingBox())!.y;
+  for (const box of await photos.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON())))
+    expect(box.bottom).toBeLessThanOrEqual(boardTop + 2);
+
+  // On phones the drawer covers the page; close it to edit the board.
+  await page.getByRole("button", { name: "Close creative drawer" }).click();
+  await board.getByLabel("Life area").selectOption("travel");
+  await board.getByRole("button", { name: /Add goal/ }).click();
+  await board.getByRole("textbox", { name: "Travel goal" }).fill("See the northern lights");
+  await board.getByRole("button", { name: /Mark achieved/ }).click();
+  await expect(board.getByText(/Achieved/)).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("desktop tool rail stays on screen when the drawer is closed", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Open My August Journal" }).click();
+  // Whether the drawer starts open depends on when the window grew past the phone layout; close it either way.
+  const close = page.getByRole("button", { name: "Close creative drawer" });
+  if (await close.isVisible()) await close.click();
+  await expect(page.locator(".desk-screen")).not.toHaveClass(/drawer-open/);
+  const layout = await page.evaluate(() => {
+    const rail = document.querySelector(".tool-rail")!.getBoundingClientRect();
+    const toolbox = document.querySelector(".toolbox")!.getBoundingClientRect();
+    return { railRight: rail.right, toolboxRight: toolbox.right, viewport: visualViewport!.width, layoutWidth: document.documentElement.scrollWidth };
+  });
+  // The rail used to sit in an empty second grid column, outside the toolbox and the window.
+  expect(layout.railRight).toBeLessThanOrEqual(layout.toolboxRight + 1);
+  expect(layout.railRight).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.layoutWidth).toBeLessThanOrEqual(layout.viewport);
+});

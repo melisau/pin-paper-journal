@@ -2,7 +2,8 @@ import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { JournalTemplateLayer } from "@/components/journal-template";
-import type { TodoItem } from "@/lib/journal-model";
+import type { TodoItem, VisionGoal } from "@/lib/journal-model";
+import { addVisionGoal } from "@/lib/vision-board";
 
 describe("JournalTemplateLayer", () => {
   it("lets the user rename a habit tracker", () => {
@@ -49,5 +50,35 @@ describe("JournalTemplateLayer", () => {
     const tracker = screen.getByRole("region", { name: "Habit tracker" });
     expect(tracker).toHaveClass("template-transparent");
     expect(tracker).toHaveStyle({ "--template-border": "#c86478" });
+  });
+
+  it("builds a vision board from goal cards in chosen life areas", () => {
+    function Example() {
+      const [goals, setGoals] = useState<VisionGoal[]>([]);
+      return <JournalTemplateLayer template="vision" visionGoals={goals}
+        onVisionAdd={category => setGoals(current => addVisionGoal(current, category))}
+        onVisionChange={(id, text) => setGoals(current => current.map(goal => goal.id === id ? { ...goal, text } : goal))}
+        onVisionToggle={id => setGoals(current => current.map(goal => goal.id === id ? { ...goal, done: !goal.done } : goal))}
+        onVisionDelete={id => setGoals(current => current.filter(goal => goal.id !== id))}/>;
+    }
+    render(<Example/>);
+    expect(screen.getByRole("region", { name: "Vision board" })).toBeInTheDocument();
+    expect(screen.getByText("Pick a life area and add your first goal.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Life area"), { target: { value: "travel" } });
+    fireEvent.click(screen.getByRole("button", { name: /Add goal/ }));
+    fireEvent.change(screen.getByLabelText("Travel goal"), { target: { value: "See the northern lights" } });
+    expect(screen.getByLabelText("Travel goal")).toHaveValue("See the northern lights");
+    fireEvent.click(screen.getByRole("button", { name: /Mark achieved/ }));
+    expect(screen.getByText(/Achieved/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Not yet/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Delete Travel goal" }));
+    expect(screen.queryByLabelText("Travel goal")).not.toBeInTheDocument();
+  });
+
+  it("shows vision goals read-only on the facing page", () => {
+    render(<JournalTemplateLayer template="vision" readOnly visionGoals={[{ id: 1, category: "home", text: "A garden", done: true }]}/>);
+    expect(screen.getByText("A garden")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Life area")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });
