@@ -171,57 +171,75 @@ test("switch between pages", async ({ page }, testInfo) => {
   });
 });
 
-/** Builds a noisy camera-sized JPEG in the browser, so decode and compression work like a real photo. */
-async function makePhoto(page: Page, seed: number) {
-  const base64 = await page.evaluate(async value => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 4032; canvas.height = 3024;
-    const context = canvas.getContext("2d")!;
-    const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
-    gradient.addColorStop(0, `hsl(${value * 40} 60% 60%)`);
-    gradient.addColorStop(1, `hsl(${value * 40 + 120} 50% 40%)`);
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    for (let index = 0; index < 4000; index += 1) {
-      context.fillStyle = `hsla(${(index * 37 + value) % 360} 70% 50% / 0.35)`;
-      context.fillRect((index * 7919) % canvas.width, (index * 104729) % canvas.height, 60, 60);
+/**
+ * Builds a noisy camera-sized JPEG inside the page and returns it as base64.
+ * Files are handed to the app with a DataTransfer in the page, not with
+ * Playwright's setInputFiles: setInputFiles decodes the buffer with a script
+ * running in the page, and that work showed up as a 1.2 s "long task" that
+ * the app never did.
+ */
+async function makePhotos(page: Page, count: number) {
+  return page.evaluate(async total => {
+    const photos: File[] = [];
+    for (let seed = 0; seed < total; seed += 1) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 4032; canvas.height = 3024;
+      const context = canvas.getContext("2d")!;
+      const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, `hsl(${seed * 40} 60% 60%)`);
+      gradient.addColorStop(1, `hsl(${seed * 40 + 120} 50% 40%)`);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      for (let index = 0; index < 4000; index += 1) {
+        context.fillStyle = `hsla(${(index * 37 + seed) % 360} 70% 50% / 0.35)`;
+        context.fillRect((index * 7919) % canvas.width, (index * 104729) % canvas.height, 60, 60);
+      }
+      const blob = await new Promise<Blob>(resolve => canvas.toBlob(result => resolve(result!), "image/jpeg", 0.9));
+      photos.push(new File([blob], `photo-${seed}.jpg`, { type: "image/jpeg" }));
     }
-    const blob = await new Promise<Blob>(resolve => canvas.toBlob(result => resolve(result!), "image/jpeg", 0.9));
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let binary = "";
-    for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-    return btoa(binary);
-  }, seed);
-  return { name: `photo-${seed}.jpg`, mimeType: "image/jpeg", buffer: Buffer.from(base64, "base64") };
+    (window as unknown as { __photos: File[] }).__photos = photos;
+    return photos[0].size / 1024 / 1024;
+  }, count);
+}
+
+/** Selects the first `count` prepared photos in the app's file input, as a user's gallery pick would. */
+async function selectPhotos(page: Page, from: number, count: number) {
+  await page.evaluate(([start, amount]) => {
+    const transfer = new DataTransfer();
+    (window as unknown as { __photos: File[] }).__photos.slice(start, start + amount).forEach(file => transfer.items.add(file));
+    const input = document.querySelector<HTMLInputElement>('.tool-photos input[type="file"]')!;
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, [from, count]);
 }
 
 test("upload camera-sized photos", async ({ page }, testInfo) => {
   await openJournal(page);
-  const files = [];
-  for (let index = 0; index < 4; index += 1) files.push(await makePhoto(page, index));
+  const photoMb = await makePhotos(page, 4);
   await page.getByRole("button", { name: "Photos" }).click();
-  const input = page.locator('.tool-photos input[type="file"]');
   const photos = page.locator(".journal-page .placed-photo img");
   const visible = (count: number) => expect.poll(
     () => photos.evaluateAll((images, wanted) => images.length >= wanted && images.every(image => (image as HTMLImageElement).naturalWidth > 0), count),
     { timeout: 60_000, intervals: [50] },
   ).toBe(true);
 
+  await page.waitForTimeout(500);
   await resetSamples(page);
   let started = Date.now();
-  await input.setInputFiles(files[0]);
+  await selectPhotos(page, 0, 1);
   await visible(1);
   const onePhotoMs = Date.now() - started;
 
   started = Date.now();
-  await input.setInputFiles(files.slice(1));
+  await selectPhotos(page, 1, 3);
   await visible(4);
   const threePhotosMs = Date.now() - started;
+  await page.waitForTimeout(300);
   const { longTasks } = await readSamples(page);
   record(testInfo, "photoUpload", {
     onePhotoMs,
     threePhotosMs,
-    photoMb: files[0].buffer.length / 1024 / 1024,
+    photoMb,
     longestTaskMs: longTasks.length ? Math.max(...longTasks) : 0,
   });
 });

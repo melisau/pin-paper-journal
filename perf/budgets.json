@@ -65,8 +65,9 @@
       "clickToNewPageP50": 480
     },
     "photoUpload": {
-      "onePhotoMs": 1200,
-      "longestTaskMs": 800
+      "onePhotoMs": 700,
+      "threePhotosMs": 1800,
+      "longestTaskMs": 150
     }
   },
   "web-mobile": {
@@ -102,8 +103,9 @@
       "clickToNewPageP50": 520
     },
     "photoUpload": {
-      "onePhotoMs": 2200,
-      "longestTaskMs": 2600
+      "onePhotoMs": 1000,
+      "threePhotosMs": 2500,
+      "longestTaskMs": 250
     }
   },
   "mobile-flutter": {
