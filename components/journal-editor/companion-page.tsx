@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Journal images are local data URLs; Next Image cannot optimize them. */
+import { showUserText } from "@/lib/default-content";
 import { memo } from "react";
 import { Images, Plus } from "lucide-react";
 import { JournalTemplateLayer } from "@/components/journal-template";
@@ -77,7 +78,7 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
       <div className="date-row">
         <span>{page.pageDate ? formatPageDate(page.pageDate, language) : t("Undated page")}</span>
       </div>
-      <div className="journal-title saved-title">{t(page.title)}</div>
+      <div className="journal-title saved-title">{showUserText(t, page.title)}</div>
       <div className="content-grid">
         <div className={"writing-area font-" + (page.font || "hand")}>
           <div
@@ -91,7 +92,7 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
               } as React.CSSProperties
             }
           >
-            {t(page.note || "Write freely…")}
+            {(page.note || t("Write freely…"))}
           </div>
         </div>
         {page.joysVisible !== false && (
@@ -104,10 +105,10 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
               color: joyTextColor,
             }}
           >
-            <b style={{ color: joyTextColor }}>{t(page.joyTitle || "little joys")}</b>
+            <b style={{ color: joyTextColor }}>{showUserText(t, page.joyTitle || "little joys")}</b>
             {(page.joys || []).map((j) => (
               <div className="saved-joy" key={j.id}>
-                <span className={j.done ? "done" : ""}>{t(j.text)}</span>
+                <span className={j.done ? "done" : ""}>{showUserText(t, j.text)}</span>
               </div>
             ))}
           </div>
@@ -179,7 +180,7 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
             transform: `rotate(${text.rotation}deg)`,
           }}
         >
-          {t(text.text)}
+          {showUserText(t, text.text)}
         </span>
       ))}
     </div>

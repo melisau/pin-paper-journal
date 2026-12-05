@@ -1,3 +1,4 @@
+import { showUserText } from "@/lib/default-content";
 import type { Book, JournalTemplate, Joy, PageData } from "@/lib/journal-model";
 import { CORK_PAPER, normalizeVisionGoals } from "@/lib/vision-board";
 
@@ -222,7 +223,7 @@ export function blankPage(
 }
 
 export function displayPageName(name: string, t: (source: string) => string) {
-  return /^Page \d+$/.test(name) ? `${t("Page")} ${name.slice(5)}` : t(name);
+  return /^Page \d+$/.test(name) ? `${t("Page")} ${name.slice(5)}` : showUserText(t, name);
 }
 
 export function formatPageDate(date: string, language: string) {
