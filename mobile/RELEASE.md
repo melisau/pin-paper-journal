@@ -46,8 +46,8 @@ request to prove the release build compiles; that one cannot be uploaded.
 2. Testing → Internal testing → create release → keep **Play App Signing**
    on → upload `app-release.aab`.
 3. Add testers (email list or Google Group) and share the opt-in link.
-4. App content: privacy policy URL, data safety, content rating, target
-   audience, ads (none), account deletion URL.
+4. App content: privacy policy URL (`https://<your-site>/privacy`, **draft text: review and fill in the contact email and hosting region first**), account deletion URL (`https://<your-site>/account/delete`, Data safety → "Delete account URL"), data safety, content rating, target
+   audience, ads (none).
 5. Store listing: short and full description, `assets/branding/play-store-icon-512.png`,
    a 1024×500 feature graphic and phone screenshots (`flutter test --update-goldens tool/screens`).
 

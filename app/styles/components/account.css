@@ -1,0 +1,9 @@
+/* Account deletion + privacy pages reuse the auth paper card. */
+.privacy-page, .delete-account-page { max-height: calc(100vh - 56px); overflow: auto; }
+.privacy-page { width: min(680px, 100%); }
+.privacy-page h2 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-md, 1.05rem); }
+.privacy-page p, .delete-account-list { font-size: var(--text-sm); line-height: 1.55; }
+.privacy-draft { padding: var(--space-2) var(--space-3); border: 1px dashed currentColor; border-radius: 8px; font-weight: 600; }
+.delete-account-list { margin: 0 0 var(--space-3); padding-left: 1.2em; }
+.delete-account-submit { background: #a8362f; color: #fff; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+.delete-account-home { display: inline-block; text-align: center; text-decoration: none; }

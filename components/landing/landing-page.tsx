@@ -100,6 +100,6 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
         <div className="landing-store-row">{store}</div>
       </section>
     </main>
-    <footer className="landing-footer">© Pin &amp; Paper</footer>
+    <footer className="landing-footer">© Pin &amp; Paper · <Link href="/privacy">{t("Privacy policy")}</Link> · <Link href="/account/delete">{t("Delete your account")}</Link></footer>
   </div>;
 }

@@ -12,9 +12,9 @@ test.beforeEach(async ({ page }) => {
 
 test("library fits the viewport and supports renaming", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Your little corner/ })).toBeVisible();
-  const shelfArt = await page.request.get("/library-shelf.png");
+  const shelfArt = await page.request.get("/library-shelf.webp");
   expect(shelfArt.ok()).toBe(true);
-  await expect(page.locator(".wood-shelf")).toHaveCSS("background-image", /library-shelf\.png/);
+  await expect(page.locator(".wood-shelf")).toHaveCSS("background-image", /library-shelf\.webp/);
   await expect(page.locator(".wood-shelf")).toHaveCSS("background-repeat", "no-repeat");
   const shelfBounds = await page.locator(".wood-shelf").boundingBox();
   expect(shelfBounds!.x).toBeGreaterThanOrEqual(-1);

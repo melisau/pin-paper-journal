@@ -97,3 +97,5 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
 }
 @media (prefers-reduced-motion: reduce) { .landing-btn { transition: none; } }
 .landing .language-switcher button { min-height: 36px; min-width: 40px; }
+
+.landing-footer a { color: inherit; text-decoration: underline; }
