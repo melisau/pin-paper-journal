@@ -4,6 +4,7 @@ import { DM_Sans, Fraunces, Inter, Lora } from "next/font/google";
 import { THEME_BOOTSTRAP } from "@/lib/theme";
 import "./globals.css";
 import "./themes.css";
+import "./styles/components/index.css";
 
 const lora = Lora({ subsets: ["latin", "latin-ext"], variable: "--font-lora", display: "swap", preload: false });
 const dmSans = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-dm-sans", display: "swap", preload: false });

@@ -1,0 +1,91 @@
+/*
+ * Design tokens for the app chrome (top bar, drawers, panels, buttons).
+ * The paper, covers and user-chosen ink keep their own colours on purpose.
+ *
+ * Spacing follows an 8px grid (4px only inside small controls).
+ * Colour roles map onto the theme palette in themes.css, so light and dark
+ * themes share one set of names.
+ */
+:root {
+  /* Spacing: 8px grid */
+  --space-0-5: 4px;
+  --space-1: 8px;
+  --space-1-5: 12px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* Control sizes */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --touch-target: 44px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
+  /* Type scale: size / line height in multiples of 4 */
+  --text-xs: 12px;
+  --text-xs-lh: 16px;
+  --text-sm: 14px;
+  --text-sm-lh: 20px;
+  --text-md: 16px;
+  --text-md-lh: 24px;
+  --text-lg: 20px;
+  --text-lg-lh: 28px;
+  --text-xl: 24px;
+  --text-xl-lh: 32px;
+  --weight-regular: 400;
+  --weight-medium: 600;
+  --weight-bold: 700;
+
+  /* Radius: one per role */
+  --radius-input: 8px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --radius-pill: 999px;
+
+  /* Elevation: three levels */
+  --shadow-sm: 0 1px 2px var(--chrome-shadow, #0000001a);
+  --shadow-md: 0 4px 16px var(--chrome-shadow, #0000001f);
+  --shadow-lg: 0 16px 40px var(--chrome-shadow, #00000029);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-panel: 220ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+
+  /* Layout */
+  --topbar-height: 64px;
+  --content-max: 1280px;
+
+  /* Colour roles (values come from themes.css) */
+  --color-bg: var(--background);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--secondary);
+  --color-text: var(--foreground);
+  --color-text-muted: var(--muted-foreground);
+  --color-border: var(--border);
+  /* Form-field outlines: at least 3:1 against surfaces (WCAG 1.4.11). */
+  --color-border-strong: #7a8f7f;
+  --color-primary: var(--primary);
+  --color-primary-contrast: var(--primary-foreground);
+  --color-danger: var(--destructive);
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--ring);
+}
+
+:root[data-theme="dark"] {
+  --color-border-strong: #8392a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-panel: 0ms;
+  }
+}

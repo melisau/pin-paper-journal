@@ -1,0 +1,21 @@
+/* On phones, anchor ruled paper to the writing surface so every text baseline stays aligned even when the selected journal font size changes. */
+@media(max-width:650px){
+  .book-spread .journal-page.paper-lined{background-image:none!important}
+  .book-spread .journal-page.paper-lined .writing-area{overflow:hidden}
+  .book-spread .journal-page.paper-lined .writing-area textarea{ display:block;width:100%;max-width:100%;min-height:416px;padding:0 2px!important; line-height:var(--journal-line-height,32px)!important; background-color:transparent!important; background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--journal-line-height,32px) - 1px),#cfdde0 var(--journal-line-height,32px))!important; background-size:100% var(--journal-line-height,32px)!important; background-position:0 0!important;background-attachment:local!important; overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap; }
+  .book-spread .journal-title,.book-spread .page-identity,.book-spread .date-row{max-width:100%}
+  .book-spread .journal-title{box-sizing:border-box}
+}
+/* Compact, viewport-safe creative drawer for phones. */
+@media(max-width:650px){
+  .desk-screen .toolbox{ left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto; display:flex;flex-direction:column;gap:8px;z-index:100; }
+  .desk-screen .tool-rail{ order:2;flex:0 0 auto;min-height:72px;padding:6px 4px; border-radius:18px;gap:2px; }
+  .desk-screen .tool-rail button{min-width:0;flex:1;padding:7px 2px;font-size:10px}
+  .desk-screen .tool-rail button svg{width:20px;height:20px}
+  .desk-screen .tool-drawer{ order:1;position:relative;inset:auto;width:100%;min-height:0; max-height:min(32dvh,260px);padding:14px 14px 12px; border-radius:22px;overflow-x:hidden;overflow-y:auto; overscroll-behavior:contain;-webkit-overflow-scrolling:touch; box-shadow:0 12px 32px #493a3045; }
+  .desk-screen .tool-drawer .tape{ position:static;display:block;width:max-content;max-width:calc(100% - 44px); margin:0 auto 10px;padding:4px 14px;transform:none; white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center; }
+  .desk-screen .drawer-close{position:sticky;float:right;top:0;margin:-7px -7px 0 0;z-index:3}
+  .desk-screen .tool-drawer section{clear:both;padding-top:4px}
+  .desk-screen .toolbox[data-tool=""]{gap:0}
+  .desk-screen .workspace{padding-bottom:110px}
+}

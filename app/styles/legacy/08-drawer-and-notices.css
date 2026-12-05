@@ -1,0 +1,35 @@
+.mobile-page-actions{display:none!important}
+/* Keep the sticker picker inside the creative drawer at every width. */
+.tool-drawer{min-width:0;overflow:visible}
+.tool-drawer>.tape{top:6px;left:18px;right:42px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.tool-stickers{min-width:0;max-width:100%;overflow:hidden}
+.tool-stickers .sticker-grid{width:100%;max-width:100%;grid-template-columns:repeat(auto-fit,minmax(34px,1fr))}
+.tool-stickers .sticker-grid button{min-width:0;aspect-ratio:1;padding:3px}
+@media(max-width:1050px){
+  .tool-drawer{overflow-x:hidden;overflow-y:auto;padding-top:38px}
+  .tool-drawer>.tape{position:absolute;top:6px}
+}
+.photo-error-card{display:grid;place-items:center;gap:5px;width:100%;min-height:82px;padding:10px;border:1px dashed #aa8d7b;background:#f6eee5;color:#715f54;text-align:center;pointer-events:auto}
+.photo-error-card svg{width:22px;height:22px;opacity:.7}
+.photo-error-card small{font:11px/1.25 Arial}
+.photo-error-card button{min-height:28px;padding:4px 10px;border:1px solid #bba99c;border-radius:999px;background:#fffaf4;color:#65554b;font:10px Arial;cursor:pointer}
+.photo-error-card button:disabled{opacity:.55}
+.app-notice{position:fixed;z-index:110;top:76px;left:50%;display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(560px,calc(100vw - 24px));padding:12px 14px;border:1px solid #cbb9a8;border-radius:10px;background:#fffaf3;color:#584a41;box-shadow:0 10px 28px #49382d38;font:12px/1.4 Arial;transform:translateX(-50%)}
+.app-notice.error{border-color:#cf918c;background:#fff1ee}
+.app-notice.warning{border-color:#d1b66f;background:#fff8df}
+.app-notice>div{display:flex;gap:6px}
+.app-notice button{border:0;border-radius:999px;background:#78685c;color:white;padding:6px 10px;cursor:pointer}
+.app-notice button[aria-label]{background:transparent;color:#68594f;font-size:17px;padding:2px 5px}
+.error-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:#c8b9a5}
+.error-paper{width:min(520px,100%);padding:44px;border:1px solid #d7c9bc;background:#fffdf7;box-shadow:10px 16px 35px #49382d3d;color:#54473e;text-align:center}
+.error-paper>p{font:700 10px Arial;letter-spacing:.25em}
+.error-paper h1{font:500 38px/1.05 Georgia}
+.error-paper span{display:block;margin:16px 0 24px;font:13px/1.6 Arial;color:#817268}
+.error-paper div{display:flex;justify-content:center;gap:9px}
+.error-paper button,.error-paper a{border:0;background:#78685c;color:#fff;padding:10px 14px;text-decoration:none;font:12px Arial;cursor:pointer}
+.error-paper a{background:#eee4d8;color:#5d5047}
+@media(max-width:650px){
+  .app-notice{top:112px}
+  .error-paper{padding:34px 22px}
+  .error-paper h1{font-size:31px}
+}

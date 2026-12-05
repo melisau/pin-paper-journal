@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/language-switcher";
 import { displayPageName } from "@/components/journal-editor/editor-defaults";
+import { EditorSettings } from "@/components/journal-editor/editor-settings";
 
 export type SaveState = "idle" | "saving" | "saved" | "offline" | "error";
 
@@ -186,6 +187,7 @@ export const EditorTopbar = memo(function EditorTopbar(props: Props) {
           onToggle={props.onToggleReading}
         />
       </div>
+      <EditorSettings />
       <ReadingToggle
         className="reading-toggle desktop-reading-toggle"
         readingMode={readingMode}

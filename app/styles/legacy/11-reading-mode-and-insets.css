@@ -1,0 +1,61 @@
+/* Keep small list-card lettering on whole pixels; a rotated card rasterizes its text. */
+.desk-screen .book-spread .tiny-list{transform:none;font-family:Arial,sans-serif;font-size:clamp(13px,2.8cqw,15px);line-height:1.55}
+.desk-screen .book-spread .tiny-list b{font-size:clamp(16px,3.2cqw,19px);line-height:1.25}
+.desk-screen .book-spread .tiny-list .done{opacity:.8}
+.page-turn-controls{display:flex;align-items:center;gap:5px}
+.reading-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mobile-reading-toggle{display:none}
+.reading-toggle svg{width:16px;height:16px}
+.reading-mode .toolbox,.reading-mode .page-tabs,.reading-mode .page-finder,.reading-mode .page-history,.reading-mode .export-page-button,.reading-mode .save-button,.reading-mode .hint{display:none!important}
+.reading-mode .page-nav>button:not(.mobile-reading-toggle){display:none!important}
+.reading-mode .workspace{grid-template-columns:minmax(0,1fr);padding-left:20px}
+.reading-mode .journal-shell{max-width:1150px;margin-inline:auto}
+.reading-mode .active-leaf{touch-action:pan-y pinch-zoom}
+.reading-mode .active-leaf .tiny-list button,.reading-mode .active-leaf .object-lock-marker{display:none}
+.reading-mode .active-leaf .tiny-list input{pointer-events:none}
+.reading-mode .active-leaf .joy-drag-handle{pointer-events:none;cursor:default;touch-action:auto}
+.reading-mode .active-leaf .placed-photo,.reading-mode .active-leaf .placed-sticker{cursor:default;touch-action:auto}
+.reading-mode .blank-companion{cursor:default}
+.reading-mode .active-leaf .free-text{pointer-events:none;resize:none;cursor:default}
+.reading-mode .active-leaf .placed-photo.selected,.reading-mode .active-leaf .placed-sticker.selected,.reading-mode .active-leaf .free-text.selected{outline:none}
+@media(max-width:650px){
+  .topbar>.desktop-reading-toggle{display:none}
+  .topbar>.page-nav>.mobile-reading-toggle{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#fffaf4}
+  .topbar>.page-nav>.mobile-reading-toggle>span:first-child{height:14px}
+  .reading-mode .topbar>.page-nav>.mobile-reading-toggle{margin-left:auto}
+  .reading-mode .workspace{padding:12px 8px calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:385px){
+  .topbar>.page-nav{flex-wrap:wrap;justify-content:center;column-gap:10px;row-gap:2px}
+  .topbar>.page-nav .page-turn-controls{flex:0 0 100%;justify-content:center}
+  .topbar>.page-nav>button{width:60px;flex:0 0 60px}
+  .topbar>.page-nav>button:first-of-type{margin-left:0}
+  .topbar>.page-nav .page-label-popover{top:calc(100% + 42px)}
+  .topbar>.back-library,.topbar>.save-button{align-self:start}
+  .reading-mode .topbar>.page-nav{flex-wrap:nowrap;justify-content:space-between}
+  .reading-mode .topbar>.page-nav .page-turn-controls{flex:0 0 auto}
+}
+/* Keep all mobile paper styles inside a readable inset; the illustrated parchment has a thicker frame than the plain, ruled and dotted sheets. */
+@media(max-width:650px){
+  .book-spread .journal-page{padding:10% 12% 9% 9%!important}
+  .book-spread .journal-page.side-right{padding:10% 15% 9% 6%!important}
+  .book-spread .journal-page.paper-retro{padding:13% 13% 11% 12%!important}
+  .book-spread .journal-page.paper-retro.side-right{padding:13% 19% 11% 6%!important}
+  .book-spread .journal-page.paper-lined.side-right{background-image:linear-gradient(270deg,transparent calc(var(--margin-line) - .18cqw),#e3b7b7 var(--margin-line),transparent calc(var(--margin-line) + .18cqw))!important}
+  .book-spread .journal-page .date-row{height:0;min-height:0;padding:0;overflow:hidden}
+  .book-spread .journal-page .date-row>span{display:none}
+  .book-spread blockquote{left:9%;right:12%;bottom:8%}
+  .book-spread .side-right blockquote{left:6%;right:15%}
+  .book-spread .paper-retro blockquote{left:12%;right:13%;bottom:11%}
+  .book-spread .paper-retro.side-right blockquote{left:6%;right:19%}
+  .book-spread .journal-page .companion-number{left:9%;right:auto;bottom:7%}
+  .book-spread .journal-page.side-right .companion-number{left:auto;right:15%}
+  .book-spread .journal-page.paper-retro .companion-number{left:12%;bottom:11%}
+  .book-spread .journal-page.paper-retro.side-right .companion-number{left:auto;right:19%}
+  .book-spread .journal-title,.book-spread .saved-title{height:17cqw;min-height:17cqw;max-height:17cqw;font-size:clamp(18px,5.2cqw,24px)}
+}
+/* Keep the generated shelf as one full-bleed, transparent image. */
+.library-screen .wood-shelf{ position:relative; left:50%; width:100vw; height:clamp(24px,4.17vw,80px); margin-top:0; border-radius:0; background-color:transparent; background-image:url("/library-shelf.png"); background-position:center calc(100% + clamp(40px,10.25vw,197px)); background-size:100vw auto; background-repeat:no-repeat; box-shadow:none; filter:none; pointer-events:none; transform:translateX(-50%); }
+.pending-cleanup-job{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding-top:8px;border-top:1px solid #d7c9b8;font:12px/1.4 Arial;color:#716258}
+.pending-cleanup-job button{white-space:nowrap}
+.pending-cleanup-card{margin-top:14px}

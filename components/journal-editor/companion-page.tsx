@@ -82,11 +82,14 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
         <div className={"writing-area font-" + (page.font || "hand")}>
           <div
             className="saved-note"
-            style={{
-              fontSize: pageScaledPixels(page.fontSize || 18),
-              color: textColor,
-              lineHeight: pageScaledPixels(journalLineHeight(page.fontSize || 18)),
-            }}
+            style={
+              {
+                fontSize: pageScaledPixels(page.fontSize || 18),
+                color: textColor,
+                lineHeight: pageScaledPixels(journalLineHeight(page.fontSize || 18)),
+                "--journal-font-size": pageScaledPixels(page.fontSize || 18),
+              } as React.CSSProperties
+            }
           >
             {t(page.note || "Write freely…")}
           </div>

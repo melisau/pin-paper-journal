@@ -580,8 +580,11 @@ test("desktop leaves share one proportional template", async ({ page }) => {
   for (const key of ["identity", "date", "title", "writing", "joys", "quote"] as const) {
     expect(layout.left[key].top).toBeCloseTo(layout.right[key].top, 2);
     expect(layout.left[key].width).toBeCloseTo(layout.right[key].width, 2);
-    expect(layout.left[key].height).toBeCloseTo(layout.right[key].height, 2);
+    // List cards grow with their items, and the two leaves hold different lists.
+    if (key !== "joys") expect(layout.left[key].height).toBeCloseTo(layout.right[key].height, 2);
   }
+  const clippedLists = await page.locator(".book-spread .tiny-list").evaluateAll(lists => lists.filter(list => list.scrollHeight > list.clientHeight + 1).length);
+  expect(clippedLists).toBe(0);
   await expect(page.locator(".companion-number")).toHaveCount(2);
 
   await page.getByRole("button", { name: "Paper" }).click();

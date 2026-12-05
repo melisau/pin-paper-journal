@@ -1,0 +1,23 @@
+/* Library */
+.library-screen{min-height:100vh;padding:8vh 5vw 4vh;background:#e9e2d6;background-image:radial-gradient(#b9aa9829 .8px,transparent .8px),linear-gradient(115deg,#ffffff55,transparent 38%);background-size:14px 14px,100% 100%;overflow:hidden}
+.library-copy{text-align:center}
+.eyebrow{font:600 11px Arial;letter-spacing:.32em;color:#8a7667}
+.library-copy h1{margin:14px 0 10px;font:500 clamp(42px,6vw,72px)/.96 Georgia;color:#403830;letter-spacing:-3px}
+.library-copy p{font:italic 16px Georgia;color:#8a7a6d}
+.shelf-scene{max-width:1050px;margin:7vh auto 0;perspective:1200px}
+.books-row{display:flex;align-items:flex-end;justify-content:center;gap:28px;padding:0 35px}
+.book-cover{position:relative;width:190px;height:270px;border:0;padding:36px 22px 22px;color:#4d433d;text-align:left;cursor:pointer;transform:rotate(var(--tilt));transition:.3s cubic-bezier(.2,.8,.2,1);box-shadow:inset 11px 0 14px #3f2b1e1c,7px 12px 18px #493c3035;border-radius:4px 12px 12px 4px;background:#cda6a0}
+.book-cover:before{content:"";position:absolute;inset:0;border:1px solid #ffffff58;border-radius:inherit;background:radial-gradient(#fff8 1px,transparent 1px);background-size:7px 7px;opacity:.28}
+.book-cover:hover{transform:rotate(0) translateY(-18px);box-shadow:inset 11px 0 14px #3f2b1e1c,12px 24px 30px #493c3040}
+.book-cover.sage{background:#a8b6a1}
+.book-cover.blue{background:#9fb2c1}
+.book-cover.kraft{background:#b99b74}
+.book-cover>*{position:relative;z-index:1}
+.book-cover i{display:block;font-style:normal;font-size:19px;margin:28px 0 16px}
+.book-cover strong{display:block;font:500 25px/1.08 Georgia}
+.book-cover small{position:absolute;bottom:22px;left:22px;font:10px Arial;letter-spacing:.18em}
+.book-band{display:inline-block;background:#f4eee3cc;padding:6px 9px;font:9px Arial;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-2deg)}
+.new-book{border:2px dashed #7c674d88;background:#c6aa84}
+.new-book svg{margin:25px 0 22px}
+.wood-shelf{height:23px;margin-top:-2px;border-radius:5px;background:linear-gradient(#9d7758,#6f513c);box-shadow:0 15px 22px #4d392b50,inset 0 3px #d0a47e}
+.library-hint{text-align:center;margin-top:35px;font:11px Arial;letter-spacing:.14em;text-transform:uppercase;color:#8c7d70}
