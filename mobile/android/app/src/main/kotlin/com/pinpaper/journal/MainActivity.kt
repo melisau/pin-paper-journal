@@ -1,4 +1,4 @@
-package com.pinpaper.pin_paper
+package com.pinpaper.journal
 
 import io.flutter.embedding.android.FlutterActivity
 
