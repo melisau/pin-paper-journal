@@ -634,3 +634,41 @@ test("local backup exports and imports validated journal data", async ({ page })
   await page.locator('input[type="file"]').setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
   await expect(page.getByRole("button", { name: "Open Imported Journal" })).toBeVisible();
 });
+
+test("dragging a sticker moves it once, survives saving and can be undone", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Open My August Journal" }).click();
+  await page.getByRole("button", { name: "Stickers" }).click();
+  await page.locator(".sticker-grid button").first().click();
+  const sticker = page.locator(".journal-page .placed-sticker").last();
+  const left = () => sticker.evaluate((element: HTMLElement) => parseFloat(element.style.left));
+  // Let the new sticker settle into undo history before moving it.
+  await page.waitForTimeout(600);
+  const start = await left();
+  const box = (await sticker.boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 20, { steps: 6 });
+  await expect.poll(left).not.toBe(start);
+  await page.mouse.move(x + 120, y + 40, { steps: 6 });
+  await page.mouse.up();
+  const moved = await left();
+  expect(moved).toBeGreaterThan(start);
+
+  await page.getByRole("button", { name: /Save journal/ }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Open My August Journal" }).click();
+  await expect.poll(left).toBeCloseTo(moved, 3);
+
+  await page.getByRole("button", { name: "Stickers" }).click();
+  const reloadedBox = (await sticker.boundingBox())!;
+  await page.mouse.move(reloadedBox.x + reloadedBox.width / 2, reloadedBox.y + reloadedBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(reloadedBox.x - 80, reloadedBox.y + 10, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(left).toBeLessThan(moved);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(left).toBeCloseTo(moved, 3);
+});
