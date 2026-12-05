@@ -29,7 +29,7 @@ Source of truth for each rule is named in brackets.
 | Delete journal | RPC `delete_encrypted_journal_with_cleanup(p_journal_id)` → job id, then remove Storage paths from `pending_journal_asset_deletions`, then RPC `finish_journal_asset_deletion(p_job_id)` | |
 | Load pages | RPC `load_encrypted_journal_snapshot(p_journal_id)` → `{revision, pages:[{id, encrypted_payload, position, updated_at}]}` | |
 | Save pages | RPC `sync_encrypted_pages(p_journal_id, p_pages, p_expected_revision)` → new revision | whole journal replace, see §5 |
-| Save changed pages (web only, optional) | RPC `sync_encrypted_pages_delta(p_journal_id, p_changed, p_order, p_expected_revision)` → new revision | `p_changed` = changed `{id, encrypted_payload}`; `p_order` = every page id in final order; same revision check and quotas as the full save (migration 010). Mobile may keep using the full RPC. |
+| Save changed pages (web only, optional) | RPC `sync_encrypted_pages_delta(p_journal_id, p_changed, p_order, p_expected_revision)` → new revision | `p_changed` = changed `{id, encrypted_payload}`; `p_order` = every page id in final order; same revision check and quotas as the full save (migration 011). Mobile may keep using the full RPC. |
 | Photo upload | Storage bucket `encrypted-journal-assets`, path `{userId}/{journalId}/{assetId}.bin`, then `encrypted_assets` insert `id, journal_id, owner_id, storage_path, encrypted_metadata` | path must match exactly (migration 009 J-05) |
 | Storage usage | RPC `encrypted_storage_usage()` → `{used_bytes, quota_bytes}` | |
 

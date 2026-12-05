@@ -34,7 +34,7 @@ function fail(error: { message: string } | null) {
   if (error?.message.includes("page_payload_too_large")) throw new JournalStorageLimitError("This page is too large to save. Move some content to another page and try again.");
   if (error?.message.includes("page_batch_too_large")) throw new Error("This group of pages is too large to save at once. Save fewer pages at a time.");
   if (error?.message.includes("journal_revision_conflict")) throw new JournalSyncConflictError();
-  if (error && /sync_encrypted_pages_delta/.test(error.message)) throw new Error("Apply supabase/migrations/010_delta_page_sync.sql before syncing pages.");
+  if (error && /sync_encrypted_pages_delta/.test(error.message)) throw new Error("Apply supabase/migrations/011_delta_page_sync.sql before syncing pages.");
   if (error) throw new Error(/sync_encrypted_pages|load_encrypted_journal_snapshot/.test(error.message) ? "Apply supabase/migrations/004_versioned_page_sync.sql before syncing pages." : error.message);
 }
 

@@ -54,7 +54,7 @@ describe("versioned sync migration on PostgreSQL", () => {
     await db.exec(await readFile(new URL("../supabase/migrations/007_atomic_journal_deletion.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/008_protect_cleanup_jobs.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/009_close_audit_findings.sql", import.meta.url), "utf8"));
-    await db.exec(await readFile(new URL("../supabase/migrations/010_delta_page_sync.sql", import.meta.url), "utf8"));
+    await db.exec(await readFile(new URL("../supabase/migrations/011_delta_page_sync.sql", import.meta.url), "utf8"));
   }, 30000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
