@@ -99,6 +99,12 @@ when a field is missing) are:
 | freeTexts `{id,text,x,y,rotation,size,z,locked?}` | | `[]` |
 | pattern, paperColor, font, fontSize, textColor | paper | `lined`, `#fffdf7`, `hand`, 18, `#66564b` |
 
+- Drawing: `drawingData` is one transparent image of the whole page box. The
+  web writes WebP, mobile writes PNG; both read both. Mobile draws strokes at
+  840 px wide (page aspect 7:10), with the web's pen widths (fine 2, pencil 3,
+  brush 7, highlighter 8…13, eraser 22 at 560 px), opacity (pencil .62,
+  highlighter .12 multiply) and a highlighter that keeps its start line.
+  `mobile/test/drawing_test.dart` has the web validator check the Dart output.
 - `x`, `y` (and `templateLayout`) are percentages of the page box, so a page
   looks the same on any screen size.
 - Never send `src`, `loadError` or blob/object URLs: they are device-local.

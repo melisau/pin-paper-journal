@@ -47,3 +47,4 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 tool/screens/out/
+test/fixtures/dart_drawing.txt
