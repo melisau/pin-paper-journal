@@ -71,6 +71,9 @@ void main() {
     expect(find.text('August'), findsOneWidget);
     expect(find.text('summer'), findsOneWidget);
     expect(find.text('18.0 MB of 250.0 MB'), findsOneWidget);
+    // Keys used by the perf scenarios in perf/mobile/.
+    expect(find.byKey(const ValueKey('library-list')), findsOneWidget);
+    expect(find.byKey(const ValueKey('journal-card-0')), findsOneWidget);
   });
 
   testWidgets('an edit autosaves with the expected revision and keeps unknown fields', (tester) async {
@@ -83,6 +86,8 @@ void main() {
     await tester.pump();
     expect(find.text('Summer by the sea'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
+    expect(find.byKey(const ValueKey('journal-page')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-sticker')), findsOneWidget);
 
     await tester.tap(find.text('slow mornings'));
     await settleSave(tester);

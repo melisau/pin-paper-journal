@@ -87,6 +87,7 @@ class _PageEditorState extends State<_PageEditor> {
           ),
           const SizedBox(height: Space.s2),
           TextField(
+            key: const ValueKey('page-writing'),
             controller: _note,
             minLines: 5,
             maxLines: 12,

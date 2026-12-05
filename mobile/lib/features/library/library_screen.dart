@@ -138,6 +138,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: CustomScrollView(
+          key: const ValueKey('library-list'),
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             if (_usage != null)
@@ -172,7 +173,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     childAspectRatio: 190 / (270 + 56),
                   ),
                   delegate: SliverChildBuilderDelegate(
-                    (context, i) => _JournalTile(book: books[i], onOpen: () => _open(books[i]), onManage: () => _manage(books[i])),
+                    (context, i) => _JournalTile(key: ValueKey('journal-card-$i'), book: books[i], onOpen: () => _open(books[i]), onManage: () => _manage(books[i])),
                     childCount: books.length,
                   ),
                 ),
@@ -185,7 +186,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 }
 
 class _JournalTile extends StatelessWidget {
-  const _JournalTile({required this.book, required this.onOpen, required this.onManage});
+  const _JournalTile({super.key, required this.book, required this.onOpen, required this.onManage});
 
   final Book book;
   final VoidCallback onOpen;

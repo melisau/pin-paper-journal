@@ -244,7 +244,13 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         itemBuilder: (context, i) => Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
-                            child: PaperPage(page: pages[i], index: i, host: this, editable: !conflict),
+                            child: PaperPage(
+                              key: i == _index ? const ValueKey('journal-page') : null,
+                              page: pages[i],
+                              index: i,
+                              host: this,
+                              editable: !conflict,
+                            ),
                           ),
                         ),
                       ),
@@ -372,8 +378,9 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    Widget item(IconData icon, String label, VoidCallback onTap) => Expanded(
+    Widget item(IconData icon, String label, VoidCallback onTap, {Key? key}) => Expanded(
           child: InkWell(
+            key: key,
             onTap: enabled ? onTap : null,
             borderRadius: BorderRadius.circular(Radii.control),
             child: ConstrainedBox(
@@ -400,7 +407,7 @@ class _Toolbar extends StatelessWidget {
       child: Row(children: [
         item(Icons.edit_note_rounded, context.t('Edit page'), onWrite),
         item(Icons.add_photo_alternate_outlined, context.t('Add photo'), onPhoto),
-        item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker),
+        item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker, key: const ValueKey('add-sticker')),
       ]),
     );
   }

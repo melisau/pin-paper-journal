@@ -151,7 +151,7 @@ class PaperPage extends StatelessWidget {
       item: sticker,
       w: w,
       h: h,
-      child: Opacity(opacity: opacity, child: child),
+      child: KeyedSubtree(key: const ValueKey('placed-sticker'), child: Opacity(opacity: opacity, child: child)),
     );
   }
 
