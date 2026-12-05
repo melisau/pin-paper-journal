@@ -4,6 +4,7 @@ import { loadEncryptedPages, syncEncryptedPages } from "@/lib/page-repository";
 import { encryptBackup, type JournalBackup } from "@/lib/local-backup";
 import { downloadBackupFile } from "@/lib/cloud-backup";
 import { normalizeVisionGoals } from "@/lib/vision-board";
+import { gcLocalMedia, resolveLocalJournalText } from "@/lib/local-media-store";
 
 const BOOKS_KEY = "pin-paper-journal-books";
 const LEDGER_KEY = "pin-paper-cloud-migration-v1";
@@ -66,7 +67,7 @@ function normalizePage(value: Partial<PageData>, index: number): PageData {
   };
 }
 
-export function getLocalMigrationSources(): MigrationSource[] {
+export async function getLocalMigrationSources(): Promise<MigrationSource[]> {
   let books = DEFAULT_BOOKS;
   try {
     const stored = JSON.parse(localStorage.getItem(BOOKS_KEY) || "null");
@@ -76,7 +77,7 @@ export function getLocalMigrationSources(): MigrationSource[] {
   const sources: MigrationSource[] = [];
   for (const book of books) {
     if (ledger[book.id]?.complete) continue;
-    const rawText = localStorage.getItem(storageKey(book.id));
+    const rawText = await resolveLocalJournalText(localStorage.getItem(storageKey(book.id)));
     if (!rawText) continue;
     try {
       const raw = JSON.parse(rawText);
@@ -136,6 +137,7 @@ export function removeMigratedLocalCopies(sourceIds: string[]) {
   if (!removable.size) return 0;
 
   for (const id of removable) localStorage.removeItem(storageKey(id));
+  void gcLocalMedia();
   try {
     const stored = JSON.parse(localStorage.getItem(BOOKS_KEY) || "[]");
     if (Array.isArray(stored)) {
