@@ -1,5 +1,6 @@
 "use client";
 
+import { showUserText } from "@/lib/default-content";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Book, JournalCover } from "@/lib/journal-model";
@@ -289,7 +290,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     if (
       !window.confirm(
         t("Delete “{name}” and all of its {location} pages? This cannot be undone.", {
-          name: t(book.title),
+          name: showUserText(t, book.title),
           location: t(isCloud ? "encrypted cloud" : "locally saved"),
         }),
       )
