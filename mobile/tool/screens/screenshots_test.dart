@@ -1,0 +1,116 @@
+// Renders phone screenshots of the main screens against the in-memory
+// backend. Not part of the normal test run:
+//   flutter test --update-goldens tool/screens
+// Output: tool/screens/out/*.png
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pin_paper/core/l10n.dart';
+import 'package:pin_paper/core/theme/app_theme.dart';
+import 'package:pin_paper/crypto/journal_crypto.dart';
+import 'package:pin_paper/data/journal_page.dart';
+import 'package:pin_paper/features/auth/auth_screen.dart';
+import 'package:pin_paper/features/journal/journal_screen.dart';
+import 'package:pin_paper/features/library/library_screen.dart';
+import 'package:pin_paper/state/session_controller.dart';
+
+import '../../test/support/fake_backend.dart';
+
+Future<void> loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    if (File(path).existsSync()) loader.addFont(Future.value(ByteData.sublistView(File(path).readAsBytesSync())));
+  }
+  await loader.load();
+}
+
+void main() {
+  late FakeBackend backend;
+  late JournalKey master;
+
+  setUpAll(() async {
+    const roboto = '/opt/flutter/bin/cache/artifacts/material_fonts';
+    await loadFont('Roboto', [
+      for (final f in Directory(roboto).listSync())
+        if (f.path.contains('/Roboto-') && f.path.endsWith('.ttf')) f.path,
+    ]);
+    await loadFont('serif', [
+      '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
+      '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',
+      '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf',
+    ]);
+    await loadFont('MaterialIcons', ['/opt/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+    backend = FakeBackend();
+    backend.client;
+    master = generateEncryptionKey();
+    final pages = [
+      JournalPage.first().copyWith((d) => d
+        ..['pageName'] = 'Today'
+        ..['title'] = 'Bugün hatırlamak istediğim…'
+        ..['note'] = 'Sahilde uzun bir yürüyüş, limonata ve eski bir şarkı.\nAkşam güneşi çok güzeldi.'
+        ..['joyTitle'] = 'little joys'),
+      JournalPage.blank(2).copyWith((d) => d
+        ..['template'] = 'todo'
+        ..['templateTitle'] = 'To-do list'
+        ..['title'] = 'Haftanın planı'
+        ..['joysVisible'] = false
+        ..['pattern'] = 'grid'
+        ..['todoItems'] = [
+          {'id': 1, 'text': 'Su iç', 'done': true},
+          {'id': 2, 'text': 'Kitap oku', 'done': false},
+          {'id': 3, 'text': 'Anneyi ara', 'done': false},
+        ]),
+    ];
+    const covers = ['journal-3', 'journal-12', 'journal-7', 'journal-10'];
+    const titles = ['Ağustos', 'Düğün anıları', 'Küçük şeyler', 'Rüya defteri'];
+    const labels = ['yaz notları', 'bizim hikayemiz', 'her gün sihir', 'gece notları'];
+    for (var i = 0; i < 4; i++) {
+      await backend.addJournal(
+        master,
+        Book(id: '3333333$i-3333-4333-8333-333333333333', title: titles[i], tone: 'rose', label: labels[i], cover: covers[i]),
+        pages,
+      );
+    }
+  });
+
+  Future<void> shoot(WidgetTester tester, String name, Widget screen,
+      {ThemeMode mode = ThemeMode.light, SessionController? session, AppLanguage language = AppLanguage.tr}) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final app = L10n(
+      language: language,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: mode,
+        home: screen,
+      ),
+    );
+    await tester.runAsync(() async {
+      await tester.pumpWidget(session == null ? app : SessionScope(controller: session, child: app));
+      for (final image in find.byType(Image).evaluate()) {
+        await precacheImage((image.widget as Image).image, image);
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await tester.pump();
+    await tester.runAsync(() async {
+      for (final image in find.byType(Image).evaluate()) {
+        await precacheImage((image.widget as Image).image, image);
+      }
+    });
+    await tester.pump();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
+  }
+
+  testWidgets('auth', (t) => shoot(t, '1-giris', const AuthScreen()));
+  testWidgets('library', (t) => shoot(t, '2-kutuphane', const LibraryScreen(), session: backend.session(master)));
+  testWidgets('library dark',
+      (t) => shoot(t, '3-kutuphane-koyu', const LibraryScreen(), session: backend.session(master), mode: ThemeMode.dark));
+  testWidgets('journal', (t) => shoot(t, '4-sayfa', const JournalScreen(book: Book(id: '33333330-3333-4333-8333-333333333333', title: 'Ağustos', tone: 'rose', label: '')),
+      session: backend.session(master)));
+}

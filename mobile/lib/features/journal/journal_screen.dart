@@ -1,0 +1,407 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/journal_page.dart';
+import '../../state/journal_controller.dart';
+import '../../state/session_controller.dart';
+import '../../widgets/brand_header.dart';
+import 'page_edit_sheet.dart';
+import 'paper_page.dart';
+import 'sticker_sheet.dart';
+
+class JournalScreen extends StatefulWidget {
+  const JournalScreen({super.key, required this.book});
+
+  final Book book;
+
+  @override
+  State<JournalScreen> createState() => _JournalScreenState();
+}
+
+class _JournalScreenState extends State<JournalScreen> implements PageHost {
+  late final JournalController _journal;
+  final _pager = PageController();
+  int _index = 0;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _journal = JournalController(session: SessionScope.read(context), book: widget.book)..open();
+  }
+
+  @override
+  void dispose() {
+    _journal.dispose();
+    _pager.dispose();
+    super.dispose();
+  }
+
+  // ----- PageHost -----
+
+  @override
+  Future<Uint8List?> photoBytes(Map<String, dynamic> photo) => _journal.photoBytes(photo);
+
+  @override
+  void moveObject(String list, Object id, double x, double y) {
+    _journal.updatePage(_index, (data) {
+      for (final item in (data[list] as List? ?? const []).cast<Map>()) {
+        if (item['id'] == id) {
+          item['x'] = double.parse(x.toStringAsFixed(2));
+          item['y'] = double.parse(y.toStringAsFixed(2));
+        }
+      }
+    });
+  }
+
+  @override
+  void selectObject(String list, Map<String, dynamic> item) async {
+    final isPhoto = list == 'photos';
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              IconButton.filledTonal(tooltip: '−', icon: const Icon(Icons.remove), onPressed: () => Navigator.pop(context, 'smaller')),
+              const SizedBox(width: Space.s2),
+              IconButton.filledTonal(tooltip: '↺', icon: const Icon(Icons.rotate_left), onPressed: () => Navigator.pop(context, 'rotate')),
+              const SizedBox(width: Space.s2),
+              IconButton.filledTonal(tooltip: '+', icon: const Icon(Icons.add), onPressed: () => Navigator.pop(context, 'bigger')),
+            ]),
+            const SizedBox(height: Space.s1),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+              title: Text(context.t(isPhoto ? 'Remove photo' : 'Remove sticker')),
+              onTap: () => Navigator.pop(context, 'remove'),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (action == null) return;
+    _journal.updatePage(_index, (data) {
+      final items = (data[list] as List? ?? <dynamic>[]).cast<Map>();
+      final target = items.where((i) => i['id'] == item['id']).firstOrNull;
+      if (target == null) return;
+      final sizeKey = 'size';
+      final current = numOr(target[sizeKey], isPhoto ? 180 : 52);
+      switch (action) {
+        case 'remove':
+          data[list] = items.where((i) => i['id'] != item['id']).toList();
+        case 'bigger':
+          target[sizeKey] = (current * 1.15).clamp(isPhoto ? 80 : 20, isPhoto ? 420 : 160).round();
+        case 'smaller':
+          target[sizeKey] = (current / 1.15).clamp(isPhoto ? 80 : 20, isPhoto ? 420 : 160).round();
+        case 'rotate':
+          target['rotation'] = (numOr(target['rotation'], 0) - 5).round();
+      }
+    });
+  }
+
+  @override
+  void editText() => showPageEditSheet(context, _journal, _index);
+
+  @override
+  void toggleListItem(String list, Object id) {
+    _journal.updatePage(_index, (data) {
+      for (final item in (data[list] as List? ?? const []).cast<Map>()) {
+        if (item['id'] == id) item['done'] = item['done'] != true;
+      }
+    });
+  }
+
+  // ----- actions -----
+
+  Future<void> _addPhoto() async {
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+    if (picked == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await _journal.addPhoto(_index, picked.path);
+    } catch (error) {
+      if (mounted) _snack(friendlyError(context, error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _addSticker() async {
+    final value = await showStickerSheet(context);
+    if (value == null) return;
+    _journal.updatePage(_index, (data) {
+      final page = JournalPage(id: '', data: data);
+      final placed = (data['placed'] as List?) ?? <dynamic>[];
+      placed.add({
+        'id': JournalPage.nextId(page.stickers),
+        'value': value,
+        'x': 40 + (placed.length % 4) * 8,
+        'y': 18 + (placed.length % 4) * 6,
+        'rotation': placed.length.isEven ? -6 : 6,
+        'size': 52,
+        'z': JournalPage.nextZ(page),
+        'kind': 'sticker',
+      });
+      data['placed'] = placed;
+    });
+  }
+
+  void _addPage() {
+    final at = _journal.addPage(after: _index);
+    _pager.animateToPage(at, duration: Motion.panel, curve: Motion.easeOut);
+  }
+
+  Future<void> _deletePage() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.t('Delete page')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.t('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.t('Delete'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    _journal.deletePage(_index);
+    setState(() => _index = _index.clamp(0, _journal.pages.length - 1));
+  }
+
+  Future<void> _resolveConflict({required bool keepBoth}) async {
+    setState(() => _busy = true);
+    try {
+      if (keepBoth) {
+        final copy = await _journal.keepBothVersions(context.t('Separate copy'));
+        if (mounted) _snack('${context.t('Saved')}: ${copy.title}');
+      } else {
+        await _journal.discardDraftAndReload();
+      }
+      if (mounted) setState(() => _index = 0);
+      if (_pager.hasClients) _pager.jumpToPage(0);
+    } catch (error) {
+      if (mounted) _snack(friendlyError(context, error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _journal,
+      builder: (context, _) {
+        final pages = _journal.pages;
+        final loading = _journal.saveState == SaveState.loading && pages.isEmpty;
+        final conflict = _journal.saveState == SaveState.conflict;
+        if (_index >= pages.length && pages.isNotEmpty) _index = pages.length - 1;
+        return Scaffold(
+          backgroundColor: AppColorsDesk.of(context),
+          appBar: AppBar(
+            backgroundColor: AppColorsDesk.of(context),
+            title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(widget.book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              _SaveStatus(journal: _journal),
+            ]),
+            actions: [
+              IconButton(tooltip: context.t('Add page'), icon: const Icon(Icons.note_add_outlined), onPressed: loading ? null : _addPage),
+              PopupMenuButton<String>(
+                onSelected: (v) => v == 'delete' ? _deletePage() : null,
+                itemBuilder: (context) => [
+                  PopupMenuItem(value: 'delete', enabled: pages.length > 1, child: Text(context.t('Delete page'))),
+                ],
+              ),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            child: Column(children: [
+              if (conflict) _ConflictBanner(busy: _busy, onResolve: _resolveConflict),
+              if (!conflict && _journal.message != null && _journal.saveState != SaveState.saving)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+                  child: Row(children: [
+                    Expanded(child: InlineMessage(text: context.t(_journal.message!), isError: _journal.saveState == SaveState.error)),
+                    const SizedBox(width: Space.s1),
+                    TextButton(onPressed: _journal.retry, child: Text(context.t('Try again'))),
+                  ]),
+                ),
+              if (_journal.assetProgress != null)
+                LinearProgressIndicator(value: _journal.assetProgress!.done / _journal.assetProgress!.total),
+              Expanded(
+                child: loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : PageView.builder(
+                        controller: _pager,
+                        itemCount: pages.length,
+                        onPageChanged: (i) => setState(() => _index = i),
+                        itemBuilder: (context, i) => Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
+                            child: PaperPage(page: pages[i], index: i, host: this, editable: !conflict),
+                          ),
+                        ),
+                      ),
+              ),
+              if (!loading) _PageIndicator(index: _index, count: pages.length, pager: _pager),
+              if (!loading)
+                _Toolbar(
+                  enabled: !conflict && !_busy,
+                  onWrite: editText,
+                  onPhoto: _addPhoto,
+                  onSticker: _addSticker,
+                ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The desk colour behind the page (web `--desk`).
+abstract final class AppColorsDesk {
+  static Color of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? AppPalette.dark.desk : AppPalette.light.desk;
+}
+
+class _SaveStatus extends StatelessWidget {
+  const _SaveStatus({required this.journal});
+
+  final JournalController journal;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (icon, label) = switch (journal.saveState) {
+      SaveState.loading => (Icons.cloud_download_outlined, '…'),
+      SaveState.saved => (Icons.cloud_done_outlined, context.t('Saved')),
+      SaveState.saving => (Icons.cloud_upload_outlined, context.t('Saving…')),
+      SaveState.offline => (Icons.cloud_off_outlined, context.t('Offline: changes are safe on this phone')),
+      SaveState.conflict || SaveState.error => (Icons.error_outline, context.t('Not saved')),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: Sizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: Space.half),
+        Flexible(child: Text(label, style: theme.textTheme.bodySmall, overflow: TextOverflow.ellipsis)),
+      ]),
+    );
+  }
+}
+
+class _ConflictBanner extends StatelessWidget {
+  const _ConflictBanner({required this.busy, required this.onResolve});
+
+  final bool busy;
+  final Future<void> Function({required bool keepBoth}) onResolve;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+      padding: const EdgeInsets.all(Space.s2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: theme.colorScheme.error.withValues(alpha: .5)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(context.t('Keep both versions'), style: theme.textTheme.titleSmall),
+        const SizedBox(height: Space.half),
+        Text(context.t('This journal changed on another device or tab. Your draft is safe here. Save it as a separate journal to keep both versions.'),
+            style: theme.textTheme.bodyMedium),
+        const SizedBox(height: Space.s1_5),
+        FilledButton(
+          onPressed: busy ? null : () => onResolve(keepBoth: true),
+          child: Text(context.t('Save draft as a separate journal')),
+        ),
+        const SizedBox(height: Space.s1),
+        OutlinedButton(
+          onPressed: busy ? null : () => onResolve(keepBoth: false),
+          child: Text(context.t('Discard my draft and open cloud version')),
+        ),
+      ]),
+    );
+  }
+}
+
+class _PageIndicator extends StatelessWidget {
+  const _PageIndicator({required this.index, required this.count, required this.pager});
+
+  final int index;
+  final int count;
+  final PageController pager;
+
+  @override
+  Widget build(BuildContext context) {
+    void go(int to) => pager.animateToPage(to, duration: Motion.panel, curve: Motion.easeOut);
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      IconButton(
+        tooltip: '‹',
+        icon: const Icon(Icons.chevron_left),
+        onPressed: index > 0 ? () => go(index - 1) : null,
+      ),
+      Text('${context.t('Page')} ${index + 1} / $count', style: Theme.of(context).textTheme.labelLarge),
+      IconButton(
+        tooltip: '›',
+        icon: const Icon(Icons.chevron_right),
+        onPressed: index < count - 1 ? () => go(index + 1) : null,
+      ),
+    ]);
+  }
+}
+
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker});
+
+  final bool enabled;
+  final VoidCallback onWrite;
+  final VoidCallback onPhoto;
+  final VoidCallback onSticker;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    Widget item(IconData icon, String label, VoidCallback onTap) => Expanded(
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(Radii.control),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Sizes.controlLg + Space.s1),
+              child: Opacity(
+                opacity: enabled ? 1 : .4,
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(icon, size: Sizes.iconLg, color: theme.colorScheme.primary),
+                  const SizedBox(height: Space.half),
+                  Text(label, style: theme.textTheme.labelMedium),
+                ]),
+              ),
+            ),
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+      padding: const EdgeInsets.symmetric(vertical: Space.half, horizontal: Space.s1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(children: [
+        item(Icons.edit_note_rounded, context.t('Edit page'), onWrite),
+        item(Icons.add_photo_alternate_outlined, context.t('Add photo'), onPhoto),
+        item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker),
+      ]),
+    );
+  }
+}

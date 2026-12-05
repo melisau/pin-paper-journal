@@ -1,0 +1,474 @@
+/// Draws one journal page. Positions are percentages of the page box and
+/// sizes are relative to the web's 560 px design width, so a page looks the
+/// same on a phone and in the browser (lib/journal-layout.ts).
+library;
+
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/journal_page.dart';
+
+const journalDesignWidth = 560.0;
+const pageAspectRatio = 7 / 10;
+
+double photoSizePercent(num size) => math.min(75, math.max(14, size / journalDesignWidth * 100)).toDouble();
+
+/// What the page needs from the open journal.
+abstract interface class PageHost {
+  Future<Uint8List?> photoBytes(Map<String, dynamic> photo);
+  void moveObject(String list, Object id, double x, double y);
+  void selectObject(String list, Map<String, dynamic> item);
+  void editText();
+  void toggleListItem(String list, Object id);
+}
+
+class PaperPage extends StatelessWidget {
+  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true});
+
+  final JournalPage page;
+  final int index;
+  final PageHost host;
+  final bool editable;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: pageAspectRatio,
+      child: LayoutBuilder(builder: (context, box) {
+        final w = box.maxWidth, h = box.maxHeight, scale = w / journalDesignWidth;
+        final paper = parseHexColor(page.paperColor, PaperColors.defaultPaper);
+        final ink = parseHexColor(page.textColor, PaperColors.defaultInk);
+        final dark = paper.computeLuminance() < .2;
+        final objects = <({num z, Widget child})>[
+          for (final photo in page.photos)
+            (z: photo['z'] as num? ?? 0, child: _photo(context, photo, w, h)),
+          for (final sticker in page.stickers)
+            (z: sticker['z'] as num? ?? 0, child: _sticker(sticker, w, h, scale)),
+          for (final text in page.freeTexts)
+            (z: text['z'] as num? ?? 0, child: _freeText(text, w, h, scale, ink)),
+        ]..sort((a, b) => a.z.compareTo(b.z));
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: paper,
+            borderRadius: BorderRadius.circular(Radii.control),
+            boxShadow: const [BoxShadow(color: Color(0x2924362D), blurRadius: 24, offset: Offset(0, 8))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.control),
+            child: Stack(children: [
+              Positioned.fill(child: CustomPaint(painter: PaperPatternPainter(page.pattern, scale, dark: dark))),
+              if (page.drawingData != null) Positioned.fill(child: IgnorePointer(child: _drawing(page.drawingData!))),
+              Positioned(
+                left: w * .09,
+                right: w * .065,
+                top: w * .075,
+                child: _Writing(page: page, index: index, scale: scale, ink: ink, onTap: editable ? host.editText : null),
+              ),
+              if (page.template == 'todo') _todo(context, w, h, scale, ink),
+              if (page.template != 'free' && page.template != 'todo') _templateNotice(context, w, h, scale, ink),
+              if (page.joysVisible && page.joys.isNotEmpty) _joys(context, w, h, scale),
+              for (final o in objects) o.child,
+            ]),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _drawing(String dataUrl) {
+    final comma = dataUrl.indexOf(',');
+    try {
+      return Image.memory(base64.decode(dataUrl.substring(comma + 1)), fit: BoxFit.fill, gaplessPlayback: true);
+    } catch (_) {
+      return const SizedBox.shrink();
+    }
+  }
+
+  Widget _positioned({
+    required String list,
+    required Map<String, dynamic> item,
+    required double w,
+    required double h,
+    double? width,
+    required Widget child,
+  }) {
+    return _MovableObject(
+      key: ValueKey('$list-${item['id']}'),
+      x: numOr(item['x'], 0) / 100 * w,
+      y: numOr(item['y'], 0) / 100 * h,
+      width: width,
+      rotation: numOr(item['rotation'], 0),
+      movable: editable && item['locked'] != true,
+      onTap: editable ? () => host.selectObject(list, item) : null,
+      onMoved: (dx, dy) => host.moveObject(
+        list,
+        item['id'] as Object,
+        (numOr(item['x'], 0) + dx / w * 100).clamp(0, 95).toDouble(),
+        (numOr(item['y'], 0) + dy / h * 100).clamp(0, 95).toDouble(),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _photo(BuildContext context, Map<String, dynamic> photo, double w, double h) {
+    final width = photoSizePercent(numOr(photo['size'], 180)) / 100 * w;
+    final shape = photo['shape'] as String? ?? 'square';
+    final radius = switch (shape) { 'round' => width, 'soft' => width * .12, 'wavy' => width * .22, _ => 2.0 };
+    final framed = photo['framed'] == true;
+    Widget image = _PhotoBytes(photo: photo, host: host, square: shape == 'round' || shape == 'wavy');
+    image = ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
+    if (framed) {
+      image = Container(
+        padding: EdgeInsets.fromLTRB(width * .05, width * .05, width * .05, width * .14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(shape == 'round' ? width : 3),
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))],
+        ),
+        child: image,
+      );
+    }
+    return _positioned(list: 'photos', item: photo, w: w, h: h, width: width, child: image);
+  }
+
+  Widget _sticker(Map<String, dynamic> sticker, double w, double h, double scale) {
+    final size = numOr(sticker['size'], 52) * scale;
+    final opacity = numOr(sticker['opacity'], 1).clamp(0, 1).toDouble();
+    final child = sticker['kind'] == 'tape'
+        ? Container(
+            width: size * 2.2,
+            height: size * .55,
+            color: const Color(0xFFE8D9B0).withValues(alpha: .75),
+          )
+        : Text(sticker['value'] as String? ?? '', style: TextStyle(fontSize: size, height: 1));
+    return _positioned(
+      list: 'placed',
+      item: sticker,
+      w: w,
+      h: h,
+      child: Opacity(opacity: opacity, child: child),
+    );
+  }
+
+  Widget _freeText(Map<String, dynamic> text, double w, double h, double scale, Color ink) => _positioned(
+        list: 'freeTexts',
+        item: text,
+        w: w,
+        h: h,
+        width: w * .6,
+        child: Text(
+          text['text'] as String? ?? '',
+          style: _inkStyle(page.font, numOr(text['size'], 18) * scale, ink),
+        ),
+      );
+
+  Rect _templateRect(double w, double h) {
+    final l = page.data['templateLayout'];
+    final m = l is Map ? l : const {};
+    return Rect.fromLTWH(numOr(m['x'], 12) / 100 * w, numOr(m['y'], 31) / 100 * h, numOr(m['width'], 79) / 100 * w,
+        numOr(m['height'], 57) / 100 * h);
+  }
+
+  Widget _templateCard(BuildContext context, double w, double h, double scale, Color ink, List<Widget> children) {
+    final rect = _templateRect(w, h);
+    final background = page.data['templateBackground'] != false;
+    return Positioned.fromRect(
+      rect: rect,
+      child: Container(
+        padding: EdgeInsets.all(16 * scale),
+        decoration: BoxDecoration(
+          color: background ? Colors.white.withValues(alpha: .7) : null,
+          border: Border.all(color: parseHexColor(page.data['templateBorderColor'], PaperColors.templateBorder)),
+          borderRadius: BorderRadius.circular(12 * scale),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.t(page.templateTitle), style: _inkStyle('serif', 22 * scale, ink).copyWith(fontWeight: FontWeight.w700)),
+          SizedBox(height: 8 * scale),
+          ...children,
+        ]),
+      ),
+    );
+  }
+
+  Widget _todo(BuildContext context, double w, double h, double scale, Color ink) => _templateCard(context, w, h, scale, ink, [
+        for (final item in page.todoItems)
+          _CheckRow(
+            text: item['text'] as String? ?? '',
+            done: item['done'] == true,
+            style: _inkStyle(page.font, page.fontSize * scale, ink),
+            scale: scale,
+            onTap: editable ? () => host.toggleListItem('todoItems', item['id'] as Object) : null,
+          ),
+      ]);
+
+  Widget _templateNotice(BuildContext context, double w, double h, double scale, Color ink) =>
+      _templateCard(context, w, h, scale, ink, [
+        Text(context.t('This page uses a layout that is edited on the web for now.'),
+            style: _inkStyle('sans', 14 * scale, ink.withValues(alpha: .8))),
+      ]);
+
+  Widget _joys(BuildContext context, double w, double h, double scale) {
+    final pos = page.joyPosition;
+    final textColor = parseHexColor(page.joyTextColor, PaperColors.defaultInk);
+    return Positioned(
+      left: pos.x / 100 * w,
+      top: pos.y / 100 * h,
+      width: w * .36,
+      child: Transform.rotate(
+        angle: 2 * math.pi / 180,
+        child: Container(
+          padding: EdgeInsets.all(14 * scale),
+          decoration: BoxDecoration(
+            color: parseHexColor(page.joyColor, PaperColors.joyCard),
+            boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 3))],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(context.t(page.joyTitle), style: _inkStyle('hand', 20 * scale, textColor).copyWith(fontWeight: FontWeight.w700)),
+            SizedBox(height: 6 * scale),
+            for (final joy in page.joys)
+              _CheckRow(
+                text: context.t(joy['text'] as String? ?? ''),
+                done: joy['done'] == true,
+                style: _inkStyle('hand', 16 * scale, textColor),
+                scale: scale,
+                onTap: editable ? () => host.toggleListItem('joys', joy['id'] as Object) : null,
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fonts map to platform families; the web's handwritten font has no
+/// bundled equivalent yet, so it uses an italic serif.
+TextStyle _inkStyle(String font, double size, Color color) {
+  final base = TextStyle(fontSize: size, color: color, height: 1.45);
+  return switch (font) {
+    'mono' => base.copyWith(fontFamily: 'monospace'),
+    'sans' => base,
+    'serif' => base.copyWith(fontFamily: 'serif', fontFamilyFallback: const ['Georgia', 'Noto Serif']),
+    _ => base.copyWith(fontStyle: FontStyle.italic, fontFamily: 'serif', fontFamilyFallback: const ['Georgia', 'Noto Serif']),
+  };
+}
+
+class _Writing extends StatelessWidget {
+  const _Writing({required this.page, required this.index, required this.scale, required this.ink, this.onTap});
+
+  final JournalPage page;
+  final int index;
+  final double scale;
+  final Color ink;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final header = TextStyle(fontSize: 12 * scale * 1.2, color: ink.withValues(alpha: .7), letterSpacing: 1.2);
+    final lineHeight = 32 * scale;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Flexible(child: Text(displayPageName(context, page.pageName(index)).toUpperCase(), style: header, maxLines: 1)),
+          const Spacer(),
+          Text(page.pageDate, style: header),
+        ]),
+        SizedBox(height: 10 * scale),
+        Text(
+          context.t(page.title),
+          style: _inkStyle('serif', 30 * scale, ink).copyWith(fontWeight: FontWeight.w600, height: 1.2),
+        ),
+        SizedBox(height: 12 * scale),
+        Text(
+          page.note,
+          maxLines: page.template == 'free' ? 14 : 4,
+          overflow: TextOverflow.fade,
+          style: _inkStyle(page.font, page.fontSize * scale, ink).copyWith(height: lineHeight / (page.fontSize * scale)),
+        ),
+      ]),
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({required this.text, required this.done, required this.style, required this.scale, this.onTap});
+
+  final String text;
+  final bool done;
+  final TextStyle style;
+  final double scale;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = (style.fontSize ?? 16) * 1.05;
+    return Semantics(
+      checked: done,
+      label: text,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 2 * scale),
+          child: Row(children: [
+            Icon(done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: size, color: style.color),
+            SizedBox(width: 6 * scale),
+            Expanded(
+              child: Text(
+                text,
+                style: style.copyWith(decoration: done ? TextDecoration.lineThrough : null, height: 1.25),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _MovableObject extends StatefulWidget {
+  const _MovableObject({
+    super.key,
+    required this.x,
+    required this.y,
+    required this.rotation,
+    required this.movable,
+    required this.onMoved,
+    required this.child,
+    this.width,
+    this.onTap,
+  });
+
+  final double x, y, rotation;
+  final double? width;
+  final bool movable;
+  final void Function(double dx, double dy) onMoved;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  State<_MovableObject> createState() => _MovableObjectState();
+}
+
+class _MovableObjectState extends State<_MovableObject> {
+  Offset _drag = Offset.zero;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: widget.x + _drag.dx,
+      top: widget.y + _drag.dy,
+      width: widget.width,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onPanUpdate: widget.movable ? (d) => setState(() => _drag += d.delta) : null,
+        onPanEnd: widget.movable
+            ? (_) {
+                final moved = _drag;
+                setState(() => _drag = Offset.zero);
+                if (moved != Offset.zero) widget.onMoved(moved.dx, moved.dy);
+              }
+            : null,
+        child: Transform.rotate(angle: widget.rotation * math.pi / 180, child: widget.child),
+      ),
+    );
+  }
+}
+
+class _PhotoBytes extends StatefulWidget {
+  const _PhotoBytes({required this.photo, required this.host, required this.square});
+
+  final Map<String, dynamic> photo;
+  final PageHost host;
+  final bool square;
+
+  @override
+  State<_PhotoBytes> createState() => _PhotoBytesState();
+}
+
+class _PhotoBytesState extends State<_PhotoBytes> {
+  late Future<Uint8List?> _bytes = widget.host.photoBytes(widget.photo);
+
+  String? _key(Map<String, dynamic> p) => (p['assetId'] ?? p['pendingUpload']) as String?;
+
+  @override
+  void didUpdateWidget(_PhotoBytes old) {
+    super.didUpdateWidget(old);
+    // An upload swaps pendingUpload for assetId; the bytes are the same.
+    if (_key(old.photo) != _key(widget.photo) && old.photo['pendingUpload'] == null) {
+      _bytes = widget.host.photoBytes(widget.photo);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List?>(
+      future: _bytes,
+      builder: (context, snap) {
+        Widget child;
+        if (snap.hasData && snap.data != null) {
+          child = Image.memory(snap.data!, fit: BoxFit.cover, gaplessPlayback: true, semanticLabel: 'Journal memory');
+        } else if (snap.hasError || snap.connectionState == ConnectionState.done) {
+          child = Tooltip(
+            message: context.t('Photo could not be opened'),
+            child: Container(color: const Color(0xFFE9E4DC), child: const Icon(Icons.broken_image_outlined)),
+          );
+        } else {
+          child = Container(color: const Color(0xFFEFEBE4));
+        }
+        return AspectRatio(aspectRatio: widget.square ? 1 : 4 / 3, child: child);
+      },
+    );
+  }
+}
+
+/// Lined, dotted and grid paper, scaled from the web's 32 px rhythm.
+class PaperPatternPainter extends CustomPainter {
+  PaperPatternPainter(this.pattern, this.scale, {required this.dark});
+
+  final String pattern;
+  final double scale;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = 32 * scale;
+    final line = Paint()
+      ..color = (dark ? const Color(0xFF3A3F45) : const Color(0xFFCFDDE0))
+      ..strokeWidth = math.max(.6, scale);
+    switch (pattern) {
+      case 'lined':
+        for (var y = step * 5; y < size.height; y += step) {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+        }
+        final margin = Paint()
+          ..color = const Color(0xFFE3B7B7)
+          ..strokeWidth = math.max(.6, scale);
+        canvas.drawLine(Offset(48 * scale, 0), Offset(48 * scale, size.height), margin);
+      case 'dots':
+        final dot = Paint()..color = line.color;
+        for (var y = step; y < size.height; y += step) {
+          for (var x = step; x < size.width; x += step) {
+            canvas.drawCircle(Offset(x, y), math.max(1, 1.4 * scale), dot);
+          }
+        }
+      case 'grid':
+        for (var y = step; y < size.height; y += step) {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+        }
+        for (var x = step; x < size.width; x += step) {
+          canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
+        }
+      default:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(PaperPatternPainter old) => old.pattern != pattern || old.scale != scale || old.dark != dark;
+}
