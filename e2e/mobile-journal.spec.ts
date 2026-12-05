@@ -570,6 +570,8 @@ test("desktop leaves share one proportional template", async ({ page }) => {
   await page.getByRole("button", { name: "Open My August Journal" }).click();
   await page.getByRole("button", { name: "New page" }).click();
   await page.setViewportSize({ width: 1280, height: 900 });
+  await expect.poll(() => page.evaluate(() => window.innerWidth), { message: "viewport resize reaches the page" }).toBe(1280);
+  await expect(page.locator(".book-spread .side-left")).toBeVisible();
   await expect(page.locator(".book-spread .side-right")).toBeVisible();
   const layout = await page.locator(".book-spread").evaluate((spread) => {
     const measure = (leaf: Element) => {
