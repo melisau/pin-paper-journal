@@ -12,6 +12,7 @@ import '../../widgets/brand_header.dart';
 import '../drawing/drawing_overlay.dart';
 import '../drawing/drawing_session.dart';
 import 'page_edit_sheet.dart';
+import 'page_order_sheet.dart';
 import 'paper_page.dart';
 import 'sticker_sheet.dart';
 
@@ -183,6 +184,25 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     _pager.animateToPage(at, duration: Motion.panel, curve: Motion.easeOut);
   }
 
+  void _moveCurrent(int to) {
+    final target = to.clamp(0, _journal.pages.length - 1);
+    if (target == _index) return;
+    _journal.movePage(_index, target);
+    setState(() => _index = target);
+    _pager.jumpToPage(target);
+  }
+
+  Future<void> _openOrder() async {
+    final id = _journal.pages[_index].id;
+    await showPageOrderSheet(context, _journal);
+    if (!mounted) return;
+    final at = _journal.pages.indexWhere((p) => p.id == id);
+    if (at >= 0) {
+      setState(() => _index = at);
+      if (_pager.hasClients) _pager.jumpToPage(at);
+    }
+  }
+
   Future<void> _deletePage() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -239,8 +259,17 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
             actions: [
               IconButton(tooltip: context.t('Add page'), icon: const Icon(Icons.note_add_outlined), onPressed: loading ? null : _addPage),
               PopupMenuButton<String>(
-                onSelected: (v) => v == 'delete' ? _deletePage() : null,
+                onSelected: (v) => switch (v) {
+                  'delete' => _deletePage(),
+                  'earlier' => _moveCurrent(_index - 1),
+                  'later' => _moveCurrent(_index + 1),
+                  'order' => _openOrder(),
+                  _ => null,
+                },
                 itemBuilder: (context) => [
+                  PopupMenuItem(value: 'earlier', enabled: !conflict && _index > 0, child: Text(context.t('Move earlier'))),
+                  PopupMenuItem(value: 'later', enabled: !conflict && _index < pages.length - 1, child: Text(context.t('Move later'))),
+                  PopupMenuItem(value: 'order', enabled: !conflict && pages.length > 1, child: Text(context.t('Page order'))),
                   PopupMenuItem(value: 'delete', enabled: pages.length > 1, child: Text(context.t('Delete page'))),
                 ],
               ),
