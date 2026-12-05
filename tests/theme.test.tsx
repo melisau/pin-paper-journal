@@ -27,6 +27,16 @@ describe("brand themes", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
   });
+  it("can return to following the device", () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList);
+    localStorage.setItem(THEME_STORAGE_KEY, "light");
+    render(<ThemeSwitcher language="en"/>);
+    fireEvent.click(screen.getByRole("button", { name: "System theme" }));
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(screen.getByRole("button", { name: "System theme" })).toHaveAttribute("aria-pressed", "true");
+    vi.restoreAllMocks();
+  });
   it("stays usable when storage is blocked", () => {
     const failure = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
     render(<ThemeSwitcher language="en"/>);
@@ -36,6 +46,7 @@ describe("brand themes", () => {
   });
   it("syncs changes from another tab", () => {
     render(<ThemeSwitcher language="en"/>);
+    localStorage.setItem(THEME_STORAGE_KEY, "dark"); // the browser has already updated storage when the event fires
     act(() => window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "dark" })));
     expect(screen.getByRole("button", { name: "Dark theme" })).toHaveAttribute("aria-pressed", "true");
   });
