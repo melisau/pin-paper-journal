@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANGUAGE_BOOTSTRAP, LANGUAGE_STORAGE_KEY, dictionaryLoaded, loadDictionary, translate } from "@/lib/i18n";
+import { LANGUAGE_BOOTSTRAP, LANGUAGE_STORAGE_KEY, dictionaryLoaded, loadDictionary, preferredLanguage, translate } from "@/lib/i18n";
 
 describe("on-demand Turkish dictionary", () => {
   it("hides the page for Turkish visitors until the dictionary is loaded, then reveals it", async () => {
@@ -19,5 +19,23 @@ describe("on-demand Turkish dictionary", () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
     new Function(LANGUAGE_BOOTSTRAP)();
     expect(document.documentElement.hasAttribute("data-i18n-pending")).toBe(false);
+  });
+  it("picks Turkish on a first visit from a Turkish browser, but a saved choice wins", () => {
+    const setNav = (value: string) => Object.defineProperty(navigator, "language", { configurable: true, value });
+    document.documentElement.removeAttribute("data-i18n-pending");
+    localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    setNav("tr-TR");
+    expect(preferredLanguage()).toBe("tr");
+    new Function(LANGUAGE_BOOTSTRAP)();
+    expect(document.documentElement.hasAttribute("data-i18n-pending")).toBe(true);
+    document.documentElement.removeAttribute("data-i18n-pending");
+    setNav("en-US");
+    expect(preferredLanguage()).toBe("en");
+    setNav("tr");
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+    expect(preferredLanguage()).toBe("en");
+    new Function(LANGUAGE_BOOTSTRAP)();
+    expect(document.documentElement.hasAttribute("data-i18n-pending")).toBe(false);
+    setNav("en-US");
   });
 });

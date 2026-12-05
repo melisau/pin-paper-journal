@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { LANGUAGE_STORAGE_KEY, dictionaryLoaded, loadDictionary, subscribeDictionary, translate, type Language } from "@/lib/i18n";
+import { LANGUAGE_STORAGE_KEY, dictionaryLoaded, loadDictionary, preferredLanguage, subscribeDictionary, translate, type Language } from "@/lib/i18n";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 // Start fetching the Turkish chunk as soon as this bundle runs, before React effects.
 if (typeof window !== "undefined") {
-  try { if (localStorage.getItem(LANGUAGE_STORAGE_KEY) === "tr") void loadDictionary("tr"); } catch { /* Storage can be blocked. */ }
+  if (preferredLanguage() === "tr") void loadDictionary("tr");
 }
 
 const EVENT_NAME = "pin-paper-language-change";
@@ -17,10 +17,7 @@ function subscribe(listener: () => void) {
   return () => { window.removeEventListener(EVENT_NAME, listener); window.removeEventListener("storage", listener); };
 }
 
-function currentLanguage(): Language {
-  try { return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "tr" ? "tr" : "en"; }
-  catch { return "en"; }
-}
+function currentLanguage(): Language { return preferredLanguage(); }
 
 export function useLanguage() {
   const language = useSyncExternalStore(subscribe, currentLanguage, () => "en" as Language);

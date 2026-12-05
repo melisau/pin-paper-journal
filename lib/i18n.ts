@@ -7,7 +7,15 @@ export const LANGUAGE_STORAGE_KEY = "pin-paper-language";
  * Turkish dictionary has loaded, so they never see English text flash first. The
  * timeout guarantees the page appears even if the chunk cannot be fetched.
  */
-export const LANGUAGE_BOOTSTRAP = `try{if(localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})==="tr"){var d=document.documentElement;d.lang="tr";d.setAttribute("data-i18n-pending","");setTimeout(function(){d.removeAttribute("data-i18n-pending")},3000)}}catch(e){}`;
+export const LANGUAGE_BOOTSTRAP = `try{var s=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});if(s==="tr"||(s!=="en"&&/^tr\\b/i.test(navigator.language||""))){var d=document.documentElement;d.lang="tr";d.setAttribute("data-i18n-pending","");setTimeout(function(){d.removeAttribute("data-i18n-pending")},3000)}}catch(e){}`;
+
+/** Saved choice wins; on a first visit a Turkish browser gets Turkish. Same rule as LANGUAGE_BOOTSTRAP. */
+export function preferredLanguage(): Language {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(LANGUAGE_STORAGE_KEY); } catch { /* Storage can be blocked. */ }
+  if (saved === "tr" || saved === "en") return saved;
+  return /^tr\b/i.test(typeof navigator !== "undefined" ? navigator.language || "" : "") ? "tr" : "en";
+}
 
 function revealPage() {
   if (typeof document !== "undefined") requestAnimationFrame(() => document.documentElement.removeAttribute("data-i18n-pending"));
