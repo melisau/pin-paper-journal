@@ -95,6 +95,8 @@ export const turkish: Record<string, string> = {
   "We couldn't verify your sign-in with the journal server. Please sign in again.": "Defter sunucusunda oturumun doğrulanamadı. Lütfen yeniden giriş yap.",
   "English": "İngilizce", "Turkish": "Türkçe", "Language": "Dil",
   "Your private corner of memories": "Anıların için özel bir köşe",
+  "a quieter mind,": "daha sakin bir zihin,",
+  "a brighter you": "daha parlak bir sen",
   "Welcome back": "Tekrar hoş geldin", "Create your journal": "Defterini oluştur",
   "Your journal content is encrypted in your browser before it is saved.": "Defter içeriğin kaydedilmeden önce tarayıcında şifrelenir.",
   "Email": "E-posta", "Password": "Şifre", "High security — keep the journal key only in memory": "Yüksek güvenlik — defter anahtarını yalnızca bellekte tut",
