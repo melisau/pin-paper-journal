@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LandingPage from "@/components/landing/landing-page";
 import AuthForm from "@/components/auth-form";
-import { translate } from "@/lib/i18n";
+import { loadDictionary, translate } from "@/lib/i18n";
 
 const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
@@ -40,10 +40,10 @@ describe("landing page", () => {
     expect(screen.queryByRole("link", { name: "Get it on Google Play" })).toBeNull();
   });
 
-  it("switches to Turkish", () => {
+  it("switches to Turkish", async () => {
     render(<LandingPage />);
     act(() => { fireEvent.click(screen.getByRole("button", { name: "TR" })); });
-    expect(screen.getByRole("heading", { level: 1, name: "Defterin yeniden kâğıtta" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Defterin yeniden kâğıtta" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Ücretsiz kaydol" }).length).toBeGreaterThan(0);
   });
 
@@ -51,6 +51,7 @@ describe("landing page", () => {
     const source = (await import("node:fs")).readFileSync("components/landing/landing-page.tsx", "utf8");
     const strings = [...source.matchAll(/(?:title|body): "([^"]+)"/g)].map(m => m[1]);
     expect(strings.length).toBeGreaterThanOrEqual(18);
+    await loadDictionary("tr");
     for (const s of strings) expect(translate("tr", s), s).not.toBe(s);
   });
 });

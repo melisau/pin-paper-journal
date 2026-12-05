@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { LANGUAGE_STORAGE_KEY, translate, type Language } from "@/lib/i18n";
+import { LANGUAGE_STORAGE_KEY, dictionaryLoaded, loadDictionary, subscribeDictionary, translate, type Language } from "@/lib/i18n";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 const EVENT_NAME = "pin-paper-language-change";
@@ -19,6 +19,9 @@ function currentLanguage(): Language {
 
 export function useLanguage() {
   const language = useSyncExternalStore(subscribe, currentLanguage, () => "en" as Language);
+  // Re-render once the Turkish dictionary chunk arrives.
+  useSyncExternalStore(subscribeDictionary, dictionaryLoaded, () => false);
+  useEffect(() => { void loadDictionary(language); }, [language]);
   const setLanguage = (next: Language) => {
     try { localStorage.setItem(LANGUAGE_STORAGE_KEY, next); } catch { /* Continue in memory-only browser mode. */ }
     document.documentElement.lang = next;
