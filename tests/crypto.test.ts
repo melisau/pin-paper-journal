@@ -73,3 +73,19 @@ describe("encrypted journal key chain", () => {
       .rejects.toThrow("Encrypted data is incomplete or invalid.");
   });
 });
+
+describe("recovery code helpers", () => {
+  it("groups the code for display and accepts it back with spaces and line breaks", async () => {
+    const { createAccountKeyBundle, formatRecoveryCode, normalizeRecoveryCode, rewrapAccountKeyWithRecovery, createRecoveryWrap, unwrapKey } = await import("@/lib/crypto");
+    const bundle = await createAccountKeyBundle("first-password");
+    const shown = formatRecoveryCode(bundle.recoveryCode);
+    expect(shown).toMatch(/^(\S{4} )+\S{1,4}$/);
+    expect(normalizeRecoveryCode(` ${shown.replace(" ", "\n")} `)).toBe(bundle.recoveryCode);
+    const recovered = await rewrapAccountKeyWithRecovery(bundle.wrappedByRecovery, shown, "second-password");
+    const raw = async (key: CryptoKey) => Array.from(new Uint8Array(await crypto.subtle.exportKey("raw", key)));
+    expect(await raw(recovered.masterKey)).toEqual(await raw(bundle.masterKey));
+    const rotated = await createRecoveryWrap(bundle.masterKey);
+    expect(rotated.recoveryCode).not.toBe(bundle.recoveryCode);
+    expect(await raw(await unwrapKey(rotated.wrappedByRecovery, rotated.recoveryCode))).toEqual(await raw(bundle.masterKey));
+  }, 30_000);
+});

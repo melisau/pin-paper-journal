@@ -31,6 +31,21 @@ class AccountRepository {
     } on AuthException {
       throw WrongPasswordException();
     }
+    await deleteAllEncryptedContent(userId);
+    try {
+      await _client.rpc('delete_own_account');
+    } on PostgrestException catch (e) {
+      if (RegExp('account_cleanup_pending|account_media_remaining').hasMatch(e.message)) {
+        throw AccountCleanupException();
+      }
+      throwServerError(e.message);
+    }
+  }
+
+  /// Deletes every journal, page and encrypted photo, and any Storage object
+  /// left under `{userId}/`. Used by account deletion and by the "lost
+  /// recovery code" vault reset (web: deleteAllEncryptedContent).
+  Future<void> deleteAllEncryptedContent(String userId) async {
     try {
       final rows = await _client.from('journals').select('id');
       for (final row in rows) {
@@ -51,11 +66,7 @@ class AccountRepository {
         }
       }
       if (leftovers.isNotEmpty) await storage.remove(leftovers);
-      await _client.rpc('delete_own_account');
     } on PostgrestException catch (e) {
-      if (RegExp('account_cleanup_pending|account_media_remaining').hasMatch(e.message)) {
-        throw AccountCleanupException();
-      }
       throwServerError(e.message);
     } on StorageException {
       throw AccountCleanupException();

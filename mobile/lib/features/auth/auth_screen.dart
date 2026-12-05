@@ -72,6 +72,37 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  /// Sends the reset email; its link opens the web recovery page.
+  Future<void> _forgotPassword() async {
+    if (validateEmail(context, _email.text) != null) {
+      setState(() {
+        _message = context.t('Enter your email first.');
+        _messageIsError = true;
+      });
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await SessionScope.read(context).sendPasswordReset(_email.text);
+      if (!mounted) return;
+      setState(() {
+        _message = context.t(
+          'If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Scraply recovery code.',
+        );
+        _messageIsError = false;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _message = friendlyError(context, error);
+          _messageIsError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -143,6 +174,12 @@ class _AuthScreenState extends State<AuthScreen> {
               : Text(context.t(_signup ? 'Create account' : 'Sign in')),
         ),
         const SizedBox(height: Space.s1),
+        if (!_signup)
+          TextButton(
+            key: const ValueKey('forgot-password'),
+            onPressed: _busy ? null : _forgotPassword,
+            child: Text(context.t('Forgot password?')),
+          ),
         TextButton(
           onPressed: _busy
               ? null

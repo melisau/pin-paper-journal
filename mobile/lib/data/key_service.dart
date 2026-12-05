@@ -114,4 +114,50 @@ class KeyService {
     await remember(userId, recovered.masterKey);
     return recovered.masterKey;
   }
+
+  /// Settings: a new recovery code. The password opens the master key from the
+  /// server bundle, so the code always matches the key the journals use. The
+  /// caller checks the password with Supabase Auth first (web: rotateRecoveryCode).
+  Future<String> rotateRecoveryCode(String userId, String password) async {
+    final row = await _client.from('user_key_bundles').select('wrapped_by_password').eq('user_id', userId).single();
+    final JournalKey master;
+    try {
+      master = await unwrapKey(Map<String, dynamic>.from(row['wrapped_by_password'] as Map), password);
+    } on JournalCryptoException {
+      throw PasswordNoLongerOpensKey();
+    }
+    final rotated = await createRecoveryWrap(master);
+    try {
+      await _client
+          .from('user_key_bundles')
+          .update({
+            'wrapped_by_recovery': rotated.wrappedByRecovery,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('user_id', userId);
+    } on PostgrestException catch (error) {
+      throwServerError(error.message);
+    }
+    return rotated.recoveryCode;
+  }
+
+  /// Lost recovery code: a brand-new master key and recovery code replace the
+  /// bundle. The caller has already deleted the content the old key protected
+  /// (web: startFreshVault).
+  Future<UnlockResult> startFreshVault(String userId, String newPassword) async {
+    final bundle = await createAccountKeyBundle(newPassword);
+    try {
+      await _client.from('user_key_bundles').upsert({
+        'user_id': userId,
+        'wrapped_by_password': bundle.wrappedByPassword,
+        'wrapped_by_recovery': bundle.wrappedByRecovery,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, onConflict: 'user_id');
+    } on PostgrestException catch (error) {
+      throwServerError(error.message);
+    }
+    await forget(userId);
+    await remember(userId, bundle.masterKey);
+    return UnlockResult(bundle.masterKey, newRecoveryCode: bundle.recoveryCode);
+  }
 }
