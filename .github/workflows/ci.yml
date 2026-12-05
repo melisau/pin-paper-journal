@@ -70,13 +70,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit
         timeout-minutes: 4
-      - name: WebKit debug (console/page errors on /preview)
-        run: |
-          NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL ENABLE_E2E_PREVIEW=1 npx next build >/dev/null 2>&1
-          ENABLE_E2E_PREVIEW=1 npx next start -p 3100 -H 127.0.0.1 >/dev/null 2>&1 &
-          sleep 8
-          node scripts/webkit-debug.mjs || true
-        timeout-minutes: 5
       - name: WebKit smoke (one test, shows whether the browser starts at all)
         run: npm run test:e2e -- --project=webkit-390 --trace off --retries=0 --timeout=30000 --global-timeout=240000 --reporter=github,list -g "dragging a sticker"
         timeout-minutes: 6

@@ -13,4 +13,9 @@ describe("Content Security Policy", () => {
     expect(buildContentSecurityPolicy("dev-nonce", true)).toContain("'unsafe-eval'");
     expect(buildContentSecurityPolicy("dev-nonce", false)).not.toContain("'unsafe-eval'");
   });
+
+  it("can skip the https upgrade for the local E2E server only", () => {
+    expect(buildContentSecurityPolicy("n", false)).toContain("upgrade-insecure-requests");
+    expect(buildContentSecurityPolicy("n", false, false)).not.toContain("upgrade-insecure-requests");
+  });
 });
