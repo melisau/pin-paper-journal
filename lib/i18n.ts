@@ -34,7 +34,6 @@ const turkish: Record<string, string> = {
   "Your journal encryption key is locked. Enter your password again to unlock your journals.": "Defter şifreleme anahtarın kilitli. Defterlerini açmak için parolanı yeniden gir.",
   "We couldn't verify your sign-in with the journal server. Please sign in again.": "Defter sunucusunda oturumun doğrulanamadı. Lütfen yeniden giriş yap.",
   "English": "İngilizce", "Turkish": "Türkçe", "Language": "Dil",
-  "Display settings": "Görünüm ayarları", "Language and theme": "Dil ve tema",
   "Your private corner of memories": "Anıların için özel bir köşe",
   "Welcome back": "Tekrar hoş geldin", "Create your journal": "Defterini oluştur",
   "Your journal content is encrypted in your browser before it is saved.": "Defter içeriğin kaydedilmeden önce tarayıcında şifrelenir.",

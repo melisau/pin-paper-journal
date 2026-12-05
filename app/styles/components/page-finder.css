@@ -1,4 +1,4 @@
-/* Pages panel: search, page list and (on phones) page actions and settings. */
+/* Pages panel: search, page list and (on phones) page actions. */
 .page-finder {
   border-radius: var(--radius-sheet);
   font-family: var(--brand-ui);
@@ -32,18 +32,6 @@
   .page-finder > div:first-of-type > button:last-child svg { width: var(--icon-sm); height: var(--icon-sm); }
 }
 
-.page-finder-settings {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  margin-top: var(--space-1-5);
-  padding-top: var(--space-1-5);
-  border-top: 1px solid var(--color-border);
-  font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui);
-  color: var(--color-text-muted);
-}
-.page-finder-settings .language-switcher { margin: 0; }
 @media (max-width: 650px) {
   .page-finder button strong { font-size: var(--text-xs); }
   .page-finder button small { font-size: 11px; }
@@ -61,23 +49,6 @@
   .page-finder > div:first-of-type > button:last-child svg { width: var(--icon-sm); height: var(--icon-sm); }
 }
 
-/* The language switcher inside the panel keeps its own pill look. */
-.page-finder .page-finder-settings > span { min-width: 0; }
-.page-finder .page-finder-settings .language-switcher { flex: none; }
-.page-finder .page-finder-settings .language-switcher button {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: auto;
-  min-width: var(--touch-target);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  text-align: center;
-  scroll-snap-align: none;
-}
-.page-finder .page-finder-settings .language-switcher button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-primary-contrast); }
 @media (max-width: 650px) {
   .page-finder > div:first-of-type > button:last-child { display: flex; align-items: center; justify-content: center; gap: var(--space-0-5); font-size: var(--text-sm); }
   .page-finder > div:first-of-type > button:last-child svg { width: var(--icon-sm); height: var(--icon-sm); }
