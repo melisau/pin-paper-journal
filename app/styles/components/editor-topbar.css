@@ -24,8 +24,7 @@
 }
 @media (min-width: 651px) {
   .desk-screen .topbar [data-slot="button"],
-  .desk-screen .topbar .back-library,
-  .desk-screen .topbar .editor-settings-trigger {
+  .desk-screen .topbar .back-library {
     height: var(--control-md);
     min-height: var(--control-md);
     border-radius: var(--radius-control);
@@ -101,49 +100,6 @@
     border-top: 1px solid var(--color-border);
     margin-top: var(--space-1);
   }
-}
-
-/* Settings menu (language + theme). */
-.editor-settings { position: relative; flex: none; }
-.editor-settings-trigger {
-  display: inline-grid;
-  place-items: center;
-  width: var(--control-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-.editor-settings-trigger:hover,
-.editor-settings-trigger[aria-expanded="true"] { background: var(--color-surface-muted); }
-.editor-settings-trigger svg { width: var(--icon-md); height: var(--icon-md); }
-.editor-settings-panel {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  z-index: 120;
-  display: grid;
-  gap: var(--space-1);
-  min-width: 224px;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-md);
-}
-.editor-settings-label {
-  font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui);
-  color: var(--color-text-muted);
-}
-.editor-settings-panel .language-switcher { margin: 0; width: max-content; }
-
-/* Phones: the menu lives in the Pages panel instead. */
-@media (max-width: 650px) {
-  .topbar > .editor-settings { display: none; }
-}
-@media (min-width: 651px) {
-  .page-finder-settings { display: none !important; }
 }
 
 /* Phones: 40px controls, one quiet style for the page actions, readable labels. */
