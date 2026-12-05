@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { createAccountKeyBundle, unwrapKey, type WrappedKey } from "@/lib/crypto";
 import { isHighSecurityMode, restoreAccountMasterKey, setAccountMasterKey, setHighSecurityMode } from "@/lib/key-vault";
@@ -169,7 +170,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
   return <main className="auth-screen">
     <section className="auth-paper">
       <LanguageSwitcher/>
-      <div className="auth-mark"><BookOpen /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
       <p className="auth-kicker">{t("Your private corner of memories")}</p>
       <h1>{t(mode === "signin" ? "Welcome back" : "Create your journal")}</h1>
       <p className="auth-copy">{t("Your journal content is encrypted in your browser before it is saved.")}</p>

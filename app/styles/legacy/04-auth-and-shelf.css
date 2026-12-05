@@ -4,6 +4,7 @@
 .auth-paper:before{content:"";position:absolute;top:-13px;left:50%;width:130px;height:28px;background:#eadfcecc;transform:translateX(-50%) rotate(-2deg)}
 .auth-mark{display:flex;align-items:center;gap:8px;font:700 10px Arial;letter-spacing:.22em}
 .auth-mark svg{width:19px}
+.auth-mark img{width:24px;height:24px;border-radius:6px;display:block}
 .auth-kicker{margin:30px 0 8px;font:italic 14px Georgia;color:#8a7667}
 .auth-paper h1{margin:0 0 9px;font:500 42px/1 Georgia}
 .auth-copy{margin:0 0 28px;font:14px/1.6 Arial;color:#82756b}
