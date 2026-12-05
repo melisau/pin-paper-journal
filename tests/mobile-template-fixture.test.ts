@@ -5,6 +5,7 @@ import { VISION_CATEGORIES } from "@/lib/journal-model";
 import { CORK_PAPER, MAX_VISION_GOAL_LENGTH, MAX_VISION_GOALS, VISION_CATEGORY_DETAILS, VISION_TEMPLATE_LAYOUT, normalizeVisionGoals } from "@/lib/vision-board";
 
 // mobile/test/page_templates_test.dart writes these pages with the Flutter app's code.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- fixture shape is checked field by field below
 const pages = JSON.parse(readFileSync(join(process.cwd(), "mobile/test/fixtures/dart_templates.json"), "utf8")) as Record<string, any>[];
 const page = (template: string) => pages.find((p) => p.template === template)!;
 
