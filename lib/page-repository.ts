@@ -6,6 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import { JournalSyncConflictError, validRevision } from "@/lib/sync-conflict";
 import { prepareInlineDrawing } from "@/lib/drawing-storage";
 import { JournalStorageLimitError } from "@/lib/storage-errors";
+import { mapWithConcurrency } from "@/lib/concurrency";
+
+/** Photo uploads that may run at once while saving; each is one encrypted file of at most ~2 MB. */
+const UPLOAD_CONCURRENCY = 3;
+/** Pages prepared and encrypted at once; bounded because a legacy drawing may need a canvas to re-encode. */
+const PAGE_CONCURRENCY = 4;
 
 type PageRow = { id: string; encrypted_payload: EncryptedValue; position: number; updated_at: string };
 type PersistedPhoto = Omit<PageData["photos"][number], "src" | "loadError"> & { src?: never; loadError?: never };
@@ -96,27 +102,29 @@ export async function syncEncryptedPages(options: {
   const { userId, journalId, masterKey } = options;
   if (!validRevision(options.expectedRevision)) throw new JournalSyncConflictError();
   const journalKey = await getEncryptedJournalKey(masterKey, journalId);
-  const runtimePages: PageData[] = [];
-  const records: Array<{ id: string; position: number; encrypted_payload: EncryptedValue }> = [];
   const totalAssets = options.pages.reduce((total, page) => total + page.photos.filter(photo => !photo.assetId).length, 0);
   let completedAssets = 0;
   const progressed = () => options.onAssetProgress?.(++completedAssets, totalAssets);
   if (totalAssets > 0) options.onAssetProgress?.(0, totalAssets);
 
-  for (const [position, original] of options.pages.entries()) {
+  // New photos upload a few at a time instead of one after another.
+  const pendingPhotos = options.pages.flatMap(page => (page.photos ?? []).filter(photo => !photo.assetId));
+  const uploadedIds = await mapWithConcurrency(pendingPhotos, UPLOAD_CONCURRENCY, photo =>
+    uploadEncryptedAsset({ userId, journalId, journalKey, source: photo.src, name: `photo-${photo.id}` }).then(id => { progressed(); return id; }));
+  const uploaded = new Map(pendingPhotos.map((photo, index) => [photo, uploadedIds[index]] as const));
+
+  const prepared = await mapWithConcurrency(options.pages, PAGE_CONCURRENCY, async (original, position) => {
     const id = pageUuid(original.id);
-    const photos = [] as PageData["photos"];
-    for (const photo of original.photos ?? []) {
-      const assetId = photo.assetId ?? await uploadEncryptedAsset({ userId, journalId, journalKey, source: photo.src, name: `photo-${photo.id}` }).then(id => { progressed(); return id; });
+    const photos = (original.photos ?? []).map(photo => {
+      const assetId = photo.assetId ?? uploaded.get(photo);
       if (!assetId) throw new Error("The encrypted photo upload did not return an asset ID.");
-      photos.push({ ...photo, assetId });
-    }
+      return { ...photo, assetId };
+    });
     // A fresh drawing replaces the encrypted value in this page's existing row.
     // Legacy immutable asset references remain readable until the user edits.
     const inlineDrawing = !original.drawingAssetId && original.drawingData ? await prepareInlineDrawing(original.drawingData) : undefined;
     const drawingAssetId = inlineDrawing ? undefined : original.drawingAssetId;
     const runtimePage: PageData = { ...original, id, photos, drawingAssetId, drawingData: inlineDrawing ?? original.drawingData };
-    runtimePages.push(runtimePage);
     const payload: PersistedPage = {
       pageName: runtimePage.pageName,
       pageDate: runtimePage.pageDate,
@@ -150,8 +158,10 @@ export async function syncEncryptedPages(options: {
       textColor: runtimePage.textColor,
     };
     const encrypted_payload = await encryptJson(payload, journalKey);
-    records.push({ id, position, encrypted_payload });
-  }
+    return { runtimePage, record: { id, position, encrypted_payload } };
+  });
+  const runtimePages = prepared.map(item => item.runtimePage);
+  const records = prepared.map(item => item.record);
 
   const { data, error } = await createClient().rpc("sync_encrypted_pages", { p_journal_id: journalId, p_pages: records, p_expected_revision: options.expectedRevision });
   fail(error);

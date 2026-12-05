@@ -104,6 +104,27 @@ describe("encrypted page sync", () => {
     expect(progress.mock.calls).toEqual([[0, 1], [1, 1]]);
     expect(mocks.cleanup).not.toHaveBeenCalled();
   });
+  it("uploads new photos in parallel and keeps each asset with its own photo", async () => {
+    let running = 0, peak = 0;
+    mocks.upload.mockImplementation(async ({ name }: { name: string }) => {
+      running++; peak = Math.max(peak, running);
+      await new Promise(resolve => setTimeout(resolve, name === "photo-1" ? 20 : 1));
+      running--;
+      return `asset-${name}`;
+    });
+    const photo = (id: number) => ({ id, src: `data:image/jpeg;base64,${id}`, x: 0, y: 0, rotation: 0, framed: false, z: 1, size: 100, shape: "square" as const });
+    const first = makePage(1, "One"), second = makePage(2, "Two");
+    first.photos = [photo(1), photo(2)];
+    second.photos = [{ ...photo(3), assetId: "existing" }, photo(4)];
+    const progress = vi.fn();
+
+    const result = await syncEncryptedPages({ userId: "user", journalId: "journal", masterKey: {} as CryptoKey, pages: [first, second], expectedRevision: 0, onAssetProgress: progress });
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(3);
+    expect(result.pages.map(page => page.photos.map(item => item.assetId))).toEqual([["asset-photo-1", "asset-photo-2"], ["existing", "asset-photo-4"]]);
+    expect(progress.mock.calls.at(-1)).toEqual([3, 3]);
+  });
+
   it("rejects a stale save without deleting any assets", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "journal_revision_conflict" } });
     await expect(syncEncryptedPages({ userId: "user", journalId: "journal", masterKey: {} as CryptoKey, pages: [makePage(1, "Offline")], expectedRevision: 0 })).rejects.toMatchObject({ name: "JournalSyncConflictError" });
