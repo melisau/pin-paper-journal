@@ -100,7 +100,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       height: Sizes.controlLg,
                       child: Row(
                         children: [
-                          _BrandMark(color: palette.primary),
+                          const _BrandMark(),
                           const SizedBox(width: Space.s1),
                           Flexible(
                             child: Text('Pin & Paper',
@@ -362,16 +362,13 @@ class _LanguageToggle extends StatelessWidget {
 }
 
 class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.color});
-
-  final Color color;
+  const _BrandMark();
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Radii.control)),
-        child: Icon(Icons.menu_book_rounded, size: Sizes.iconMd, color: Theme.of(context).colorScheme.onPrimary),
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.control),
+        child: Image.asset('assets/branding/icon-1024.png',
+            width: Sizes.controlSm, height: Sizes.controlSm, excludeFromSemantics: true),
       );
 }
 

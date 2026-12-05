@@ -27,7 +27,7 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
     : <span className="landing-store" aria-disabled="true">{t("Coming soon on Google Play")}</span>;
   return <div className="landing">
     <header className="landing-nav">
-      <Link className="landing-brand" href="/" aria-label={t("Pin & Paper home")}><span className="landing-brand-mark"><BookOpen/></span>Pin &amp; Paper</Link>
+      <Link className="landing-brand" href="/" aria-label={t("Pin & Paper home")}><span className="landing-brand-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={40} height={40} /></span>Pin &amp; Paper</Link>
       <nav className="landing-nav-links" aria-label="Main">
         <a href="#features">{t("Features")}</a>
         <a href="#privacy">{t("Privacy")}</a>

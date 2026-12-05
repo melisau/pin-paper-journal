@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, KeyRound, LockKeyhole } from "lucide-react";
+import { KeyRound, LockKeyhole } from "lucide-react";
 import { rewrapAccountKeyWithRecovery, type WrappedKey } from "@/lib/crypto";
 import { isHighSecurityMode, setAccountMasterKey } from "@/lib/key-vault";
 import { createClient } from "@/lib/supabase/client";
@@ -57,7 +58,7 @@ export function RecoveryForm() {
   return <main className="auth-screen">
     <section className="auth-paper recovery-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><BookOpen/><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
       <p className="auth-kicker">{t("Recover your private journal")}</p>
       <h1>{t("Choose a new password")}</h1>
       <p className="auth-copy">{t("Your recovery code opens the existing encryption key. Your journal content never needs to be sent as readable text.")}</p>
