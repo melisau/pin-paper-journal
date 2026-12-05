@@ -129,6 +129,9 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   }
 
   @override
+  void editPage(void Function(Map<String, dynamic> data) change) => _journal.updatePage(_index, change);
+
+  @override
   void editText() => showPageEditSheet(context, _journal, _index);
 
   @override

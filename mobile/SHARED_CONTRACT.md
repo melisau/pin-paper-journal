@@ -130,6 +130,13 @@ when a field is missing) are:
 | freeTexts `{id,text,x,y,rotation,size,z,locked?}` | | `[]` |
 | pattern, paperColor, font, fontSize, textColor | paper | `lined`, `#fffdf7`, `hand`, 18, `#66564b` |
 
+- Templates: habit (`trackerChecks`, 35 booleans), mood (`moodEntries`, 31
+  `{marker,color}`, never-set days are `null`), weekly (`weeklyNotes`, 7 strings
+  ≤120), vision (`visionGoals` ≤12 `{id,category,text≤80,done}`) are edited on
+  both clients. Changing a page to `vision` sets the strip layout, hides the
+  joys card and switches that page to cork paper; leaving it restores the
+  default layout (`applyTemplate` = web `changeTemplate`).
+  `tests/mobile-template-fixture.test.ts` checks the pages mobile writes.
 - Drawing: `drawingData` is one transparent image of the whole page box. The
   web writes WebP, mobile writes PNG; both read both. Mobile draws strokes at
   840 px wide (page aspect 7:10), with the web's pen widths (fine 2, pencil 3,
