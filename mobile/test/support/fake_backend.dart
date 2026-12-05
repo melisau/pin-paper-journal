@@ -1,0 +1,83 @@
+// A tiny in-memory Supabase REST/RPC/Storage stand-in for widget tests and
+// the screenshot harness. It stores exactly what the app sends.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:pin_paper/crypto/journal_crypto.dart';
+import 'package:pin_paper/data/journal_page.dart';
+import 'package:pin_paper/data/local_store.dart';
+import 'package:pin_paper/state/session_controller.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const testUserId = '11111111-1111-4111-8111-111111111111';
+
+class FakeBackend {
+  final journals = <Map<String, dynamic>>[];
+  final pages = <String, List<Map<String, dynamic>>>{};
+  final revisions = <String, int>{};
+  int conflictsToRaise = 0;
+
+  late final SupabaseClient client = SupabaseClient(
+    'https://example.supabase.co',
+    'sb_publishable_test',
+    httpClient: MockClient((request) async {
+      final r = _handle(request);
+      return http.Response.bytes(r.bodyBytes, r.statusCode, headers: r.headers, request: request);
+    }),
+  );
+
+  http.Response _json(Object? body, [int status = 200]) =>
+      http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+
+  http.Response _handle(http.Request request) {
+    final path = request.url.path;
+    if (path == '/rest/v1/journals' && request.method == 'GET') {
+      final id = request.url.queryParameters['id']?.replaceFirst('eq.', '');
+      final rows = id == null ? journals : journals.where((j) => j['id'] == id).toList();
+      final single = request.headers['Accept']?.contains('vnd.pgrst.object') ?? false;
+      return _json(single ? rows.first : rows);
+    }
+    if (path == '/rest/v1/journals' && request.method == 'PATCH') return _json(null, 204);
+    if (path == '/rest/v1/rpc/encrypted_storage_usage') {
+      return _json([{'used_bytes': 18 * 1024 * 1024, 'quota_bytes': 250 * 1024 * 1024}]);
+    }
+    if (path == '/rest/v1/rpc/load_encrypted_journal_snapshot') {
+      final id = (jsonDecode(request.body) as Map)['p_journal_id'] as String;
+      return _json({'revision': revisions[id] ?? 0, 'pages': pages[id] ?? []});
+    }
+    if (path == '/rest/v1/rpc/sync_encrypted_pages') {
+      final body = jsonDecode(request.body) as Map;
+      final id = body['p_journal_id'] as String;
+      if (conflictsToRaise > 0 || body['p_expected_revision'] != (revisions[id] ?? 0)) {
+        conflictsToRaise = conflictsToRaise > 0 ? conflictsToRaise - 1 : 0;
+        return _json({'code': 'P0001', 'message': 'journal_revision_conflict'}, 400);
+      }
+      pages[id] = [for (final p in body['p_pages'] as List) Map<String, dynamic>.from(p as Map)..['updated_at'] = ''];
+      revisions[id] = (revisions[id] ?? 0) + 1;
+      return _json(revisions[id]);
+    }
+    return http.Response('not faked: ${request.method} $path', 500);
+  }
+
+  /// Adds an encrypted journal exactly as the web would store it.
+  Future<void> addJournal(JournalKey master, Book book, List<JournalPage> content, {int revision = 1}) async {
+    final bundle = await createJournalKeyBundle(master);
+    journals.add({
+      'id': book.id,
+      'encrypted_metadata': await encryptJson(book.toMetadata(), bundle.journalKey),
+      'wrapped_key_by_master': bundle.wrappedByMaster,
+    });
+    pages[book.id] = [
+      for (var i = 0; i < content.length; i++)
+        {'id': content[i].id, 'position': i, 'encrypted_payload': await encryptJson(content[i].toPayload(), bundle.journalKey), 'updated_at': ''},
+    ];
+    revisions[book.id] = revision;
+  }
+
+  SessionController session(JournalKey master) {
+    final dir = Directory.systemTemp.createTempSync('pin-paper-widget');
+    return SessionController(client, localStore: LocalStore(dir))..debugUnlock(testUserId, master);
+  }
+}

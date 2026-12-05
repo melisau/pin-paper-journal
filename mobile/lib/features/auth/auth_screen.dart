@@ -1,0 +1,152 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n.dart';
+import '../../core/theme/tokens.dart';
+import '../../state/session_controller.dart';
+import '../../widgets/brand_header.dart';
+import 'recover_screen.dart';
+
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+String? validateEmail(BuildContext context, String? value) =>
+    _emailPattern.hasMatch(value?.trim() ?? '') ? null : context.t('Enter a valid email address.');
+
+String? validatePassword(BuildContext context, String? value) =>
+    (value ?? '').length >= 8 ? null : context.t('Use at least 8 characters.');
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key});
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _signup = false;
+  bool _busy = false;
+  bool _obscure = true;
+  String? _message;
+  bool _messageIsError = true;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    final session = SessionScope.read(context);
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      if (_signup) {
+        await session.signUp(_email.text, _password.text);
+        if (!mounted) return;
+        setState(() {
+          _message = context.t('Check your email to confirm your account.');
+          _messageIsError = false;
+          _signup = false;
+        });
+      } else {
+        await session.signIn(_email.text, _password.text);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _message = friendlyError(context, error);
+          _messageIsError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FormPage(
+      children: [
+        BrandHeader(
+          title: context.t('Your private, encrypted journal'),
+          subtitle: context.t('Same account on web and mobile.'),
+        ),
+        const SizedBox(height: Space.s4),
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: false, label: Text(context.t('Sign in'))),
+            ButtonSegment(value: true, label: Text(context.t('Create account'))),
+          ],
+          selected: {_signup},
+          showSelectedIcon: false,
+          onSelectionChanged: _busy ? null : (value) => setState(() => _signup = value.first),
+        ),
+        const SizedBox(height: Space.s3),
+        Form(
+          key: _form,
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _email,
+                  decoration: InputDecoration(labelText: context.t('Email'), prefixIcon: const Icon(Icons.mail_outline)),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
+                  validator: (v) => validateEmail(context, v),
+                ),
+                const SizedBox(height: Space.s2),
+                TextFormField(
+                  controller: _password,
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    labelText: context.t('Password'),
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? 'Show password' : 'Hide password',
+                      icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  autofillHints: [_signup ? AutofillHints.newPassword : AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
+                  validator: (v) => validatePassword(context, v),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_message != null) ...[
+          const SizedBox(height: Space.s2),
+          InlineMessage(text: _message!, isError: _messageIsError),
+        ],
+        const SizedBox(height: Space.s3),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? SizedBox.square(
+                  dimension: Sizes.iconMd,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onPrimary),
+                )
+              : Text(context.t(_signup ? 'Create account' : 'Sign in')),
+        ),
+        const SizedBox(height: Space.s1),
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecoverScreen(email: _email.text))),
+          child: Text(context.t('Use recovery code')),
+        ),
+      ],
+    );
+  }
+}

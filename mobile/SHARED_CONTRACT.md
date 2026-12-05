@@ -1,0 +1,152 @@
+# Pin & Paper: shared web/mobile contract
+
+The web app (Next.js, `lib/`) and the Flutter app (`mobile/`) talk to the same
+Supabase project. One account, one set of keys, one data model. This file is
+the rulebook both clients must follow. When a rule changes, change it here,
+in the web code and in `mobile/lib/` in the same pull request.
+
+Source of truth for each rule is named in brackets.
+
+## 1. Backend
+
+- Same Supabase project for both clients. Configuration is never committed:
+  web reads `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  mobile reads `--dart-define=SUPABASE_URL=… --dart-define=SUPABASE_PUBLISHABLE_KEY=…`.
+  Only the publishable (anon) key ever ships in a client. Row Level Security
+  does the access control. [supabase/migrations/001]
+- Schema changes go only through `supabase/migrations/NNN_*.sql`. Mobile has no
+  migrations of its own. A new migration must keep older clients working or
+  fail them closed (as 004 did by dropping the old RPC).
+
+## 2. Tables and RPCs a client uses
+
+| What | How | Notes |
+|---|---|---|
+| Account key bundle | `user_key_bundles` select / insert / update | `wrapped_by_password`, `wrapped_by_recovery` (WrappedKey JSON) |
+| Journal list | `journals` select `id, encrypted_metadata, wrapped_key_by_master` order by `created_at` | |
+| Create journal | `journals` insert `owner_id, encrypted_metadata, wrapped_key_by_master` | |
+| Rename / recover journal | `journals` update `encrypted_metadata` / `wrapped_key_by_master`, `updated_at` | other columns are not writable |
+| Delete journal | RPC `delete_encrypted_journal_with_cleanup(p_journal_id)` → job id, then remove Storage paths from `pending_journal_asset_deletions`, then RPC `finish_journal_asset_deletion(p_job_id)` | |
+| Load pages | RPC `load_encrypted_journal_snapshot(p_journal_id)` → `{revision, pages:[{id, encrypted_payload, position, updated_at}]}` | |
+| Save pages | RPC `sync_encrypted_pages(p_journal_id, p_pages, p_expected_revision)` → new revision | whole journal replace, see §5 |
+| Photo upload | Storage bucket `encrypted-journal-assets`, path `{userId}/{journalId}/{assetId}.bin`, then `encrypted_assets` insert `id, journal_id, owner_id, storage_path, encrypted_metadata` | path must match exactly (migration 009 J-05) |
+| Storage usage | RPC `encrypted_storage_usage()` → `{used_bytes, quota_bytes}` | |
+
+## 3. Encryption [lib/crypto.ts]
+
+All content is encrypted on the device. The server only sees ciphertext.
+
+- Cipher: AES-256-GCM, 12-byte random IV, 128-bit tag appended to the
+  ciphertext (WebCrypto layout: `ciphertext || tag`).
+- Base64: standard alphabet with padding (`btoa`).
+- `EncryptedValue` = `{ "ciphertext": b64, "iv": b64, "version": 1 }`.
+  Plaintext is `UTF-8(JSON.stringify(value))`.
+- `WrappedKey` = EncryptedValue + `{ "salt": b64(16 bytes), "kdf": "PBKDF2-SHA256", "iterations": 600000 }`.
+  Wrapping key = PBKDF2-HMAC-SHA256(UTF-8(secret), salt, iterations, 32 bytes).
+  The plaintext is the raw 32-byte key being wrapped. Always read
+  `iterations` from the stored value; write 600000.
+- Recovery code = 32 random bytes, base64url without padding.
+- Account master key: random AES-256 key. Stored twice in `user_key_bundles`:
+  wrapped by the account password and by the recovery code. Created on the
+  first successful sign-in when no bundle exists; the recovery code is shown
+  once and never stored.
+- Journal key: random AES-256 key per journal. `wrapped_key_by_master` is a
+  `MasterWrappedKey`, which has three accepted shapes:
+  1. Legacy: a WrappedKey whose secret is `base64(raw master key)` (PBKDF2).
+  2. Current: the legacy WrappedKey plus `fast_wrap`:
+     `{ ciphertext, iv, version: 1, kdf: "AES-GCM-MASTER" }` = raw journal key
+     encrypted directly with the master key.
+  3. Short-lived: the fast wrap alone at the top level.
+  Readers try the fast wrap first, then the legacy wrap. Writers write shape 2
+  so that older clients can still open the journal.
+- Journal metadata (`encrypted_metadata`) = EncryptedValue of
+  `{ title, tone, label, cover? }` under the journal key.
+- Page payload (`encrypted_payload`) = EncryptedValue of the page (§4) under
+  the journal key.
+- Photo bytes: AES-GCM under the journal key, uploaded as raw
+  `ciphertext || tag` (no JSON, no base64). The IV and type live in the
+  asset row's `encrypted_metadata` = EncryptedValue of
+  `{ iv, mimeType, name, version: 1 }`.
+- Unlocked keys may be kept on the device (web: IndexedDB, non-extractable
+  except where the format needs raw bytes; mobile: platform secure storage)
+  unless the user turns on high-security mode.
+
+`mobile/test/crypto_compat_test.dart` decrypts values made by `lib/crypto.ts`
+and `mobile/tool/verify_dart_fixtures.mjs` decrypts values made by Dart, so a
+format drift on either side fails a test.
+
+## 4. Page data model [lib/journal-model.ts, lib/page-repository.ts]
+
+A page payload is a JSON object. Fields and defaults (what a reader assumes
+when a field is missing) are:
+
+| Field | Type | Default |
+|---|---|---|
+| pageName | string | `Page N` |
+| pageDate | `YYYY-MM-DD` | today |
+| title | string | `Today, I want to remember…` |
+| note | string | `""` |
+| placed | Sticker[] `{id, value, x, y, rotation, size?, z?, opacity?, kind?: "sticker"\|"tape", category?, locked?}` | `[]` |
+| photos | `{id, assetId, x, y, rotation, framed, z, size, shape: "square"\|"round"\|"soft"\|"wavy", locked?}` | `[]` |
+| drawingData | `data:image/(png\|webp);base64,…` ≤ 512 KB, inline | absent |
+| drawingAssetId | legacy asset reference | absent |
+| joys, joysVisible, joyLocked, joyPosition, joyTitle, joyColor, joyTextColor | little-joys card | `[]`, true, false, `{x:53,y:61}`, `little joys`, `#eee2a9`, `#66564b` |
+| template | `free` `habit` `mood` `weekly` `todo` (more may be added) | `free` |
+| templateTitle, templateBackground, templateBorderColor, templateLayout | | `""`, true, `#cdbfb1`, `{x:12,y:31,width:79,height:57}` |
+| trackerChecks, todoItems `{id,text,done}`, moodEntries `{marker,color}`, weeklyNotes | template data | `[]` |
+| freeTexts `{id,text,x,y,rotation,size,z,locked?}` | | `[]` |
+| pattern, paperColor, font, fontSize, textColor | paper | `lined`, `#fffdf7`, `hand`, 18, `#66564b` |
+
+- `x`, `y` (and `templateLayout`) are percentages of the page box, so a page
+  looks the same on any screen size.
+- Never send `src`, `loadError` or blob/object URLs: they are device-local.
+- **Unknown fields must round-trip.** A client that does not understand a
+  field (for example a new template added on web first) keeps it unchanged
+  when it saves the page. Mobile edits a copy of the decrypted JSON map and
+  never rebuilds a page from its own model.
+- Page ids are UUID v4. Positions are 0…n-1 with no gaps.
+- Journal `Book` = `{ title, tone, label, cover? }`; `cover` is one of
+  `journal-1`…`journal-13` (images in `public/covers`, scaled copies in
+  `mobile/assets/covers`).
+
+## 5. Sync and conflicts [lib/page-repository.ts, migration 004/009]
+
+- Every journal has `content_revision`. Load returns it. Save sends the
+  whole page list plus `p_expected_revision`; the server replaces all pages
+  in one transaction and returns `revision + 1`. Pages left out are deleted.
+- If someone else saved first, the RPC raises `journal_revision_conflict`.
+  The client must not retry blindly or overwrite. It keeps the local draft
+  and offers: "keep both" (save the draft as a new journal, re-encrypting
+  photos under the new journal key) or "discard my draft and reload".
+- Autosave: about one second after the last edit, saves go through one
+  queue per client so two saves never race.
+- Offline: edits are kept in an encrypted local draft (encrypted with the
+  account master key) with the base revision, and synced when online.
+- New photos upload (at most 3 at once, retried 3 times with backoff) before
+  the page RPC, so the page never references a missing asset.
+- Assets are immutable. Clients never delete individual assets; Storage is
+  freed only when a journal is deleted (§2).
+
+## 6. Limits [migrations 003, 005, 009, lib/image-compression.ts]
+
+- Photos: source image ≤ 10 MB, resized to ≤ 1600 px on the long side,
+  WebP (or JPEG where WebP encoding is unavailable) at ~0.78 quality,
+  ≤ 2 MB after compression. Server rejects any object > 2 MB + 16 bytes.
+- Drawing: inline data URL ≤ 512 KB.
+- Each encrypted page payload ≤ 2 MB; one save ≤ 500 pages and ≤ 8 MB.
+- Account: 250 MB total (encrypted page bytes + Storage objects). Server
+  errors `encrypted_storage_quota_exceeded`, `page_payload_too_large`,
+  `page_batch_too_large`, `encrypted_asset_too_large` map to the same user
+  messages on both clients.
+
+## 7. Design tokens [app/styles/tokens.css, app/themes.css]
+
+`mobile/lib/core/theme/tokens.dart` mirrors the web tokens: 8 px spacing
+grid, type scale 12/14/16/20/24 with 4 px-multiple line heights, radii
+8/8/12/16/pill, 44 px minimum touch target, motion 150/220 ms, and the light
+(sage) and dark (navy and gold) colour roles. Paper, covers and user-picked
+ink keep their own colours on both clients.
+
+## 8. Language
+
+English and Turkish on both clients. Turkish strings follow `lib/i18n.ts`.
