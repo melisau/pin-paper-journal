@@ -58,6 +58,14 @@ flutter drive --profile --driver=test_driver/perf_driver.dart --target=integrati
 cd .. && npm run perf:check
 ```
 
+`install.sh` also writes `integration_test/perf_launch.dart`. For this app
+(package `pin_paper` with `test/support/fake_backend.dart`) it starts signed in
+against the in-memory backend with 12 seeded journals, so every scenario runs
+with no network or secrets; seeding is not counted in startup time. For any
+other app it calls `main()`. On Linux, `flutter_secure_storage` needs an
+unlocked keyring: see `.github/workflows/mobile-perf.yml` for the
+`dbus-run-session` + `gnome-keyring-daemon` wrapper.
+
 Always use `--profile` on a real phone for numbers you trust; debug mode is
 many times slower and the emulator in CI is only a trend line.
 

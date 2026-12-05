@@ -1,7 +1,8 @@
 // Flutter performance scenarios for the Pin & Paper mobile app.
 //
-// Copied into mobile/integration_test/ by perf/mobile/install.sh, which also
-// replaces APP_PACKAGE with the package name from mobile/pubspec.yaml.
+// Copied into mobile/integration_test/ by perf/mobile/install.sh together
+// with perf_launch.dart, which starts the app (signed in with seeded data
+// when the app has test/support/fake_backend.dart, otherwise through main()).
 // Run on a real device or emulator in profile mode (debug numbers mean nothing):
 //
 //   cd mobile
@@ -13,8 +14,10 @@
 //   ValueKey('library-list')     scrollable list or grid of journals
 //   ValueKey('journal-card-0')   first journal in the library
 //   ValueKey('journal-page')     the open page canvas
-//   ValueKey('page-writing')     the page's main text field
-//   ValueKey('add-sticker')      button that places a sticker on the page
+//   ValueKey('page-writing')     the page's main text field (may sit in an
+//                                "Edit page" sheet, which is opened first)
+//   ValueKey('add-sticker')      button that places a sticker, or opens a
+//                                picker whose first emoji ('🌼') places it
 //   ValueKey('placed-sticker')   a sticker on the page (last one is dragged)
 // A scenario whose key is missing is skipped and reported, not failed, so the
 // suite can land before the app has every key.
@@ -23,7 +26,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:APP_PACKAGE/main.dart' as app;
+import 'perf_launch.dart';
 
 final skipped = <String>[];
 
@@ -40,8 +43,9 @@ void main() {
 
   testWidgets('Pin & Paper performance scenarios', (tester) async {
     // Startup: time from main() to the first frame the user sees.
+    final start = await prepareForPerf();
     final startup = Stopwatch()..start();
-    app.main();
+    start();
     await tester.pump();
     await binding.waitUntilFirstFrameRasterized;
     startup.stop();
@@ -70,6 +74,10 @@ void main() {
     }
 
     const writing = ValueKey('page-writing');
+    if (find.byKey(writing).evaluate().isEmpty && find.text('Edit page').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Edit page').first);
+      await tester.pumpAndSettle();
+    }
     if (await has(tester, writing, 'typing')) {
       await tester.tap(find.byKey(writing));
       await tester.pumpAndSettle();
@@ -82,6 +90,9 @@ void main() {
         }
         await tester.pumpAndSettle();
       }, reportKey: 'typing');
+      // Close the sheet (if any) without saving changes that matter.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
     }
 
     const addSticker = ValueKey('add-sticker');
@@ -89,7 +100,13 @@ void main() {
     if (await has(tester, addSticker, 'stickerDrag')) {
       for (var i = 0; i < 12; i++) {
         await tester.tap(find.byKey(addSticker));
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        // Apps with a picker sheet: choose the first emoji.
+        final emoji = find.text('🌼');
+        if (emoji.evaluate().isNotEmpty) {
+          await tester.tap(emoji.last);
+          await tester.pumpAndSettle();
+        }
       }
       await tester.pumpAndSettle();
       if (await has(tester, sticker, 'stickerDrag')) {
