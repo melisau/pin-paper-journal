@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pin_paper/core/l10n.dart';
 import 'package:pin_paper/core/theme/app_theme.dart';
+import 'package:pin_paper/core/theme/ink_fonts.dart';
 import 'package:pin_paper/crypto/journal_crypto.dart';
 import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/data/page_templates.dart';
@@ -43,6 +44,16 @@ void main() {
       '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',
       '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf',
     ]);
+    // The app's own page fonts (flutter_test shows boxes unless they are loaded by hand).
+    for (final (family, files) in [
+      ('ScraplyHand', ['PatrickHand-Regular.ttf']),
+      ('ScraplyInk', ['DancingScript.ttf']),
+      ('ScraplySerif', ['Gelasio.ttf']),
+      ('ScraplySans', ['Arimo.ttf']),
+      ('ScraplyMono', ['Cousine-Regular.ttf', 'Cousine-Bold.ttf']),
+    ]) {
+      await loadFont(family, [for (final f in files) 'assets/fonts/$f']);
+    }
     await loadFont('MaterialIcons', ['/opt/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
     backend = FakeBackend();
     backend.client;
@@ -172,4 +183,25 @@ void main() {
       await shoot(t, 'sablon-$template', JournalScreen(book: book), session: backend.session(master));
     });
   }
+
+  testWidgets('fonts', (t) async {
+    await shoot(
+      t,
+      'yazi-tipleri',
+      Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final f in pageFonts) ...[
+                Text(f, style: const TextStyle(fontSize: 12, color: Color(0xFF777777))),
+                Text('Sahilde uzun bir yürüyüş, ğüşıöç İĞŞ 123', style: inkStyle(f, 22, const Color(0xFF66564B))),
+                const SizedBox(height: 18),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  });
 }

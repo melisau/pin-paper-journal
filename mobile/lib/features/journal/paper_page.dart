@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
+import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
 import 'template_cards.dart';
@@ -195,7 +196,7 @@ class PaperPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(12 * scale),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.t(page.templateTitle), style: _inkStyle('serif', 22 * scale, ink).copyWith(fontWeight: FontWeight.w700)),
+          Text(context.t(page.templateTitle), style: inkStyle('serif', 22 * scale, ink, weight: FontWeight.w700)),
           SizedBox(height: 8 * scale),
           ...children,
         ]),
@@ -242,7 +243,7 @@ class PaperPage extends StatelessWidget {
             boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 3))],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(context.t(page.joyTitle), style: _inkStyle('hand', 20 * scale, textColor).copyWith(fontWeight: FontWeight.w700)),
+            Text(context.t(page.joyTitle), style: inkStyle('hand', 20 * scale, textColor, weight: FontWeight.w700)),
             SizedBox(height: 6 * scale),
             for (final joy in page.joys)
               _CheckRow(
@@ -259,17 +260,7 @@ class PaperPage extends StatelessWidget {
   }
 }
 
-/// Fonts map to platform families; the web's handwritten font has no
-/// bundled equivalent yet, so it uses an italic serif.
-TextStyle _inkStyle(String font, double size, Color color) {
-  final base = TextStyle(fontSize: size, color: color, height: 1.45);
-  return switch (font) {
-    'mono' => base.copyWith(fontFamily: 'monospace'),
-    'sans' => base,
-    'serif' => base.copyWith(fontFamily: 'serif', fontFamilyFallback: const ['Georgia', 'Noto Serif']),
-    _ => base.copyWith(fontStyle: FontStyle.italic, fontFamily: 'serif', fontFamilyFallback: const ['Georgia', 'Noto Serif']),
-  };
-}
+TextStyle _inkStyle(String font, double size, Color color) => inkStyle(font, size, color);
 
 class _Writing extends StatelessWidget {
   const _Writing({required this.page, required this.index, required this.scale, required this.ink, this.onTap});
@@ -296,7 +287,7 @@ class _Writing extends StatelessWidget {
         SizedBox(height: 10 * scale),
         Text(
           context.t(page.title),
-          style: _inkStyle('serif', 30 * scale, ink).copyWith(fontWeight: FontWeight.w600, height: 1.2),
+          style: inkStyle('serif', 30 * scale, ink, weight: FontWeight.w600, height: 1.2),
         ),
         SizedBox(height: 12 * scale),
         Text(
