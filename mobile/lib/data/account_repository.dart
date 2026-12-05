@@ -53,8 +53,9 @@ class AccountRepository {
       if (leftovers.isNotEmpty) await storage.remove(leftovers);
       await _client.rpc('delete_own_account');
     } on PostgrestException catch (e) {
-      if (RegExp('account_cleanup_pending|account_media_remaining').hasMatch(e.message))
+      if (RegExp('account_cleanup_pending|account_media_remaining').hasMatch(e.message)) {
         throw AccountCleanupException();
+      }
       throwServerError(e.message);
     } on StorageException {
       throw AccountCleanupException();

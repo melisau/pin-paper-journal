@@ -45,8 +45,9 @@ class FakeBackend {
     }
     if (path == '/rest/v1/journals' && request.method == 'PATCH') return _json(null, 204);
     if (path == '/auth/v1/token') {
-      if (wrongPassword)
+      if (wrongPassword) {
         return _json({'error': 'invalid_grant', 'error_description': 'Invalid login credentials'}, 400);
+      }
       return _json({
         'access_token': 'a.b.c',
         'token_type': 'bearer',
