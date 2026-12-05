@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Check, Languages, LockKeyhole, Sticker, Smartphone, Target } from "lucide-react";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
+import "@/app/styles/components/landing.css";
 
 const features = [
   { icon: BookOpen, title: "Pages that feel like paper", body: "Choose a cover, pick lined, dotted or grid paper and write in your own ink." },
