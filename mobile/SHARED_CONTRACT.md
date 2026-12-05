@@ -86,7 +86,7 @@ All content is encrypted on the device. The server only sees ciphertext.
 - **New code (Settings).** Re-check the password with Supabase Auth, unwrap
   the master key from `wrapped_by_password` with it, write only a new
   `wrapped_by_recovery`. The old code stops working; journals are untouched.
-  Web: `/account/recovery-code`; mobile: Settings → Recovery code.
+  Web: the library's "Recovery code" dialog (the library link or the reminder opens it; `/account/recovery-code` redirects to the library with `?recovery-code`); mobile: Settings → Recovery code.
 - **Reset link with the key still on this device (web).** On
   `/account/recovery`, if the browser still holds the master key
   (IndexedDB, not high-security mode) and it opens at least one of the

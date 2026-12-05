@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { DM_Sans, Fraunces, Inter, Lora } from "next/font/google";
+import { LANGUAGE_BOOTSTRAP } from "@/lib/i18n";
 import { THEME_BOOTSTRAP } from "@/lib/theme";
 import "./globals.css";
 import "./themes.css";
@@ -18,5 +19,5 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  return <html lang="en" suppressHydrationWarning className={`${lora.variable} ${dmSans.variable} ${fraunces.variable} ${inter.variable}`}><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}/></head><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning className={`${lora.variable} ${dmSans.variable} ${fraunces.variable} ${inter.variable}`}><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}/><script nonce={nonce} dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOTSTRAP }}/></head><body>{children}</body></html>;
 }

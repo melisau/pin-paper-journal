@@ -6,3 +6,6 @@
 @import "./library.css";
 @import "./vision-board.css";
 @import "./switcher.css";
+
+/* Turkish visitors: hold the page until the Turkish dictionary is ready (see LANGUAGE_BOOTSTRAP). */
+html[data-i18n-pending] body { visibility: hidden; }
