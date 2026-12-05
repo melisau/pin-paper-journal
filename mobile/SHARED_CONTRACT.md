@@ -1,4 +1,4 @@
-# Pin & Paper: shared web/mobile contract
+# Scraply: shared web/mobile contract
 
 The web app (Next.js, `lib/`) and the Flutter app (`mobile/`) talk to the same
 Supabase project. One account, one set of keys, one data model. This file is

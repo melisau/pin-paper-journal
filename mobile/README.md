@@ -1,6 +1,6 @@
-# Pin & Paper mobile (Flutter)
+# Scraply mobile (Flutter)
 
-The Android and iOS app for Pin & Paper. It uses the **same Supabase project,
+The Android and iOS app for Scraply. It uses the **same Supabase project,
 the same account and the same end-to-end encryption** as the web app, so a
 journal written on the phone opens on the web and the other way round.
 

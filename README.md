@@ -1,4 +1,4 @@
-# Pin & Paper Journal
+# Scraply
 
 A Pinterest-inspired digital bullet journal with private accounts, optional journal locks, client-side encryption, photos, stickers, drawings, paper styles and multi-page notebook spreads.
 
@@ -52,4 +52,4 @@ The app sends password-reset links to `/auth/callback?next=/account/recovery`. I
 
 Keep the Reset Password email template on `{{ .ConfirmationURL }}` (or ensure a custom template preserves `{{ .RedirectTo }}`). Supabase intentionally returns a successful reset response even when an email address has no account. Hosted projects should configure a production SMTP provider because the built-in sender is rate-limited and intended for initial testing.
 
-Recovery requires the one-time Pin & Paper recovery code shown when encryption is first created. It is never stored as readable text. The recovery screen unwraps the existing master key with that code, updates the Supabase Auth password, and then stores a new password-wrapped copy of the same master key.
+Recovery requires the one-time Scraply recovery code shown when encryption is first created. It is never stored as readable text. The recovery screen unwraps the existing master key with that code, updates the Supabase Auth password, and then stores a new password-wrapped copy of the same master key.

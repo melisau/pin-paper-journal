@@ -31,8 +31,8 @@ describe("landing page", () => {
     expect(screen.getAllByText("Coming soon on Google Play").length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Get it on Google Play" })).toBeNull();
     unmount();
-    render(<LandingPage playStoreUrl="https://play.google.com/store/apps/details?id=com.pinpaper.journal" />);
-    expect(screen.getAllByRole("link", { name: "Get it on Google Play" })[0]).toHaveAttribute("href", expect.stringContaining("com.pinpaper.journal"));
+    render(<LandingPage playStoreUrl="https://play.google.com/store/apps/details?id=com.scraply.app" />);
+    expect(screen.getAllByRole("link", { name: "Get it on Google Play" })[0]).toHaveAttribute("href", expect.stringContaining("com.scraply.app"));
   });
 
   it("never links an insecure or script store URL", () => {

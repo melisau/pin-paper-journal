@@ -28,7 +28,7 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
     : <span className="landing-store" aria-disabled="true">{t("Coming soon on Google Play")}</span>;
   return <div className="landing">
     <header className="landing-nav">
-      <Link className="landing-brand" href="/" aria-label={t("Pin & Paper home")}><span className="landing-brand-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={40} height={40} /></span>Pin &amp; Paper</Link>
+      <Link className="landing-brand" href="/" aria-label={t("Scraply home")}><span className="landing-brand-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={40} height={40} /></span>Scraply</Link>
       <nav className="landing-nav-links" aria-label="Main">
         <a href="#features">{t("Features")}</a>
         <a href="#privacy">{t("Privacy")}</a>
@@ -42,7 +42,7 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
         <div className="landing-hero-copy">
           <p className="landing-eyebrow">{t("Your private corner of memories")}</p>
           <h1>{t("Your journal, on paper again")}</h1>
-          <p className="landing-lead">{t("Pin & Paper is a private digital bullet journal with real paper charm: pages, photos, stickers and a vision board, all encrypted before they leave your device.")}</p>
+          <p className="landing-lead">{t("Scraply is a private digital bullet journal with real paper charm: pages, photos, stickers and a vision board, all encrypted before they leave your device.")}</p>
           <div className="landing-cta">
             <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{t("Sign up free")}</Link>
             <a className="landing-btn landing-btn-secondary" href="#features">{t("See what's inside")}</a>
@@ -100,6 +100,6 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
         <div className="landing-store-row">{store}</div>
       </section>
     </main>
-    <footer className="landing-footer">© Pin &amp; Paper · <Link href="/privacy">{t("Privacy policy")}</Link> · <Link href="/account/delete">{t("Delete your account")}</Link></footer>
+    <footer className="landing-footer">© Scraply · <Link href="/privacy">{t("Privacy policy")}</Link> · <Link href="/account/delete">{t("Delete your account")}</Link></footer>
   </div>;
 }

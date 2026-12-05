@@ -13,7 +13,7 @@ export default function JournalAccessNotice() {
   return <main className="auth-screen">
     <section className="auth-paper">
       <LanguageSwitcher />
-      <div className="auth-mark"><LockKeyhole /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><LockKeyhole /><span>SCRAPLY</span></div>
       <h1>{t("Let's try that again")}</h1>
       <p className="auth-message" role="status">{t("We couldn't verify your sign-in right now. Please try again.")}</p>
       <button type="button" className="auth-submit" disabled={pending} onClick={() => startTransition(() => router.refresh())}>

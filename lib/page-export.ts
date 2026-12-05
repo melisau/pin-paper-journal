@@ -23,7 +23,7 @@ export async function exportJournalPage(page: PageData, title: string) {
 
   if (navigator.share && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ title, files: [file], text: "A page from my Pin & Paper journal" });
+      await navigator.share({ title, files: [file], text: "A page from my Scraply journal" });
       return "shared" as const;
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "cancelled" as const;

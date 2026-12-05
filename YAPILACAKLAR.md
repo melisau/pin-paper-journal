@@ -1,4 +1,4 @@
-# Pin & Paper — Öncelikli görev listesi
+# Scraply — Öncelikli görev listesi
 İlk sürüm: 15 Ekim 2026 · Son güncelleme: 5 Aralık 2026
 
 Güncelleme notu (5 Aralık 2026): G04, G06, G07 ve G13 main dalındaki koda göre kapatıldı. Yeni işler G23'ten itibaren numaralandı; Play Console'da elle yapılacak adımlar en sondaki "Senin yapacakların" bölümünde. Ölçüm altyapısı perf/ klasöründe (bkz. perf/README.md).
@@ -135,7 +135,7 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Tamamlanma: masaüstü ve mobil web ile Flutter senaryolarının ilk ölçümleri bütçelerle birlikte raporlanır; G32–G35 bulguları bu raporla doğrulanır.
 
 - [ ] G25 — Play Store yayınına hazırlık (kod tarafı).
-  - [ ] Paket adını com.pinpaper.journal yap (şu an mobile/android/app/build.gradle.kts içinde com.pinpaper.pin_paper).
+  - [x] Paket adı com.scraply.app olarak ayarlandı.
   - [ ] Release imzası için key.properties okumasını Gradle'a ekle (dosya .gitignore'da, repoya girmez).
   - [ ] Uygulama ve site ikonlarını hazırla.
   - [x] Sürüm 1.0.0+1 (mobile/pubspec.yaml).

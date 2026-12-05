@@ -24,7 +24,7 @@ class PinPaperApp extends StatelessWidget {
         builder: (context, _) => L10n(
           language: session.language,
           child: MaterialApp(
-            title: 'Pin & Paper',
+            title: 'Scraply',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),

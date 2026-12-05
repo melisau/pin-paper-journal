@@ -58,7 +58,7 @@ export function RecoveryForm() {
   return <main className="auth-screen">
     <section className="auth-paper recovery-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
       <p className="auth-kicker">{t("Recover your private journal")}</p>
       <h1>{t("Choose a new password")}</h1>
       <p className="auth-copy">{t("Your recovery code opens the existing encryption key. Your journal content never needs to be sent as readable text.")}</p>
@@ -69,7 +69,7 @@ export function RecoveryForm() {
         <button className="auth-submit" disabled={busy}>{t(busy ? "Securing your journals…" : "Update password & unlock")}</button>
       </form>
       {message && <p className="auth-message" role="status">{t(message)}</p>}
-      <p className="auth-security"><LockKeyhole/> {t("Your recovery code is never stored by Pin & Paper.")}</p>
+      <p className="auth-security"><LockKeyhole/> {t("Your recovery code is never stored by Scraply.")}</p>
     </section>
   </main>;
 }
