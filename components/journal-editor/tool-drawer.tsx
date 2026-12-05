@@ -1,4 +1,5 @@
 "use client";
+import { showUserText } from "@/lib/default-content";
 import { memo, type Dispatch, type SetStateAction } from "react";
 import {
   Brush,
@@ -410,7 +411,7 @@ export const WriteTools = memo(function WriteTools({
             <strong>{t("List card")}</strong>
             <label>
               {t("Heading")}{" "}
-              <input value={t(joyTitle)} maxLength={32} onChange={(e) => setJoyTitle(e.target.value)} />
+              <input value={showUserText(t, joyTitle)} maxLength={32} onChange={(e) => setJoyTitle(e.target.value)} />
             </label>
             <label>
               {t("Card colour")} <input type="color" value={joyColor} onChange={(e) => setJoyColor(e.target.value)} />
@@ -664,7 +665,7 @@ export const LockPanel = memo(function LockPanel({
           items={lockedTexts}
           unlockLabel="Unlock text box"
           nameClassName="locked-sticker-name"
-          name={(text, index) => t(text.text) || `${t("Text box")} ${index + 1}`}
+          name={(text, index) => showUserText(t, text.text) || `${t("Text box")} ${index + 1}`}
           onUnlock={(id) => onTextLock(id, false)}
         />
       )}

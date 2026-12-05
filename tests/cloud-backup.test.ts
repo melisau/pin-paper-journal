@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PageData } from "@/lib/journal-model";
 
-const mocks = vi.hoisted(() => ({ load: vi.fn(), loadMedia: vi.fn(), sync: vi.fn(), create: vi.fn() }));
+const mocks = vi.hoisted(() => ({ draft: vi.fn(), load: vi.fn(), loadMedia: vi.fn(), sync: vi.fn(), create: vi.fn() }));
 vi.mock("@/lib/page-repository", () => ({ loadEncryptedPages: mocks.load, loadEncryptedPageMedia: mocks.loadMedia, syncEncryptedPages: mocks.sync }));
+vi.mock("@/lib/cloud-drafts", () => ({ readCloudDraft: mocks.draft }));
 vi.mock("@/lib/journal-repository", () => ({ createEncryptedJournal: mocks.create }));
 
 import { importCloudBackup, makeCloudBackup } from "@/lib/cloud-backup";
@@ -14,13 +15,33 @@ const page: PageData = {
 const book = { id: "old-journal", title: "Journal", tone: "sage", label: "notes" };
 
 describe("cloud backups", () => {
-  beforeEach(() => { vi.clearAllMocks(); mocks.loadMedia.mockImplementation(async (_key: CryptoKey, _journalId: string, value: PageData) => value); });
+  beforeEach(() => { vi.clearAllMocks(); mocks.draft.mockResolvedValue(null); mocks.loadMedia.mockImplementation(async (_key: CryptoKey, _journalId: string, value: PageData) => value); });
 
   it("exports decrypted page data in the validated backup format", async () => {
     mocks.load.mockResolvedValue({ pages: [page], updatedAt: "2026-09-14T10:00:00.000Z" });
     const backup = await makeCloudBackup([book], {} as CryptoKey);
     expect(backup).toMatchObject({ app: "pin-paper-journal", version: 1, books: [book] });
     expect(backup.journals[book.id]).toMatchObject({ pages: [{ title: "Memory", note: "Portable" }] });
+  });
+
+  it("backs up pending offline edits instead of the older cloud copy", async () => {
+    mocks.load.mockResolvedValue({ pages: [page], updatedAt: "2026-09-14T10:00:00.000Z" });
+    mocks.draft.mockResolvedValue({ version: 2, pages: [{ ...page, note: "Written offline" }], theme: "Blush", updatedAt: "2026-09-15T10:00:00.000Z", pendingSync: true });
+    const backup = await makeCloudBackup([book], {} as CryptoKey);
+    expect(backup.journals[book.id]).toMatchObject({ pages: [{ note: "Written offline" }] });
+  });
+
+  it("ignores a draft that is already synced", async () => {
+    mocks.load.mockResolvedValue({ pages: [page], updatedAt: "2026-09-14T10:00:00.000Z" });
+    mocks.draft.mockResolvedValue({ version: 2, pages: [{ ...page, note: "Old draft" }], theme: "Blush", updatedAt: "2026-09-15T10:00:00.000Z", pendingSync: false });
+    const backup = await makeCloudBackup([book], {} as CryptoKey);
+    expect(backup.journals[book.id]).toMatchObject({ pages: [{ note: "Portable" }] });
+  });
+
+  it("fails loudly when a photo is missing instead of reporting success", async () => {
+    const broken = { ...page, photos: [{ id: "p", src: "", assetId: "a", x: 0, y: 0, width: 1, height: 1, rotation: 0 }] } as unknown as PageData;
+    mocks.load.mockResolvedValue({ pages: [broken], updatedAt: "2026-09-14T10:00:00.000Z" });
+    await expect(makeCloudBackup([book], {} as CryptoKey)).rejects.toThrow(/could not be opened/);
   });
 
   it("imports journals as new encrypted copies with fresh page IDs", async () => {

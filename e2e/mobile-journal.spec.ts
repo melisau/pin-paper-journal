@@ -641,7 +641,14 @@ test("local backup exports and imports validated journal data", async ({ page })
 test("dragging a sticker moves it once, survives saving and can be undone", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole("button", { name: "Open My August Journal" }).click();
-  await page.getByRole("button", { name: "Stickers" }).click();
+  const stickersButton = page.getByRole("button", { name: "Stickers" });
+  // Regression guard for the old flake: at 1280px the tool rail must never cover the Stickers button.
+  await expect.poll(() => stickersButton.evaluate((element: HTMLElement) => {
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return Boolean(hit && element.contains(hit));
+  })).toBe(true);
+  await stickersButton.click();
   await page.locator(".sticker-grid button").first().click();
   const sticker = page.locator(".journal-page .placed-sticker").last();
   const left = () => sticker.evaluate((element: HTMLElement) => parseFloat(element.style.left));

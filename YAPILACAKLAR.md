@@ -30,9 +30,9 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Kanıt: components/journal-app.tsx openBook ve queueCloudSync. Eşitleme sonuçları yalnızca syncRequest ile süzülüyor; aktif defter kimliğiyle ayrıca korunmuyor. openBook yüklemeleri için de güncellik kontrolü gerekiyor.
   Tamamlanma: yavaş ağda A defterini kaydedip B'yi açınca A'nın geç yanıtı B'nin görünümünü, fotoğraf referansını veya kayıt durumunu değiştirmez.
 
-- [ ] G03 — Yedeğin eksiksizliğini garanti et.
+- [x] G03 — Yedeğin eksiksizliğini garanti et.
   Kanıt: lib/cloud-backup.ts makeCloudBackup buluttaki sayfaları okur; bekleyen yerel taslakları bu fonksiyonda birleştirmez. lib/page-repository.ts medya yükleme hatasını sayfa üzerinde tutabilir; portablePage boş kaynağı kabul eder.
-  Not (5 Aralık 2026): yedeğin henüz kaydedilmemiş değişiklikleri de alması sıradaki kod işlerinden biri.
+  Durum (6 Aralık 2026): tamamlandı. makeCloudBackup bekleyen yerel taslağı (pendingSync) buluttaki sayfaların yerine alır; açılamayan fotoğraf/çizim varsa yedek hata verir, sessizce başarılı sayılmaz. Testler: tests/cloud-backup.test.ts.
   Tamamlanma: bekleyen çevrimdışı değişiklikler de yedeklenir. Eksik fotoğraf/çizim açıkça bildirilir; eksik yedek sessizce başarılı sayılmaz. Boş test hesabına geri yüklemede içerik ve medya eşleşir.
 
 - [x] G04 — Defter silmeyi yarıda kalmaya dayanıklı yap.
@@ -97,9 +97,9 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Kanıt: lib/page-export.ts şifresiz .journal.json üretir; PNG/PDF üretmez. Blob medya referansları başka cihazda taşınabilir değildir.
   Tamamlanma: PNG/PDF paylaşımı ve taşınabilir veri dışa aktarma ayrı seçenekler olur. Şifresiz içerik dışarı çıkarken kullanıcı bunu açıkça görür; görseller dosyaya dahil edilir.
 
-- [ ] G17 — Dil değişiminin kullanıcı içeriğine dokunmasını önle.
+- [x] G17 — Dil değişiminin kullanıcı içeriğine dokunmasını önle.
   Kanıt: components/journal-app.tsx kullanıcı başlığı, not ve kart metinlerini de t(...) üzerinden gösteriyor. Sözlükle birebir eşleşen kullanıcı metni dil değişince farklı görünebilir.
-  Not (5 Aralık 2026): hâlâ açık; "kullanıcı metinlerinin çeviriden geçmesi" hatası bu madde.
+  Durum (6 Aralık 2026): tamamlandı. lib/default-content.ts: yalnızca uygulamanın kendi yazdığı başlangıç metinleri (Today, little joys vb.) çevrilir; kullanıcı metni olduğu gibi gösterilir. Bilinen sınır: kullanıcı bu başlangıç metinlerinden birini birebir yazarsa o da çevrilir. Test: tests/default-content.test.ts.
   Tamamlanma: yalnızca arayüz ve açıkça işaretlenmiş varsayılan metinler çevrilir. Kullanıcı metni korunur; hata mesajlarının Türkçe karşılıkları tamamlanır.
 
 - [ ] G18 — Koyu tema ve erişilebilirliği bütün pencerelerde tamamla.
