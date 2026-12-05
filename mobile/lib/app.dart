@@ -7,6 +7,7 @@ import 'features/auth/auth_screen.dart';
 import 'features/auth/recovery_code_screen.dart';
 import 'features/auth/unlock_screen.dart';
 import 'features/library/library_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'state/session_controller.dart';
 
 class PinPaperApp extends StatelessWidget {
@@ -33,7 +34,14 @@ class PinPaperApp extends StatelessWidget {
               duration: Motion.panel,
               child: switch (session.status) {
                 SessionStatus.starting => const _Splash(),
-                SessionStatus.signedOut => const AuthScreen(),
+                SessionStatus.signedOut when !session.onboardingDone => OnboardingScreen(
+                    onFinish: (signup) => session.completeOnboarding(signup: signup),
+                    onLanguageChanged: session.setLanguage,
+                  ),
+                SessionStatus.signedOut => AuthScreen(
+                    key: ValueKey('auth-${session.authStartsWithSignup}'),
+                    initialSignup: session.authStartsWithSignup,
+                  ),
                 SessionStatus.locked => const UnlockScreen(),
                 SessionStatus.unlocked when session.pendingRecoveryCode != null =>
                   RecoveryCodeScreen(code: session.pendingRecoveryCode!),

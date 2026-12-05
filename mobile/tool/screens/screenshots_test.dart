@@ -14,6 +14,7 @@ import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
+import 'package:pin_paper/features/onboarding/onboarding_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
 
 import '../../test/support/fake_backend.dart';
@@ -76,7 +77,7 @@ void main() {
   });
 
   Future<void> shoot(WidgetTester tester, String name, Widget screen,
-      {ThemeMode mode = ThemeMode.light, SessionController? session, AppLanguage language = AppLanguage.tr}) async {
+      {ThemeMode mode = ThemeMode.light, SessionController? session, AppLanguage language = AppLanguage.tr, Future<void> Function()? before}) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -104,6 +105,13 @@ void main() {
       }
     });
     await tester.pump();
+    if (before != null) await before();
+    await tester.runAsync(() async {
+      for (final image in find.byType(Image).evaluate()) {
+        await precacheImage((image.widget as Image).image, image);
+      }
+    });
+    await tester.pump();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/$name.png'));
   }
 
@@ -113,4 +121,19 @@ void main() {
       (t) => shoot(t, '3-kutuphane-koyu', const LibraryScreen(), session: backend.session(master), mode: ThemeMode.dark));
   testWidgets('journal', (t) => shoot(t, '4-sayfa', const JournalScreen(book: Book(id: '33333330-3333-4333-8333-333333333333', title: 'Ağustos', tone: 'rose', label: '')),
       session: backend.session(master)));
+
+  // Intro slides: page index 0-3, light and dark.
+  for (var i = 0; i < 4; i++) {
+    for (final dark in [false, true]) {
+      testWidgets('onboarding $i${dark ? ' dark' : ''}', (t) async {
+        final screen = OnboardingScreen(onFinish: (_) {}, onLanguageChanged: (_) {});
+        await shoot(t, 'onb-${i + 1}${dark ? '-koyu' : ''}', screen, mode: dark ? ThemeMode.dark : ThemeMode.light, before: () async {
+          for (var k = 0; k < i; k++) {
+            await t.tap(find.byKey(const ValueKey('onboarding-next')));
+            await t.pumpAndSettle();
+          }
+        });
+      });
+    }
+  }
 }

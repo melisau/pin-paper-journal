@@ -14,7 +14,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p>PIN & PAPER</p>
       <h1>{t("This page needs a fresh start.")}</h1>
       <span>{t("Your private journal content was not included in the error report.")}</span>
-      <div><button type="button" onClick={reset}>{t("Try again")}</button><Link href="/">{t("Return to sign in")}</Link></div>
+      <div><button type="button" onClick={reset}>{t("Try again")}</button><Link href="/login">{t("Return to sign in")}</Link></div>
     </section>
   </main>;
 }
