@@ -64,6 +64,9 @@
     column-gap: var(--space-1);
   }
   .desk-screen.drawer-open .toolbox { width: auto; grid-template-columns: 288px 76px; }
+  /* Closed drawer: the rail is the only column. With the two-area template the rail
+     landed in a second, implicit column off the right edge of the window. */
+  .desk-screen:not(.drawer-open) .toolbox { grid-template-areas: "rail"; grid-template-columns: 76px; }
   .desk-screen .tool-rail { grid-area: rail; border-radius: var(--radius-sheet); padding: var(--space-1); gap: var(--space-0-5); }
   .desk-screen .tool-rail button { min-height: 56px; border-radius: var(--radius-card); font-size: var(--text-xs); line-height: var(--text-xs-lh); gap: var(--space-0-5); }
   .desk-screen .tool-drawer {

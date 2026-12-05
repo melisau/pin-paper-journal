@@ -706,3 +706,21 @@ test("a page becomes a cork vision board with goal cards and a photo collage", a
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("desktop tool rail stays on screen when the drawer is closed", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Open My August Journal" }).click();
+  // Whether the drawer starts open depends on when the window grew past the phone layout; close it either way.
+  const close = page.getByRole("button", { name: "Close creative drawer" });
+  if (await close.isVisible()) await close.click();
+  await expect(page.locator(".desk-screen")).not.toHaveClass(/drawer-open/);
+  const layout = await page.evaluate(() => {
+    const rail = document.querySelector(".tool-rail")!.getBoundingClientRect();
+    const toolbox = document.querySelector(".toolbox")!.getBoundingClientRect();
+    return { railRight: rail.right, toolboxRight: toolbox.right, viewport: visualViewport!.width, layoutWidth: document.documentElement.scrollWidth };
+  });
+  // The rail used to sit in an empty second grid column, outside the toolbox and the window.
+  expect(layout.railRight).toBeLessThanOrEqual(layout.toolboxRight + 1);
+  expect(layout.railRight).toBeLessThanOrEqual(layout.viewport);
+  expect(layout.layoutWidth).toBeLessThanOrEqual(layout.viewport);
+});
