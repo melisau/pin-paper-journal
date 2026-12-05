@@ -16,7 +16,7 @@ import { RecoveryCodeSaver } from "@/components/recovery-code-saver";
  * Settings → Recovery code. The old code cannot be shown (it is never stored), so the
  * page issues a new one after the password is checked. The old code stops working.
  */
-export function RecoveryCodeSettings({ signedIn }: { signedIn: boolean }) {
+export function RecoveryCodeSettings({ signedIn, onClose }: { signedIn: boolean; onClose?: () => void }) {
   const router = useRouter();
   const { t } = useLanguage();
   const [password, setPassword] = useState("");
@@ -43,14 +43,15 @@ export function RecoveryCodeSettings({ signedIn }: { signedIn: boolean }) {
     }
   }
 
-  return <main className="auth-screen">
-    <section className="auth-paper recovery-page">
-      <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+  const finish = (userId: string) => { confirmRecoveryCodeSaved(userId); if (onClose) onClose(); else router.replace("/journal"); };
+
+  const content = <>
+      {!onClose && <LanguageSwitcher/>}
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
       <p className="auth-kicker">{t("Account")}</p>
       {result ? <>
         <p className="auth-copy" role="status">{t("Your new recovery code is ready. The old code no longer works.")}</p>
-        <RecoveryCodeSaver code={result.code} email={result.email} continueLabel="I saved it — back to my journals" onDone={() => { confirmRecoveryCodeSaved(result.userId); router.replace("/journal"); }}/>
+        <RecoveryCodeSaver code={result.code} email={result.email} continueLabel="I saved it — back to my journals" onDone={() => finish(result.userId)}/>
       </> : <>
         <h1>{t("Recovery code")}</h1>
         <p className="auth-copy">{t("Your recovery code is never stored, so it cannot be shown again. You can create a new one at any time: the old code stops working, and your journals stay as they are.")}</p>
@@ -62,8 +63,13 @@ export function RecoveryCodeSettings({ signedIn }: { signedIn: boolean }) {
           <Link className="auth-submit delete-account-home" href="/login">{t("Sign in")}</Link>
         </>}
         {message && <p className="auth-message" role="status">{t(message)}</p>}
-        <p className="auth-security"><Link href="/journal">{t("Back to my journals")}</Link></p>
+        <p className="auth-security">{onClose ? <button type="button" className="auth-link" onClick={onClose}>{t("Cancel")}</button> : <Link href="/journal">{t("Back to my journals")}</Link>}</p>
       </>}
-    </section>
-  </main>;
+  </>;
+
+  // Inside the library (Settings → Recovery code) it opens as a dialog over the shelf.
+  if (onClose) return <div className="recovery-panel-backdrop" onClick={event => { if (event.target === event.currentTarget && !result) onClose(); }}>
+    <section className="auth-paper recovery-page recovery-panel" role="dialog" aria-modal="true" aria-label={t("Recovery code")}>{content}</section>
+  </div>;
+  return <main className="auth-screen"><section className="auth-paper recovery-page">{content}</section></main>;
 }

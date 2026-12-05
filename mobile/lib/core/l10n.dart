@@ -32,17 +32,17 @@ String displayPageName(BuildContext context, String name) {
 
 const _turkish = <String, String>{
   // Recovery code (lib/i18n.ts)
-  'If you forget your password, this code is the only way to open your journals. Pin & Paper never stores it and cannot show it again.':
-      'Şifreni unutursan defterlerini açmanın tek yolu bu koddur. Pin & Paper bu kodu saklamaz ve bir daha gösteremez.',
+  'If you forget your password, this code is the only way to open your journals. Scraply never stores it and cannot show it again.':
+      'Şifreni unutursan defterlerini açmanın tek yolu bu koddur. Scraply bu kodu saklamaz ve bir daha gösteremez.',
   'Copy code': 'Kodu kopyala',
   'Type the last 4 characters of the code': 'Kodun son 4 karakterini yaz',
   'Those characters do not match the end of the code.': 'Bu karakterler kodun sonuyla eşleşmiyor.',
   'I saved it — continue': 'Kaydettim — devam et',
   'Where is my recovery code?': 'Kurtarma kodum nerede?',
   'It was shown once, on the “Save your recovery code” screen right after your first sign-in (on the web or in the app). It is a long code of letters and numbers.': 'Kod, ilk girişinden hemen sonra (web\'de ya da uygulamada) “Kurtarma kodunu sakla” ekranında bir kez gösterildi. Harf ve rakamlardan oluşan uzun bir koddur.',
-  'Look in your password manager, notes, screenshots, a downloaded pin-paper-recovery-code.txt file, or a printout.': 'Şifre yöneticine, notlarına, ekran görüntülerine, indirilen pin-paper-recovery-code.txt dosyasına veya bir çıktıya bak.',
-  'Pin & Paper never stores it, so we cannot look it up or email it to you.':
-      'Pin & Paper bu kodu saklamaz; bu yüzden senin için bulamaz veya e-postayla gönderemeyiz.',
+  'Look in your password manager, notes, screenshots, a downloaded scraply-recovery-code.txt file, or a printout.': 'Şifre yöneticine, notlarına, ekran görüntülerine, indirilen scraply-recovery-code.txt dosyasına veya bir çıktıya bak.',
+  'Scraply never stores it, so we cannot look it up or email it to you.':
+      'Scraply bu kodu saklamaz; bu yüzden senin için bulamaz veya e-postayla gönderemeyiz.',
   'I don\'t have my recovery code': 'Kurtarma kodum yok',
   'Start over without the code': 'Kod olmadan baştan başla',
   'Without the recovery code, your current journals cannot be opened by anyone, including us.':
@@ -55,7 +55,7 @@ const _turkish = <String, String>{
   'Delete everything and start over': 'Her şeyi sil ve baştan başla',
   'Forgot password?': 'Şifremi unuttum',
   'Enter your email first.': 'Önce e-posta adresini gir.',
-  'If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Pin & Paper recovery code.': 'Bu e-posta için bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gereksiz posta klasörünü de kontrol et. Bağlantıyı genellikle kullandığın tarayıcıda aç: defter anahtarın orada hâlâ kayıtlı olabilir. Değilse Pin & Paper kurtarma kodun gerekecek.',
+  'If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Scraply recovery code.': 'Bu e-posta için bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gereksiz posta klasörünü de kontrol et. Bağlantıyı genellikle kullandığın tarayıcıda aç: defter anahtarın orada hâlâ kayıtlı olabilir. Değilse Scraply kurtarma kodun gerekecek.',
   'Your recovery code is never stored, so it cannot be shown again. You can create a new one at any time: the old code stops working, and your journals stay as they are.': 'Kurtarma kodun hiçbir yerde saklanmaz, bu yüzden yeniden gösterilemez. İstediğin zaman yeni bir kod oluşturabilirsin: eski kod çalışmaz olur, defterlerin olduğu gibi kalır.',
   'Creating…': 'Oluşturuluyor…',
   'Create a new recovery code': 'Yeni kurtarma kodu oluştur',
@@ -106,7 +106,7 @@ const _turkish = <String, String>{
   'Sign out': 'Çıkış yap',
   'Delete account': 'Hesabı sil',
   'Delete your account': 'Hesabını sil',
-  'This permanently deletes your account, every journal, every page and every photo stored in Pin & Paper. It cannot be undone and we cannot recover it for you.': 'Bu işlem hesabını ve Pin & Paper\'da saklanan tüm defter, sayfa ve fotoğrafları kalıcı olarak siler. Geri alınamaz ve senin için de kurtaramayız.',
+  'This permanently deletes your account, every journal, every page and every photo stored in Scraply. It cannot be undone and we cannot recover it for you.': 'Bu işlem hesabını ve Scraply\'da saklanan tüm defter, sayfa ve fotoğrafları kalıcı olarak siler. Geri alınamaz ve senin için de kurtaramayız.',
   'I understand that this permanently deletes everything and cannot be undone.':
       'Bunun her şeyi kalıcı olarak sildiğini ve geri alınamayacağını anlıyorum.',
   'Delete my account permanently': 'Hesabımı kalıcı olarak sil',

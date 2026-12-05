@@ -87,7 +87,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (!mounted) return;
       setState(() {
         _message = context.t(
-          'If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Pin & Paper recovery code.',
+          'If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Scraply recovery code.',
         );
         _messageIsError = false;
       });

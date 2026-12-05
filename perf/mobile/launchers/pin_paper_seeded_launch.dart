@@ -1,4 +1,4 @@
-// Starts the Pin & Paper app signed in against the in-memory backend from
+// Starts the Scraply app signed in against the in-memory backend from
 // mobile/test/support/fake_backend.dart, with 12 journals so the library
 // scrolls and the first journal has a page to edit. No network or secrets.
 import 'package:material_ui/material_ui.dart';

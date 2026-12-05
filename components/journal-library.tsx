@@ -11,6 +11,7 @@ import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 import { LibraryLoadingBooks } from "@/components/library-loading-books";
 import type { PendingAssetDeletion } from "@/lib/journal-repository";
 import { RecoveryReminder } from "@/components/recovery-reminder";
+import { RecoveryCodeSettings } from "@/components/recovery-code-settings";
 
 export type { Book } from "@/lib/journal-model";
 
@@ -43,6 +44,9 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [paletteId, setPaletteId] = useState<string | null>(null);
   const [appearanceTab, setAppearanceTab] = useState<"covers" | "colours">("covers");
   const [libraryEditing, setLibraryEditing] = useState(false);
+  const [recoveryPanelOpen, setRecoveryPanelOpen] = useState(false);
+  // /account/recovery-code sends people here with ?recovery-code to open the dialog.
+  useEffect(() => { if (new URLSearchParams(location.search).has("recovery-code")) queueMicrotask(() => setRecoveryPanelOpen(true)); }, []);
   const [migrationPasswordOpen, setMigrationPasswordOpen] = useState(false);
   const [migrationPassword, setMigrationPassword] = useState("");
   const [migrationPasswordConfirmation, setMigrationPasswordConfirmation] = useState("");
@@ -104,15 +108,16 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const selectedBook = books.find(book => book.id === paletteId);
 
   return <main className={`library-screen ${libraryEditing ? "editing-library" : ""}`}>
-    <div className="library-copy"><LanguageSwitcher/><span className="eyebrow">PIN & PAPER</span><h1>{t("Your little corner")}<br/>{t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p>
+    <div className="library-copy"><LanguageSwitcher/><span className="eyebrow">SCRAPLY</span><h1>{t("Your little corner")}<br/>{t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p>
       <div className="backup-actions"><button onClick={onExport} aria-label={t("Export backup")}><Download/><span className="backup-action-text"><span>{language === "tr" ? "Yedeği" : "Export"}</span><span>{language === "tr" ? "dışa aktar" : "backup"}</span></span></button><label aria-label={t("Import backup")}><Upload/><span className="backup-action-text"><span>{language === "tr" ? "Yedeği" : "Import"}</span><span>{language === "tr" ? "içe aktar" : "backup"}</span></span><input type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0]; if(file)onImport(file); event.target.value=""; }}/></label>{books.length > 0 && <button className={libraryEditing ? "active" : ""} onClick={toggleLibraryEditing} aria-label={t(libraryEditing ? "Done" : "Edit library")}>{libraryEditing ? <Check/> : <Settings2/>}<span className="backup-action-text">{libraryEditing ? t("Done") : <><span>{language === "tr" ? "Kütüphaneyi" : "Edit"}</span><span>{language === "tr" ? "düzenle" : "library"}</span></>}</span></button>}{onSignOut&&<button onClick={onSignOut} disabled={busy}><LogOut/> {t("Sign out")}</button>}</div>
     </div>
     {storageUsage && <section className="storage-usage" aria-label={t("Encrypted photo storage usage")}>
       <div><strong>{t("Encrypted storage")}</strong><span>{formatStorage(storageUsage.usedBytes)} {t("of")} {formatStorage(storageUsage.quotaBytes)}</span></div>
       <progress value={storageUsage.usedBytes} max={storageUsage.quotaBytes}/>
     </section>}
-    {onSignOut && <p className="library-account-links"><Link href="/account/recovery-code">{t("Recovery code")}</Link> · <Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
-    {onSignOut && <RecoveryReminder/>}
+    {onSignOut && <p className="library-account-links"><button type="button" onClick={() => setRecoveryPanelOpen(true)}>{t("Recovery code")}</button> · <Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
+    {onSignOut && <RecoveryReminder key={String(recoveryPanelOpen)} onCreate={() => setRecoveryPanelOpen(true)}/>}
+    {onSignOut && recoveryPanelOpen && <RecoveryCodeSettings signedIn onClose={() => { setRecoveryPanelOpen(false); history.replaceState(null, "", location.pathname); }}/>}
     {localMigrationCount > 0 && <section className="migration-card">
       <span><CloudUpload/></span><div><strong>{t("Bring your local journals with you")}</strong><p>{language === "tr" ? `${localMigrationCount} defter şifrelenip özel bulut rafına taşınmaya hazır. Önce parola korumalı bir yedek indirilir; yerel kopyalar korunur.` : `${localMigrationCount} ${localMigrationCount === 1 ? "journal is" : "journals are"} ready to encrypt and move to your private cloud shelf. A password-protected backup downloads first, and the local copies stay untouched.`}</p></div>
       {!migrationPasswordOpen ? <button onClick={() => setMigrationPasswordOpen(true)} disabled={migrationBusy}>{t("Back up & move to cloud")}</button> : <form className="migration-password-form" onSubmit={event => {event.preventDefault();if(migrationPassword.length<10){setMigrationPasswordError(t("Use at least 10 characters for the backup password."));return}if(migrationPassword!==migrationPasswordConfirmation){setMigrationPasswordError(t("The backup passwords do not match."));return}setMigrationPasswordError("");onMigrateLocal?.(migrationPassword);setMigrationPassword("");setMigrationPasswordConfirmation("")}}>
@@ -158,7 +163,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     </div><div className="wood-shelf"/></div><p className="library-hint">{t("Choose a journal to begin")}</p>
     {libraryEditing && selectedBook && <div className="appearance-backdrop" onClick={() => setPaletteId(null)}>
       <section className="appearance-picker" role="dialog" aria-modal="true" aria-label={`${t("Choose journal appearance for")} ${t(selectedBook.title)}`} onClick={event => event.stopPropagation()}>
-        <div className="appearance-picker-heading"><div><span className="eyebrow">PIN & PAPER</span><h2>{t("Choose journal appearance")}</h2><p>{t("Change only the cover; your pages stay as they are.")}</p></div><button className="appearance-close" onClick={() => setPaletteId(null)} aria-label={t("Close")}><X/></button></div>
+        <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Choose journal appearance")}</h2><p>{t("Change only the cover; your pages stay as they are.")}</p></div><button className="appearance-close" onClick={() => setPaletteId(null)} aria-label={t("Close")}><X/></button></div>
         <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button key={tab} role="tab" aria-selected={appearanceTab === tab} onClick={() => setAppearanceTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
         {appearanceTab === "covers" ? <div className="appearance-covers">
           {JOURNAL_COVERS.map(cover => <button key={cover.id} className={`appearance-cover-option ${selectedBook.cover === cover.id ? "selected" : ""}`} onClick={() => { onCoverChange(selectedBook.id, cover.id); setPaletteId(null); }} aria-label={t(cover.label)} aria-pressed={selectedBook.cover === cover.id}><span className="appearance-cover-frame"><span className="appearance-cover-body"><CoverArtwork cover={cover} className="appearance-cover-art" sizes="(max-width: 500px) 95px, 88px"/></span></span><span>{t(cover.label)}</span>{selectedBook.cover === cover.id && <Check className="appearance-check"/>}</button>)}

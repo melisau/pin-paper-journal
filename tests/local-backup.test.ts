@@ -12,14 +12,14 @@ describe("local backups", () => {
   });
 
   it("rejects unrelated JSON", () => {
-    expect(() => parseBackup('{"version":1}')).toThrow("not a supported Pin & Paper backup");
+    expect(() => parseBackup('{"version":1}')).toThrow("not a supported Scraply backup");
   });
 
   it("preserves a ready-made cover and rejects an unknown cover path", () => {
     const backup = makeBackup([{ ...books[0], cover: "journal-13" as const }], () => null);
     expect(parseBackup(JSON.stringify(backup)).books[0].cover).toBe("journal-13");
     backup.books[0].cover = "../private" as typeof backup.books[0]["cover"];
-    expect(() => parseBackup(JSON.stringify(backup))).toThrow("not a supported Pin & Paper backup");
+    expect(() => parseBackup(JSON.stringify(backup))).toThrow("not a supported Scraply backup");
   });
 
   it("password-encrypts portable backup files", async () => {

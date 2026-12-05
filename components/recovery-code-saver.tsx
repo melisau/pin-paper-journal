@@ -7,18 +7,18 @@ import { Check, Copy, Download, KeyRound, Printer } from "lucide-react";
 import { formatRecoveryCode, normalizeRecoveryCode } from "@/lib/crypto";
 import { useLanguage } from "@/components/language-switcher";
 
-export const RECOVERY_CODE_FILE_NAME = "pin-paper-recovery-code.txt";
+export const RECOVERY_CODE_FILE_NAME = "scraply-recovery-code.txt";
 
 export function recoveryCodeFileText(code: string, email?: string) {
   return [
-    "Pin & Paper recovery code",
+    "Scraply recovery code",
     email ? `Account: ${email}` : "",
     "",
     formatRecoveryCode(code),
     "",
     "This code is the only way to open your encrypted journals if you forget your password.",
     "Keep it somewhere safe and private (a password manager, or printed at home).",
-    "Pin & Paper never stores it and cannot send it to you again.",
+    "Scraply never stores it and cannot send it to you again.",
     "To use it: sign-in screen → Forgot password? → open the email link → Recovery code.",
     "",
   ].filter((line, index) => line || index !== 1).join("\n");
@@ -66,7 +66,7 @@ export function RecoveryCodeSaver({ code, email, onDone, continueLabel = "I save
   return <section className="recovery-saver" aria-labelledby="recovery-saver-title">
     <p className="recovery-saver-kicker"><KeyRound aria-hidden/> {t("Shown only once")}</p>
     <h2 id="recovery-saver-title">{t("Save your recovery code")}</h2>
-    <p className="recovery-saver-copy">{t("If you forget your password, this code is the only way to open your journals. Pin & Paper never stores it and cannot show it again.")}</p>
+    <p className="recovery-saver-copy">{t("If you forget your password, this code is the only way to open your journals. Scraply never stores it and cannot show it again.")}</p>
     <code className="recovery-saver-code" data-testid="recovery-code" aria-label={t("Your recovery code")}>{formatRecoveryCode(raw)}</code>
     <div className="recovery-saver-actions">
       <button type="button" onClick={copy}>{copied ? <Check aria-hidden/> : <Copy aria-hidden/>} {t(copied ? "Copied" : "Copy code")}</button>

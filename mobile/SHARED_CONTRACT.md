@@ -1,4 +1,4 @@
-# Pin & Paper: shared web/mobile contract
+# Scraply: shared web/mobile contract
 
 The web app (Next.js, `lib/`) and the Flutter app (`mobile/`) talk to the same
 Supabase project. One account, one set of keys, one data model. This file is
@@ -78,7 +78,7 @@ All content is encrypted on the device. The server only sees ciphertext.
 ### 3.1 Recovery code: saving it, replacing it, losing it
 
 - **Save step.** Whenever a recovery code is created, the client shows it on
-  a save screen (web: copy, download `pin-paper-recovery-code.txt`, print;
+  a save screen (web: copy, download `scraply-recovery-code.txt`, print;
   mobile: copy). Continue stays disabled until the person ticks "I saved it"
   and types the code's last four characters. Until then the client keeps
   `pin-paper-recovery-unconfirmed:{userId}` (web localStorage, mobile shared

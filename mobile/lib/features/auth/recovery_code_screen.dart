@@ -43,7 +43,7 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
         BrandHeader(
           title: context.t('Save your recovery code'),
           subtitle: context.t(
-            'If you forget your password, this code is the only way to open your journals. Pin & Paper never stores it and cannot show it again.',
+            'If you forget your password, this code is the only way to open your journals. Scraply never stores it and cannot show it again.',
           ),
         ),
         const SizedBox(height: Space.s3),

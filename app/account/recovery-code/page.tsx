@@ -1,11 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
-import { RecoveryCodeSettings } from "@/components/recovery-code-settings";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Recovery code · Pin & Paper" };
 
-export default async function RecoveryCodePage() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return <RecoveryCodeSettings signedIn={Boolean(data?.claims)} />;
+/**
+ * Settings → Recovery code is a dialog in the journal library (it shares that page's
+ * bundle). This address stays for links and bookmarks.
+ */
+export default function RecoveryCodePage() {
+  redirect("/journal?recovery-code");
 }

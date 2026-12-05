@@ -41,14 +41,14 @@ export function DeleteAccountForm({ signedIn }: { signedIn: boolean }) {
   return <main className="auth-screen">
     <section className="auth-paper delete-account-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
       <p className="auth-kicker">{t("Account")}</p>
       <h1>{t("Delete your account")}</h1>
       {done ? <>
         <p className="auth-copy" role="status">{t("Your account and all of its journals were permanently deleted.")}</p>
         <Link className="auth-submit delete-account-home" href="/">{t("Back to home")}</Link>
       </> : <>
-        <p className="auth-copy">{t("This permanently deletes your account, every journal, every page and every photo stored in Pin & Paper. It cannot be undone and we cannot recover it for you.")}</p>
+        <p className="auth-copy">{t("This permanently deletes your account, every journal, every page and every photo stored in Scraply. It cannot be undone and we cannot recover it for you.")}</p>
         <ul className="delete-account-list">
           <li>{t("Journals, pages, stickers and encrypted photos are removed from our servers.")}</li>
           <li>{t("Your email address and sign-in are removed.")}</li>

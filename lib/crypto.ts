@@ -4,7 +4,7 @@ const PBKDF2_ITERATIONS = 600_000;
 
 function secureCrypto() {
   if (!globalThis.crypto?.subtle) {
-    throw new Error("Secure encryption is unavailable in this browser. Open Pin & Paper over HTTPS, or use localhost on this computer.");
+    throw new Error("Secure encryption is unavailable in this browser. Open Scraply over HTTPS, or use localhost on this computer.");
   }
   return globalThis.crypto.subtle;
 }

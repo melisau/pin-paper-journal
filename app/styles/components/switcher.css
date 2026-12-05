@@ -1,0 +1,15 @@
+/* Language + theme pill: every segment is the same 32px circle on the 8px grid.
+   The hit area grows to 44px via ::before without changing the visual size. */
+.language-switcher { gap: 4px; padding: 4px; }
+.language-switcher .theme-switcher { gap: 4px; padding-left: 4px; margin-left: 4px; align-items: center; }
+.language-switcher button,
+.language-switcher .theme-switcher button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0;
+  border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.language-switcher button::before { content: ""; position: absolute; inset: -6px -2px; }
+@media(pointer:coarse) {
+  .language-switcher button, .language-switcher .theme-switcher button { min-width: 32px; min-height: 32px; }
+}
+.landing .language-switcher button { min-width: 32px; min-height: 32px; }

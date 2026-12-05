@@ -51,3 +51,6 @@
 .auth-paper .recovery-saver-check, .recovery-page form .security-mode { display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-1); text-transform: none; letter-spacing: normal; font: var(--weight-regular) var(--text-sm)/var(--text-sm-lh) var(--brand-ui); color: var(--foreground); }
 .auth-paper .recovery-saver-check input, .recovery-page form .security-mode input { flex: none; width: 18px; height: 18px; min-height: 0; margin-top: 2px; }
 .auth-paper .recovery-saver-check span, .recovery-page form .security-mode span { display: block; font: inherit; letter-spacing: normal; text-transform: none; }
+.recovery-panel-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-2); background: color-mix(in srgb, #000, transparent 55%); overflow: auto; }
+.recovery-panel { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; }
+.library-account-links button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -145,8 +145,8 @@ class RecoveryCodeHelp extends StatelessWidget {
           const SizedBox(height: Space.s1),
           for (final line in const [
             'It was shown once, on the “Save your recovery code” screen right after your first sign-in (on the web or in the app). It is a long code of letters and numbers.',
-            'Look in your password manager, notes, screenshots, a downloaded pin-paper-recovery-code.txt file, or a printout.',
-            'Pin & Paper never stores it, so we cannot look it up or email it to you.',
+            'Look in your password manager, notes, screenshots, a downloaded scraply-recovery-code.txt file, or a printout.',
+            'Scraply never stores it, so we cannot look it up or email it to you.',
           ]) ...[Text(context.t(line), style: theme.textTheme.bodySmall), const SizedBox(height: Space.s1)],
         ],
       ),

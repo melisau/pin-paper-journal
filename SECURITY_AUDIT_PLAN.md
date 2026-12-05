@@ -1,4 +1,4 @@
-# Pin & Paper Security Audit Plan
+# Scraply Security Audit Plan
 
 ## Scope and release gate
 

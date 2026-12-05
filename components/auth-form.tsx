@@ -164,7 +164,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/callback?next=/account/recovery`,
       });
-      setMessage(error ? error.message : "If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Pin & Paper recovery code.");
+      setMessage(error ? error.message : "If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Scraply recovery code.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The reset request could not be sent.");
     } finally {
@@ -176,7 +176,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
     return <main className="auth-screen">
       <section className="auth-paper recovery-page">
         <LanguageSwitcher/>
-        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
         <p className="auth-copy" role="status">{t("Your encrypted journal is ready.")}</p>
         <RecoveryCodeSaver code={recoveryCode} email={email} onDone={() => { confirmRecoveryCodeSaved(recoveryUserId); router.push("/journal"); }}/>
       </section>
@@ -186,7 +186,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
   return <main className="auth-screen">
     <section className="auth-paper">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
       <p className="auth-kicker">{t("Your private corner of memories")}</p>
       <h1>{t(mode === "signin" ? "Welcome back" : "Create your journal")}</h1>
       <p className="auth-copy">{t("Your journal content is encrypted in your browser before it is saved.")}</p>

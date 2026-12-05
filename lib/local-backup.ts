@@ -60,7 +60,7 @@ export function parseBackup(raw: string): JournalBackup {
   if (!value || typeof value !== "object") throw new Error("The backup file is not valid.");
   const backup = value as Partial<JournalBackup>;
   if (backup.app !== "pin-paper-journal" || backup.version !== 1 || !Array.isArray(backup.books) || !backup.books.every(isBook) || !backup.journals || typeof backup.journals !== "object") {
-    throw new Error("This is not a supported Pin & Paper backup.");
+    throw new Error("This is not a supported Scraply backup.");
   }
   const ids = new Set(backup.books.map(book => book.id));
   if (ids.size !== backup.books.length) throw new Error("The backup contains duplicate journal IDs.");

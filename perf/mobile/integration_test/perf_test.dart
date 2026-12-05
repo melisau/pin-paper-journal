@@ -1,4 +1,4 @@
-// Flutter performance scenarios for the Pin & Paper mobile app.
+// Flutter performance scenarios for the Scraply mobile app.
 //
 // Copied into mobile/integration_test/ by perf/mobile/install.sh together
 // with perf_launch.dart, which starts the app (signed in with seeded data
@@ -41,7 +41,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('Pin & Paper performance scenarios', (tester) async {
+  testWidgets('Scraply performance scenarios', (tester) async {
     // Startup: time from main() to the first frame the user sees.
     final start = await prepareForPerf();
     final startup = Stopwatch()..start();

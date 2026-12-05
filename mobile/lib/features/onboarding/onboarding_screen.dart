@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const _BrandMark(),
                           const SizedBox(width: Space.s1),
                           Flexible(
-                            child: Text('Pin & Paper',
+                            child: Text('Scraply',
                                 maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall?.copyWith(color: palette.primary)),
                           ),
                           const Spacer(),

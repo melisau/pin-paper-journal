@@ -1,22 +1,24 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RecoveryReminder } from "@/components/recovery-reminder";
 import { confirmRecoveryCodeSaved, markRecoveryCodeUnconfirmed } from "@/lib/recovery-reminder";
 
 describe("recovery code reminder", () => {
   beforeEach(() => localStorage.clear());
 
-  it("shows a link to create a new code while a shown code is unconfirmed", async () => {
+  it("offers to create a new code while a shown code is unconfirmed", async () => {
     markRecoveryCodeUnconfirmed("u1");
-    render(<RecoveryReminder/>);
-    expect(await screen.findByRole("link", { name: "Create recovery code" })).toHaveAttribute("href", "/account/recovery-code");
+    const onCreate = vi.fn();
+    render(<RecoveryReminder onCreate={onCreate}/>);
+    fireEvent.click(await screen.findByRole("button", { name: "Create recovery code" }));
+    expect(onCreate).toHaveBeenCalled();
   });
 
   it("stays hidden once saving is confirmed", async () => {
     markRecoveryCodeUnconfirmed("u1");
     confirmRecoveryCodeSaved("u1");
-    render(<RecoveryReminder/>);
+    render(<RecoveryReminder onCreate={() => undefined}/>);
     await Promise.resolve();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

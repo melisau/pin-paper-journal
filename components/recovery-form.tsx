@@ -128,7 +128,7 @@ export function RecoveryForm() {
     return <main className="auth-screen">
       <section className="auth-paper recovery-page">
         <LanguageSwitcher/>
-        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
         <p className="auth-copy" role="status">{t(mode === "reset" ? "Your new password is set and your account has a new, empty encrypted vault." : "Your new password is set. Your journals are unlocked.")}</p>
         <RecoveryCodeSaver code={newCode.code} email={newCode.email} onDone={() => { confirmRecoveryCodeSaved(newCode.userId); router.replace("/journal"); }}/>
       </section>
@@ -140,7 +140,7 @@ export function RecoveryForm() {
   return <main className="auth-screen">
     <section className="auth-paper recovery-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>PIN & PAPER</span></div>
+      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
       <p className="auth-kicker">{t("Recover your private journal")}</p>
       <h1>{t(mode === "reset" ? "Start over without the code" : "Choose a new password")}</h1>
 
@@ -154,8 +154,8 @@ export function RecoveryForm() {
         <details className="recovery-help" open>
           <summary>{t("Where is my recovery code?")}</summary>
           <p>{t("It was shown once, on the “Save your recovery code” screen right after your first sign-in (on the web or in the app). It is a long code of letters and numbers.")}</p>
-          <p>{t("Look in your password manager, notes, screenshots, a downloaded pin-paper-recovery-code.txt file, or a printout.")}</p>
-          <p>{t("Pin & Paper never stores it, so we cannot look it up or email it to you.")}</p>
+          <p>{t("Look in your password manager, notes, screenshots, a downloaded scraply-recovery-code.txt file, or a printout.")}</p>
+          <p>{t("Scraply never stores it, so we cannot look it up or email it to you.")}</p>
         </details>
       </>}
 
@@ -187,7 +187,7 @@ export function RecoveryForm() {
         {mode === "code" && deviceKeyAvailable && <button type="button" className="auth-link" onClick={() => switchMode("device")}>{t("Use the key saved in this browser")}</button>}
         {mode !== "reset" && <button type="button" className="auth-link recovery-lost-link" onClick={() => switchMode("reset")}>{t("I don't have my recovery code")}</button>}
       </div>
-      <p className="auth-security"><LockKeyhole/> {t("Your recovery code is never stored by Pin & Paper.")}</p>
+      <p className="auth-security"><LockKeyhole/> {t("Your recovery code is never stored by Scraply.")}</p>
     </section>
   </main>;
 }
