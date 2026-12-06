@@ -120,6 +120,8 @@ test("ready-made cover choices keep the same book frame and survive reload", asy
   await page.getByRole("button", { name: "Choose journal appearance for My August Journal" }).click();
   const options = page.locator(".appearance-cover-option");
   await expect(options).toHaveCount(13);
+  // Images are lazy: scroll each option into view so WebKit (smaller lazy-load margin) loads them all.
+  for (let index = 0; index < 13; index += 1) await options.nth(index).scrollIntoViewIfNeeded();
   await expect.poll(() => options.locator("img").evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)), { timeout: 15_000 }).toBe(true);
   const sizes = await options.locator(".appearance-cover-frame").evaluateAll(elements => elements.map(element => {
     const bounds = element.getBoundingClientRect();
@@ -197,7 +199,9 @@ test("creative drawer stays usable inside a short mobile viewport", async ({ pag
   const paper = await page.locator(".journal-page").boundingBox();
   expect(paper).not.toBeNull();
   await page.mouse.move(paper!.x + paper!.width / 2, paper!.y + 60);
-  await page.mouse.wheel(0, 1500);
+  // Mobile WebKit has no mouse wheel; scroll the window directly there.
+  if (test.info().project.name.startsWith("webkit")) await page.evaluate(() => window.scrollBy(0, 1500));
+  else await page.mouse.wheel(0, 1500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const pageClearance = await page.evaluate(() => document.querySelector(".tool-drawer")!.getBoundingClientRect().top - document.querySelector(".journal-page")!.getBoundingClientRect().bottom);
@@ -566,6 +570,9 @@ test("desktop leaves share one proportional template", async ({ page }) => {
   await page.getByRole("button", { name: "Open My August Journal" }).click();
   await page.getByRole("button", { name: "New page" }).click();
   await page.setViewportSize({ width: 1280, height: 900 });
+  await expect.poll(() => page.evaluate(() => window.innerWidth), { message: "viewport resize reaches the page" }).toBe(1280);
+  await expect(page.locator(".book-spread .side-left")).toBeVisible();
+  await expect(page.locator(".book-spread .side-right")).toBeVisible();
   const layout = await page.locator(".book-spread").evaluate((spread) => {
     const measure = (leaf: Element) => {
       const pageBox = leaf.getBoundingClientRect();
