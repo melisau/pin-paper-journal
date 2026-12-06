@@ -21,3 +21,9 @@
 
 /* Dialogs take focus programmatically; the visible focus ring belongs on their controls. */
 .appearance-picker:focus,.recovery-panel:focus{outline:none}
+
+/* Touch screens: the cover dialog's small controls get a 44px target (WCAG 2.5.5). */
+@media (pointer: coarse) {
+  .appearance-close{width:44px;height:44px}
+  .appearance-tabs button,.appearance-remove-cover{min-height:44px}
+}
