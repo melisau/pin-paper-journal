@@ -322,4 +322,47 @@ void main() {
     expect(await saved(), [(ids[2], 'Day 3'), (ids[1], 'Day 2'), (ids[0], 'Day 1')]);
     expect(find.text('Page 3 / 3'), findsOneWidget, reason: 'the page that was open stays open');
   });
+
+  testWidgets('free text: add, edit, resize and remove', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('add-free-text')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Write anywhere');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    var saved = await savedPage(tester, session);
+    var texts = saved['freeTexts'] as List;
+    expect(texts.single['text'], 'Write anywhere');
+    expect(texts.single['size'], 18);
+    expect(saved['visionBoard'], {'web-only': true});
+
+    await tester.tap(find.text('Write anywhere'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Write anywhere'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('edit-free-text')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Changed');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    texts = saved['freeTexts'] as List;
+    expect(texts.single['text'], 'Changed');
+    expect(texts.single['size'], 21);
+
+    await tester.tap(find.text('Changed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove text'));
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect(saved['freeTexts'], isEmpty);
+  });
 }

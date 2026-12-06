@@ -86,6 +86,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   @override
   void selectObject(String list, Map<String, dynamic> item) async {
     final isPhoto = list == 'photos';
+    final isText = list == 'freeTexts';
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -100,9 +101,16 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               IconButton.filledTonal(tooltip: '+', icon: const Icon(Icons.add), onPressed: () => Navigator.pop(context, 'bigger')),
             ]),
             const SizedBox(height: Space.s1),
+            if (isText)
+              ListTile(
+                key: const ValueKey('edit-free-text'),
+                leading: const Icon(Icons.edit_outlined),
+                title: Text(context.t('Edit text')),
+                onTap: () => Navigator.pop(context, 'edit'),
+              ),
             ListTile(
               leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-              title: Text(context.t(isPhoto ? 'Remove photo' : 'Remove sticker')),
+              title: Text(context.t(isPhoto ? 'Remove photo' : isText ? 'Remove text' : 'Remove sticker')),
               onTap: () => Navigator.pop(context, 'remove'),
             ),
           ]),
@@ -110,21 +118,32 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
       ),
     );
     if (action == null) return;
+    if (action == 'edit') {
+      final text = await _askText(item['text'] as String? ?? '');
+      if (text == null) return;
+      _journal.updatePage(_index, (data) {
+        for (final i in (data[list] as List? ?? const []).cast<Map>()) {
+          if (i['id'] == item['id']) i['text'] = text;
+        }
+      });
+      return;
+    }
     _journal.updatePage(_index, (data) {
       final items = (data[list] as List? ?? <dynamic>[]).cast<Map>();
       final target = items.where((i) => i['id'] == item['id']).firstOrNull;
       if (target == null) return;
       final sizeKey = 'size';
-      final current = numOr(target[sizeKey], isPhoto ? 180 : 52);
+      final current = numOr(target[sizeKey], isPhoto ? 180 : isText ? 18 : 52);
       switch (action) {
         case 'remove':
           data[list] = items.where((i) => i['id'] != item['id']).toList();
         case 'bigger':
-          target[sizeKey] = (current * 1.15).clamp(isPhoto ? 80 : 20, isPhoto ? 420 : 160).round();
+          target[sizeKey] = (current * 1.15).clamp(isPhoto ? 80 : isText ? 12 : 20, isPhoto ? 420 : isText ? 48 : 160).round();
         case 'smaller':
-          target[sizeKey] = (current / 1.15).clamp(isPhoto ? 80 : 20, isPhoto ? 420 : 160).round();
+          target[sizeKey] = (current / 1.15).clamp(isPhoto ? 80 : isText ? 12 : 20, isPhoto ? 420 : isText ? 48 : 160).round();
         case 'rotate':
           target['rotation'] = (numOr(target['rotation'], 0) - 5).round();
+          if (isText && (target['rotation'] as num) < -30) target['rotation'] = 30;
       }
     });
   }
@@ -176,6 +195,49 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
         'kind': 'sticker',
       });
       data['placed'] = placed;
+    });
+  }
+
+  Future<String?> _askText(String initial) {
+    // Not disposed here: the dialog is still animating out when the future completes.
+    final controller = TextEditingController(text: initial);
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.t('Free text')),
+        content: TextField(
+          key: const ValueKey('free-text-field'),
+          controller: controller,
+          autofocus: true,
+          maxLines: 4,
+          minLines: 1,
+          maxLength: 280,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(context.t('Done'))),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addFreeText() async {
+    final text = await _askText('');
+    if (text == null || text.trim().isEmpty) return;
+    _journal.updatePage(_index, (data) {
+      final page = JournalPage(id: '', data: data);
+      final texts = (data['freeTexts'] as List?) ?? <dynamic>[];
+      texts.add({
+        'id': JournalPage.nextId(page.freeTexts),
+        'text': text,
+        'x': 28,
+        'y': 42,
+        'rotation': 0,
+        'size': 18,
+        'z': JournalPage.nextZ(page),
+      });
+      data['freeTexts'] = texts;
     });
   }
 
@@ -322,6 +384,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   onWrite: editText,
                   onPhoto: _addPhoto,
                   onSticker: _addSticker,
+                  onText: _addFreeText,
                   onDraw: () => _toggleDrawing(true),
                 ),
             ]),
@@ -429,12 +492,13 @@ class _PageIndicator extends StatelessWidget {
 }
 
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker, required this.onDraw});
+  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker, required this.onText, required this.onDraw});
 
   final bool enabled;
   final VoidCallback onWrite;
   final VoidCallback onPhoto;
   final VoidCallback onSticker;
+  final VoidCallback onText;
   final VoidCallback onDraw;
 
   @override
@@ -470,6 +534,7 @@ class _Toolbar extends StatelessWidget {
         item(Icons.edit_note_rounded, context.t('Edit page'), onWrite),
         item(Icons.add_photo_alternate_outlined, context.t('Add photo'), onPhoto),
         item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker, key: const ValueKey('add-sticker')),
+        item(Icons.text_fields, context.t('Add text'), onText, key: const ValueKey('add-free-text')),
         item(Icons.draw_outlined, context.t('Draw'), onDraw, key: const ValueKey('start-drawing')),
       ]),
     );
