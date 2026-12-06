@@ -112,7 +112,7 @@
   .topbar > .back-library { border-radius: var(--radius-control); }
   .topbar > .back-library svg { width: var(--icon-md); height: var(--icon-md); }
   .topbar > .page-nav .page-label-details summary { border-radius: var(--radius-control); }
-  .topbar > .page-nav .page-label-details summary span { font: var(--weight-medium) var(--text-xs)/var(--text-xs-lh) var(--brand-ui); }
+  .topbar > .page-nav .page-label-details summary span { font: 500 11px/var(--text-xs-lh) var(--brand-ui); letter-spacing: -.02em; }
   .topbar > .page-nav > button,
   .topbar > .page-nav > .mobile-reading-toggle {
     gap: 2px;
