@@ -218,6 +218,8 @@ const _turkish = <String, String>{
   'A deleted journal still has encrypted files in storage. Retry cleanup to release that space.': 'Silinen bir defterin şifreli dosyaları depolamada kaldı. Bu alanı boşaltmak için temizlemeyi yeniden dene.',
   'Retry cleanup': 'Temizlemeyi yeniden dene',
   'Retrying…': 'Yeniden deneniyor…',
+  'Lock template': 'Şablonu sabitle',
+  'Unlock template': 'Şablonun sabitlemesini kaldır',
   'Draw': 'Çiz',
   'Undo': 'Geri al',
   'Erase all': 'Tüm çizimleri sil',

@@ -79,6 +79,7 @@ class _PageEditorState extends State<_PageEditor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = page;
+    final locked = p.data['templateLocked'] == true;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ListView(
@@ -160,6 +161,14 @@ class _PageEditorState extends State<_PageEditor> {
               value: p.data['templateBackground'] != false,
               onChanged: (v) => _edit((d) => d['templateBackground'] = v),
             ),
+            SwitchListTile(
+              key: const ValueKey('template-lock'),
+              contentPadding: EdgeInsets.zero,
+              secondary: Icon(locked ? Icons.lock_outline : Icons.lock_open_outlined),
+              title: Text(context.t(locked ? 'Unlock template' : 'Lock template')),
+              value: locked,
+              onChanged: (v) => _edit((d) => d['templateLocked'] = v),
+            ),
             _layoutSlider(context, 'Width', 'width', 30, 95),
             _layoutSlider(context, 'Height', 'height', 15, 80),
             _layoutSlider(context, 'Left', 'x', 0, 70),
@@ -167,7 +176,7 @@ class _PageEditorState extends State<_PageEditor> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: () => _edit((d) => d['templateLayout'] =
+                onPressed: locked ? null : () => _edit((d) => d['templateLayout'] =
                     Map<String, dynamic>.from(p.template == 'vision' ? visionTemplateLayout : defaultTemplateLayout)),
                 child: Text(context.t('Reset position')),
               ),
@@ -234,7 +243,7 @@ class _PageEditorState extends State<_PageEditor> {
           min: min,
           max: max,
           semanticFormatterCallback: (v) => '${v.round()}%',
-          onChanged: (v) => _edit((d) {
+          onChanged: page.data['templateLocked'] == true ? null : (v) => _edit((d) {
             final current = d['templateLayout'] is Map ? Map<String, dynamic>.from(d['templateLayout'] as Map) : Map<String, dynamic>.from(defaultTemplateLayout);
             current[key] = v.round();
             d['templateLayout'] = current;
