@@ -107,6 +107,16 @@ class JournalController extends ChangeNotifier {
     return at;
   }
 
+  /// Moves a page to a new position (like the web's move left/right).
+  /// Page ids stay the same; positions are written from the list order.
+  void movePage(int from, int to) {
+    if (from == to || from < 0 || to < 0 || from >= pages.length || to >= pages.length) return;
+    final next = [...pages];
+    next.insert(to, next.removeAt(from));
+    pages = next;
+    _changed();
+  }
+
   void deletePage(int index) {
     if (pages.length <= 1) return;
     pages = [...pages]..removeAt(index);

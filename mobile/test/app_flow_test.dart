@@ -268,4 +268,58 @@ void main() {
     expect(saved['fontSize'], 34);
     expect(saved['visionBoard'], {'web-only': true});
   });
+
+  testWidgets('pages can be moved and reordered; order is saved with the same page ids', (tester) async {
+    tallScreen(tester);
+    final session = backend.session(master);
+    const otherId = '55555555-5555-4555-8555-555555555555';
+    const book = Book(id: otherId, title: 'Trip', tone: 'sage', label: '');
+    final ids = [
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    ];
+    final pages = [
+      for (var i = 0; i < 3; i++) JournalPage(id: ids[i], data: {'title': 'Day ${i + 1}', 'visionBoard': 'web-only'}),
+    ];
+    await tester.runAsync(() => backend.addJournal(master, book, pages));
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+
+    Future<List<(String, Object?)>> saved() async {
+      await settleSave(tester);
+      await settleSave(tester);
+      final key = await session.journals.journalKey(master, otherId);
+      final rows = [...backend.pages[otherId]!]..sort((a, b) => (a['position'] as int).compareTo(b['position'] as int));
+      return (await tester.runAsync(() async => [
+            for (final row in rows)
+              (row['id'] as String, (await decryptJson(Map<String, dynamic>.from(row['encrypted_payload'] as Map), key))['title'])
+          ]))!;
+    }
+
+    // Menu: move the first page later.
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move later'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 / 3'), findsOneWidget, reason: 'stays on the moved page');
+    expect(await saved(), [(ids[1], 'Day 2'), (ids[0], 'Day 1'), (ids[2], 'Day 3')]);
+
+    // Sheet: move the last page to the top with the arrows.
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Page order'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('order-up-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('order-up-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(await saved(), [(ids[2], 'Day 3'), (ids[1], 'Day 2'), (ids[0], 'Day 1')]);
+    expect(find.text('Page 3 / 3'), findsOneWidget, reason: 'the page that was open stays open');
+  });
 }
