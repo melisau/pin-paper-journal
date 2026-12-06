@@ -86,6 +86,7 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
 - [ ] G14 — CI güvenlik ve tema testlerini tamamla.
   Güncel tarama notu (15 Ekim 2026): npm audit --omit=dev mevcut Next.js, sharp ve source-map-js bağımlılıklarında toplam 1 kritik/2 yüksek uyarı bildirdi. Bu G01 değişikliğinde sürümler yükseltilmedi; yayın öncesi bağımlılık güncellemesi ve regresyon doğrulaması gerekli.
   Kanıt: .github/workflows/ci.yml kalite ve mobil E2E işlerini içeriyor; bağımlılık/gizli anahtar taraması ayrı iş olarak görünmüyor. scripts/verify-themes.mjs CI'a bağlı değil. lib/journal-layout.test.ts mevcut Vitest tests/** filtresinin dışında.
+  Durum (6 Aralık 2026): koordinat testi (journal-layout) tests/ altına taşındı ve artık npm test içinde çalışıyor. Güvenlik taramaları ve verify-themes CI'a bağlama hâlâ açık.
   Tamamlanma: güvenlik taramaları eklenir; tema ve koordinat testleri CI'a dahil edilir. GitHub dal koruması ve istenen iki kişilik yayın onayı ayrıca kontrol edilir.
 
 - [ ] G15 — Geri yükleme ve bağımsız güvenlik denetimini tamamla.
