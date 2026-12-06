@@ -179,3 +179,7 @@ Aynı listedeki diğer işler mevcut maddelere bağlandı: yalnızca değişen s
 - [ ] Y06 — Test kullanıcılarını ekle; herkese açık yayın için 12 kişi 14 gün kapalı testte kalmalı.
 
 Önerilen sıra: G23 → G28 + G29 → G25 → G33/G34. Veri güvenliği tarafında G01 → G02 → G03 → G08 sürüyor. Canlı ortam yetkisi gerektiren G05/G10/G11 görevleri staging ortamında ayrı doğrulama olarak yürütülür.
+
+- [x] G30 — Giriş yapılmamış (yerel) modda büyük fotoğraf/çizimler localStorage yerine IndexedDB'de tutulur (lib/local-media-store.ts). 6 Aralık 2026: tamamlandı; yedek, taşıma ve açma yolları referansları çözer. Test: tests/local-media-store.test.ts.
+
+- [x] G30 — Giriş yapılmamış (yerel) modda büyük fotoğraf/çizimler localStorage yerine IndexedDB'de tutulur (lib/local-media-store.ts). 6 Aralık 2026: tamamlandı; yedek, taşıma ve açma yolları referansları çözer. Test: tests/local-media-store.test.ts.

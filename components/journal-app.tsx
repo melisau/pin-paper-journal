@@ -1,4 +1,5 @@
 "use client";
+import { externalizeLocalPages, gcLocalMedia, resolveLocalJournalText } from "@/lib/local-media-store";
 import { showUserText } from "@/lib/default-content";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Brush, FileText, Images, RotateCcw, Sparkles, Type, X } from "lucide-react";
@@ -237,7 +238,9 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     setSaveError("");
     setScreen("editor");
     if (!isCloud) {
-      hydrate(localStorage.getItem(storageKey(id)));
+      const stored = await resolveLocalJournalText(localStorage.getItem(storageKey(id)));
+      if (generation !== mediaGeneration.current) return;
+      hydrate(stored);
       hydratedBook.current = id;
       return;
     }
@@ -464,10 +467,12 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
           setSaveError(SYNC_CONFLICT_MESSAGE);
         } else void queueCloudSync(activeBook, next, theme.name, !manual, draft.draftToken);
       } else {
+        const stored = await externalizeLocalPages(next);
         localStorage.setItem(
           storageKey(activeBook),
-          JSON.stringify({ version: 1, pages: next, theme: theme.name, updatedAt: new Date().toISOString() }),
+          JSON.stringify({ version: 1, pages: stored, theme: theme.name, updatedAt: new Date().toISOString() }),
         );
+        void gcLocalMedia();
         lastPersisted.current = { book: activeBook, signature: journalChangeSignature(next, theme.name) };
         if (manual) setSaveState("saved");
       }
