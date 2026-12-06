@@ -419,4 +419,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('add-sticker')), findsOneWidget);
   });
+
+  testWidgets('template lock is saved and freezes the position sliders', (tester) async {
+    final session = backend.session(master);
+    await openAndSwitch(tester, session, 'habit');
+    await tester.tap(find.text('Edit page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-lock')));
+    await tester.pumpAndSettle();
+    expect(tester.widgetList<Slider>(find.byType(Slider)).where((s) => s.onChanged == null).length, 4, reason: 'only the four position sliders freeze, font size stays free');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    final saved = await savedPage(tester, session);
+    expect(saved['templateLocked'], isTrue);
+    expect(saved['visionBoard'], {'web-only': true});
+  });
 }

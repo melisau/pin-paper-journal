@@ -124,6 +124,7 @@ when a field is missing) are:
 | drawingData | `data:image/(png\|webp);base64,…` ≤ 512 KB, inline | absent |
 | drawingAssetId | legacy asset reference | absent |
 | joys, joysVisible, joyLocked, joyPosition, joyTitle, joyColor, joyTextColor | little-joys card | `[]`, true, false, `{x:53,y:61}`, `little joys`, `#eee2a9`, `#66564b` |
+| templateLocked | boolean; true stops moving or resizing the template card (web drag, mobile sliders). Ticking cells still works | `false` |
 | template | `free` `habit` `mood` `weekly` `todo` (more may be added) | `free` |
 | templateTitle, templateBackground, templateBorderColor, templateLayout | | `""`, true, `#cdbfb1`, `{x:12,y:31,width:79,height:57}` |
 | trackerChecks, todoItems `{id,text,done}`, moodEntries `{marker,color}`, weeklyNotes | template data | `[]` |

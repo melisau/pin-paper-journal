@@ -223,6 +223,8 @@ const _turkish = <String, String>{
   'Share page as image': 'Sayfayı görsel olarak paylaş',
   'A page from my Scraply journal': 'Scraply defterimden bir sayfa',
   'The page could not be exported.': 'Sayfa dışa aktarılamadı.',
+  'Lock template': 'Şablonu sabitle',
+  'Unlock template': 'Şablonun sabitlemesini kaldır',
   'Draw': 'Çiz',
   'Undo': 'Geri al',
   'Erase all': 'Tüm çizimleri sil',
