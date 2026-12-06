@@ -109,3 +109,6 @@
 .tool-drawer button.active:not(.swatches button):not(.washi-grid button):not(.paper-color-presets button) {
   color: var(--primary-foreground);
 }
+
+/* Dark theme contrast: the legacy rule forces a muted brown that is only 3.3:1 on the dark drawer. */
+:root[data-theme="dark"] .clear-button{color:#d6c8bc!important}
