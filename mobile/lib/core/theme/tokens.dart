@@ -73,39 +73,47 @@ class AppPalette {
   final Color bg, surface, surfaceMuted, text, textMuted, border, borderStrong;
   final Color primary, primaryContrast, accent, danger, desk, shadow;
 
-  /// Sage light theme.
+  /// Rose & Ink light theme. Rose on cream is 4.8:1 (WCAG AA).
   static const light = AppPalette(
-    bg: Color(0xFFEEF3EC),
-    surface: Color(0xFFFBFCF7),
-    surfaceMuted: Color(0xFFE3ECDF),
-    text: Color(0xFF24362D),
-    textMuted: Color(0xFF54685B),
-    border: Color(0xFFBACBBB),
-    borderStrong: Color(0xFF7A8F7F),
-    primary: Color(0xFF345C4B),
+    bg: Color(0xFFF7F1EB),
+    surface: Color(0xFFFFFCF8),
+    surfaceMuted: Color(0xFFF0E5DD),
+    text: Color(0xFF382D2B),
+    textMuted: Color(0xFF6E5C58),
+    border: Color(0xFFE6D6CD),
+    borderStrong: Color(0xFF9A857F),
+    primary: Color(0xFF965966),
     primaryContrast: Color(0xFFFFFFFF),
-    accent: Color(0xFFB8CBB6),
+    accent: Color(0xFFE8C8C7),
     danger: Color(0xFFA83D3D),
-    desk: Color(0xFFE4EBDF),
-    shadow: Color(0x1824362D),
+    desk: Color(0xFFEFE4DB),
+    shadow: Color(0x1A382D2B),
   );
 
-  /// Navy and gold dark theme.
+  /// Warm cocoa dark theme with blush accents.
   static const dark = AppPalette(
-    bg: Color(0xFF1D2533),
-    surface: Color(0xFF2A3545),
-    surfaceMuted: Color(0xFF344154),
-    text: Color(0xFFF5EFE4),
-    textMuted: Color(0xFFC2CAD5),
-    border: Color(0xFF536174),
-    borderStrong: Color(0xFF8392A6),
-    primary: Color(0xFFD9BA83),
-    primaryContrast: Color(0xFF1D2533),
-    accent: Color(0xFFB9AECF),
-    danger: Color(0xFFFFAAAA),
-    desk: Color(0xFF18212E),
-    shadow: Color(0x40000000),
+    bg: Color(0xFF2B2120),
+    surface: Color(0xFF382C2A),
+    surfaceMuted: Color(0xFF44363A),
+    text: Color(0xFFF4E9E1),
+    textMuted: Color(0xFFC9B3AC),
+    border: Color(0xFF55443F),
+    borderStrong: Color(0xFF8F7A74),
+    primary: Color(0xFFE8C8C7),
+    primaryContrast: Color(0xFF2B2120),
+    accent: Color(0xFFB87F8C),
+    danger: Color(0xFFFFB4A8),
+    desk: Color(0xFF241B1A),
+    shadow: Color(0x50000000),
   );
+}
+
+/// Bundled fonts (assets/fonts): Cormorant Garamond headings, Manrope body,
+/// Caveat for handwritten accents. Same families as the web.
+abstract final class AppFonts {
+  static const heading = 'CormorantGaramond';
+  static const body = 'Manrope';
+  static const hand = 'Caveat';
 }
 
 /// Paper and ink colours from components/journal-editor/editor-defaults.ts.

@@ -190,7 +190,7 @@ when a field is missing) are:
 `mobile/lib/core/theme/tokens.dart` mirrors the web tokens: 8 px spacing
 grid, type scale 12/14/16/20/24 with 4 px-multiple line heights, radii
 8/8/12/16/pill, 44 px minimum touch target, motion 150/220 ms, and the light
-(sage) and dark (navy and gold) colour roles. Paper, covers and user-picked
+(Rose & Ink cream and rose) and dark (warm cocoa and blush) colour roles. Paper, covers and user-picked
 ink keep their own colours on both clients.
 
 ## 8. Language

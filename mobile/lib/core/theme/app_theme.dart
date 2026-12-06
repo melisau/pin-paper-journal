@@ -5,6 +5,7 @@ import 'tokens.dart';
 /// Builds Material 3 themes from the shared tokens.
 abstract final class AppTheme {
   static const _headingFallback = ['Georgia', 'Noto Serif', 'serif'];
+  static const _bodyFallback = ['Roboto', 'sans-serif'];
 
   static ThemeData light() => _build(AppPalette.light, Brightness.light);
   static ThemeData dark() => _build(AppPalette.dark, Brightness.dark);
@@ -32,12 +33,12 @@ abstract final class AppTheme {
           height: lh / size,
           fontWeight: w,
           color: p.text,
-          fontFamily: heading ? 'serif' : null,
-          fontFamilyFallback: heading ? _headingFallback : null,
+          fontFamily: heading ? AppFonts.heading : AppFonts.body,
+          fontFamilyFallback: heading ? _headingFallback : _bodyFallback,
         );
     final text = TextTheme(
-      headlineSmall: s(TypeScale.xl, TypeScale.xlLh, FontWeight.w700, heading: true),
-      titleLarge: s(TypeScale.lg, TypeScale.lgLh, FontWeight.w700, heading: true),
+      headlineSmall: s(TypeScale.xl, TypeScale.xlLh, FontWeight.w600, heading: true),
+      titleLarge: s(TypeScale.lg, TypeScale.lgLh, FontWeight.w600, heading: true),
       titleMedium: s(TypeScale.md, TypeScale.mdLh, FontWeight.w600),
       titleSmall: s(TypeScale.sm, TypeScale.smLh, FontWeight.w600),
       bodyLarge: s(TypeScale.md, TypeScale.mdLh, FontWeight.w400),
@@ -50,6 +51,7 @@ abstract final class AppTheme {
     const minSize = Size(Sizes.touchTarget, Sizes.touchTarget);
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppFonts.body,
       colorScheme: scheme,
       scaffoldBackgroundColor: p.bg,
       textTheme: text,
