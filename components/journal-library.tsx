@@ -11,6 +11,7 @@ import { formatStorage, type StorageUsage } from "@/lib/storage-usage";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 import { LibraryLoadingBooks } from "@/components/library-loading-books";
 import type { PendingAssetDeletion } from "@/lib/journal-repository";
+import { DialogSection } from "@/components/dialog-section";
 import { RecoveryReminder } from "@/components/recovery-reminder";
 import { RecoveryCodeSettings } from "@/components/recovery-code-settings";
 
@@ -163,14 +164,14 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       {shelfScroll.right && <button className="shelf-scroll-button shelf-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight/></button>}
     </div><div className="wood-shelf"/></div><p className="library-hint">{t("Choose a journal to begin")}</p>
     {libraryEditing && selectedBook && <div className="appearance-backdrop" onClick={() => setPaletteId(null)}>
-      <section className="appearance-picker" role="dialog" aria-modal="true" aria-label={`${t("Choose journal appearance for")} ${t(selectedBook.title)}`} onClick={event => event.stopPropagation()}>
+      <DialogSection className="appearance-picker" onClose={() => setPaletteId(null)} aria-label={`${t("Choose journal appearance for")} ${t(selectedBook.title)}`} onClick={event => event.stopPropagation()}>
         <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Choose journal appearance")}</h2><p>{t("Change only the cover; your pages stay as they are.")}</p></div><button className="appearance-close" onClick={() => setPaletteId(null)} aria-label={t("Close")}><X/></button></div>
         <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button key={tab} role="tab" aria-selected={appearanceTab === tab} onClick={() => setAppearanceTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
         {appearanceTab === "covers" ? <div className="appearance-covers">
           {JOURNAL_COVERS.map(cover => <button key={cover.id} className={`appearance-cover-option ${selectedBook.cover === cover.id ? "selected" : ""}`} onClick={() => { onCoverChange(selectedBook.id, cover.id); setPaletteId(null); }} aria-label={t(cover.label)} aria-pressed={selectedBook.cover === cover.id}><span className="appearance-cover-frame"><span className="appearance-cover-body"><CoverArtwork cover={cover} className="appearance-cover-art" sizes="(max-width: 500px) 95px, 88px"/></span></span><span>{t(cover.label)}</span>{selectedBook.cover === cover.id && <Check className="appearance-check"/>}</button>)}
           {selectedBook.cover && <button className="appearance-remove-cover" onClick={() => { onCoverChange(selectedBook.id, undefined); setPaletteId(null); }}>{t("Use a plain colour cover")}</button>}
         </div> : <div className="appearance-colours">{BOOK_TONES.map(tone => <button key={tone.id} className={`appearance-colour-option ${tone.id} ${selectedBook.tone === tone.id && !selectedBook.cover ? "selected" : ""}`} onClick={() => { onToneChange(selectedBook.id, tone.id); setPaletteId(null); }} aria-label={t(tone.label)}><span>{selectedBook.tone === tone.id && !selectedBook.cover && <Check/>}</span>{t(tone.label)}</button>)}</div>}
-      </section>
+      </DialogSection>
     </div>}
   </main>;
 }
