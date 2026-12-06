@@ -1,4 +1,8 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +20,15 @@ import 'page_order_sheet.dart';
 import 'paper_page.dart';
 import 'sticker_sheet.dart';
 
+/// Hands a finished page image to the system share sheet. Tests replace it.
+Future<void> Function(Uint8List png, String name, String text) sharePageImage = (png, name, text) async {
+  await SharePlus.instance.share(ShareParams(
+    files: [XFile.fromData(png, mimeType: 'image/png', name: name)],
+    fileNameOverrides: [name],
+    text: text,
+  ));
+};
+
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key, required this.book});
 
@@ -31,6 +44,8 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   int _index = 0;
   bool _busy = false;
   bool _drawing = false;
+  bool _reading = false;
+  final _captureKey = GlobalKey();
   late final DrawingSession _pen;
 
   @override
@@ -241,6 +256,28 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     });
   }
 
+  /// Shares the open page as a picture. The person chooses where it goes in
+  /// the system share sheet; nothing is uploaded by the app.
+  Future<void> _sharePage() async {
+    final boundary = _captureKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) return;
+    final failed = context.t('The page could not be exported.');
+    final caption = context.t('A page from my Scraply journal');
+    setState(() => _busy = true);
+    try {
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (data == null) throw StateError('no image');
+      final raw = _journal.pages[_index].pageName(_index).replaceAll(RegExp(r'[^A-Za-z0-9ğüşıöçĞÜŞİÖÇ _-]'), '').trim();
+      await sharePageImage(data.buffer.asUint8List(), '${raw.isEmpty ? 'page' : raw.replaceAll(' ', '-')}.png', caption);
+    } catch (_) {
+      if (mounted) _snack(failed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _addPage() {
     final at = _journal.addPage(after: _index);
     _pager.animateToPage(at, duration: Motion.panel, curve: Motion.easeOut);
@@ -318,7 +355,21 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               Text(widget.book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               _SaveStatus(journal: _journal),
             ]),
-            actions: [
+            actions: _reading
+                ? [
+                    IconButton(
+                      tooltip: context.t('Share page as image'),
+                      icon: const Icon(Icons.ios_share),
+                      onPressed: _busy ? null : _sharePage,
+                    ),
+                    IconButton(
+                      key: const ValueKey('exit-reading'),
+                      tooltip: context.t('Back to editing'),
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => setState(() => _reading = false),
+                    ),
+                  ]
+                : [
               IconButton(tooltip: context.t('Add page'), icon: const Icon(Icons.note_add_outlined), onPressed: loading ? null : _addPage),
               PopupMenuButton<String>(
                 onSelected: (v) => switch (v) {
@@ -326,9 +377,13 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   'earlier' => _moveCurrent(_index - 1),
                   'later' => _moveCurrent(_index + 1),
                   'order' => _openOrder(),
+                  'reading' => setState(() => _reading = true),
+                  'share' => _sharePage(),
                   _ => null,
                 },
                 itemBuilder: (context) => [
+                  PopupMenuItem(value: 'reading', child: Text(context.t('Reading mode'))),
+                  PopupMenuItem(value: 'share', enabled: !_busy, child: Text(context.t('Share page as image'))),
                   PopupMenuItem(value: 'earlier', enabled: !conflict && _index > 0, child: Text(context.t('Move earlier'))),
                   PopupMenuItem(value: 'later', enabled: !conflict && _index < pages.length - 1, child: Text(context.t('Move later'))),
                   PopupMenuItem(value: 'order', enabled: !conflict && pages.length > 1, child: Text(context.t('Page order'))),
@@ -363,20 +418,25 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         itemBuilder: (context, i) => Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
-                            child: PaperPage(
+                            child: RepaintBoundary(
+                              key: i == _index ? _captureKey : null,
+                              child: PaperPage(
                               key: i == _index ? const ValueKey('journal-page') : null,
                               page: pages[i],
                               index: i,
                               host: this,
-                              editable: !conflict && !_drawing,
+                              editable: !conflict && !_drawing && !_reading,
                               overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
+                              ),
                             ),
                           ),
                         ),
                       ),
               ),
               if (!loading && !_drawing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
-              if (!loading && _drawing)
+              if (!loading && _reading)
+                const SizedBox(height: Space.s1)
+              else if (!loading && _drawing)
                 DrawingBar(session: _pen, onDone: () => _toggleDrawing(false))
               else if (!loading)
                 _Toolbar(

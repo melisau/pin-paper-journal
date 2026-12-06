@@ -382,4 +382,41 @@ void main() {
     expect(backend.pendingDeletions, isEmpty);
     expect(find.byKey(const ValueKey('pending-cleanup')), findsNothing);
   });
+
+  testWidgets('reading mode hides the tools; a page can be shared as a PNG image', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    final shared = <String>[];
+    final original = sharePageImage;
+    addTearDown(() => sharePageImage = original);
+    sharePageImage = (png, name, text) async {
+      expect(png.sublist(1, 4), [0x50, 0x4E, 0x47], reason: 'PNG signature');
+      expect(png.length, greaterThan(1000));
+      shared.add(name);
+    };
+
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reading mode'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-sticker')), findsNothing);
+    expect(find.byKey(const ValueKey('exit-reading')), findsOneWidget);
+    await tester.tap(find.text('slow mornings'));
+    await tester.pump();
+    expect(backend.revisions[journalId], 5, reason: 'nothing can be edited while reading');
+
+    await tester.tap(find.byIcon(Icons.ios_share));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+    await tester.pump();
+    expect(shared, ['Today.png']);
+
+    await tester.tap(find.byKey(const ValueKey('exit-reading')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-sticker')), findsOneWidget);
+  });
 }
