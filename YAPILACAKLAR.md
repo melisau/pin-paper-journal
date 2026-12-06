@@ -106,6 +106,7 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Tamamlanma: yalnızca arayüz ve açıkça işaretlenmiş varsayılan metinler çevrilir. Kullanıcı metni korunur; hata mesajlarının Türkçe karşılıkları tamamlanır.
 
 - [ ] G18 — Koyu tema ve erişilebilirliği bütün pencerelerde tamamla.
+  Güncelleme (6 Aralık 2026): kapak seçici ve kurtarma kodu penceresi artık DialogSection kullanıyor: odak pencereye girer, Tab içeride kalır, Escape kapatır, odak açan düğmeye döner (tests/dialog-focus.test.tsx). Koyu tema renk denetimi ve mobil dokunma alanları açık.
   Kanıt: app/themes.css genel tema içeriyor; kapak seçim penceresinin app/globals.css içindeki sabit renkleri ayrıca tema uyarlaması gerektiriyor. Kapak penceresinde Escape/fokus yönetimi görünmüyor.
   Tamamlanma: kapak seçici, hatalar ve kurtarma ekranı iki temada okunur. Klavye odağı pencere içinde kalır, Escape kapatır, kapanınca odağı geri verir; mobil dokunma alanları kontrol edilir.
 
