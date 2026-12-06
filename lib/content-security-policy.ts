@@ -1,4 +1,4 @@
-export function buildContentSecurityPolicy(nonce: string, development = false) {
+export function buildContentSecurityPolicy(nonce: string, development = false, upgradeInsecure = !development) {
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -12,6 +12,6 @@ export function buildContentSecurityPolicy(nonce: string, development = false) {
     "font-src 'self' data:",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
     "worker-src 'self' blob:",
-    ...(development ? [] : ["upgrade-insecure-requests"]),
+    ...(upgradeInsecure ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampJournalPosition, pageScaledPixels, photoSizePercent } from "./journal-layout";
+import { clampJournalPosition, pageScaledPixels, photoSizePercent } from "@/lib/journal-layout";
 
 describe("journal layout coordinates", () => {
   it("stores photo width as the same page percentage on every viewport", () => {

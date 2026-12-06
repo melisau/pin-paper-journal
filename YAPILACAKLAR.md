@@ -85,7 +85,10 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
 
 - [ ] G14 — CI güvenlik ve tema testlerini tamamla.
   Güncel tarama notu (15 Ekim 2026): npm audit --omit=dev mevcut Next.js, sharp ve source-map-js bağımlılıklarında toplam 1 kritik/2 yüksek uyarı bildirdi. Bu G01 değişikliğinde sürümler yükseltilmedi; yayın öncesi bağımlılık güncellemesi ve regresyon doğrulaması gerekli.
+  Durum (6 Aralık 2026): npm audit bulguları (Next.js 16.5.0 ve sharp/source-map-js) giderildi, audit 0 açık. Next 16.5.0 Turbopack ile postcss.config.mjs'i bulamadığı için postcss.config.cjs kullanıldı.
+  Güncelleme (6 Aralık 2026): .github/workflows/security.yml eklendi (npm audit --audit-level=high ve CodeQL; her PR'da ve haftalık). Ücretsiz taramalar. verify-themes henüz bağlanmadı: renkleri sabit yazılı ve tema değişikliği sürüyor.
   Kanıt: .github/workflows/ci.yml kalite ve mobil E2E işlerini içeriyor; bağımlılık/gizli anahtar taraması ayrı iş olarak görünmüyor. scripts/verify-themes.mjs CI'a bağlı değil. lib/journal-layout.test.ts mevcut Vitest tests/** filtresinin dışında.
+  Durum (6 Aralık 2026): koordinat testi (journal-layout) tests/ altına taşındı ve artık npm test içinde çalışıyor. Güvenlik taramaları ve verify-themes CI'a bağlama hâlâ açık.
   Tamamlanma: güvenlik taramaları eklenir; tema ve koordinat testleri CI'a dahil edilir. GitHub dal koruması ve istenen iki kişilik yayın onayı ayrıca kontrol edilir.
 
 - [ ] G15 — Geri yükleme ve bağımsız güvenlik denetimini tamamla.
@@ -103,6 +106,7 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Tamamlanma: yalnızca arayüz ve açıkça işaretlenmiş varsayılan metinler çevrilir. Kullanıcı metni korunur; hata mesajlarının Türkçe karşılıkları tamamlanır.
 
 - [ ] G18 — Koyu tema ve erişilebilirliği bütün pencerelerde tamamla.
+  Güncelleme (6 Aralık 2026): kapak seçici ve kurtarma kodu penceresi artık DialogSection kullanıyor: odak pencereye girer, Tab içeride kalır, Escape kapatır, odak açan düğmeye döner (tests/dialog-focus.test.tsx). Kapak penceresi dokunma alanları dokunmatik ekranda 44px (tests/touch-targets.test.ts). Koyu tema renk/kontrast denetimi açık: Rose & Ink (PR 33) birleşince yapılacak.
   Kanıt: app/themes.css genel tema içeriyor; kapak seçim penceresinin app/globals.css içindeki sabit renkleri ayrıca tema uyarlaması gerektiriyor. Kapak penceresinde Escape/fokus yönetimi görünmüyor.
   Tamamlanma: kapak seçici, hatalar ve kurtarma ekranı iki temada okunur. Klavye odağı pencere içinde kalır, Escape kapatır, kapanınca odağı geri verir; mobil dokunma alanları kontrol edilir.
 
@@ -179,3 +183,7 @@ Aynı listedeki diğer işler mevcut maddelere bağlandı: yalnızca değişen s
 - [ ] Y06 — Test kullanıcılarını ekle; herkese açık yayın için 12 kişi 14 gün kapalı testte kalmalı.
 
 Önerilen sıra: G23 → G28 + G29 → G25 → G33/G34. Veri güvenliği tarafında G01 → G02 → G03 → G08 sürüyor. Canlı ortam yetkisi gerektiren G05/G10/G11 görevleri staging ortamında ayrı doğrulama olarak yürütülür.
+
+- [x] G30 — Giriş yapılmamış (yerel) modda büyük fotoğraf/çizimler localStorage yerine IndexedDB'de tutulur (lib/local-media-store.ts). 6 Aralık 2026: tamamlandı; yedek, taşıma ve açma yolları referansları çözer. Test: tests/local-media-store.test.ts.
+
+- [x] G30 — Giriş yapılmamış (yerel) modda büyük fotoğraf/çizimler localStorage yerine IndexedDB'de tutulur (lib/local-media-store.ts). 6 Aralık 2026: tamamlandı; yedek, taşıma ve açma yolları referansları çözer. Test: tests/local-media-store.test.ts.

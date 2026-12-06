@@ -72,7 +72,7 @@
   --color-text-muted: var(--muted-foreground);
   --color-border: var(--border);
   /* Form-field outlines: at least 3:1 against surfaces (WCAG 1.4.11). */
-  --color-border-strong: #7a8f7f;
+  --color-border-strong: #9a857f;
   --color-primary: var(--primary);
   --color-primary-contrast: var(--primary-foreground);
   --color-danger: var(--destructive);
@@ -80,7 +80,7 @@
 }
 
 :root[data-theme="dark"] {
-  --color-border-strong: #8392a6;
+  --color-border-strong: #8f7a74;
 }
 
 @media (prefers-reduced-motion: reduce) {

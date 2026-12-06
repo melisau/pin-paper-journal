@@ -3,7 +3,13 @@ import { buildContentSecurityPolicy } from "@/lib/content-security-policy";
 
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  const policy = buildContentSecurityPolicy(
+    nonce,
+    process.env.NODE_ENV === "development",
+    // WebKit (Safari) also upgrades http://127.0.0.1 to https, which breaks the local E2E server.
+    // Only the E2E preview server sets this flag; production keeps the upgrade.
+    process.env.NODE_ENV !== "development" && process.env.ENABLE_E2E_PREVIEW !== "1",
+  );
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);

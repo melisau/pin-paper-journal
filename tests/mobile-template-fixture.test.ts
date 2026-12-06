@@ -4,22 +4,9 @@ import { describe, expect, it } from "vitest";
 import { VISION_CATEGORIES } from "@/lib/journal-model";
 import { CORK_PAPER, MAX_VISION_GOAL_LENGTH, MAX_VISION_GOALS, VISION_CATEGORY_DETAILS, VISION_TEMPLATE_LAYOUT, normalizeVisionGoals } from "@/lib/vision-board";
 
-type TemplatePage = {
-  template: string;
-  visionBoard?: string;
-  trackerChecks: unknown[];
-  moodEntries: ({ marker: string; color: string } | null)[];
-  weeklyNotes: unknown[];
-  visionGoals: { id: number; category: string; text: string; done: boolean }[];
-  templateLayout: Record<string, number>;
-  pattern: string;
-  paperColor: string;
-  textColor: string;
-  joysVisible: boolean;
-};
-
 // mobile/test/page_templates_test.dart writes these pages with the Flutter app's code.
-const pages = JSON.parse(readFileSync(join(process.cwd(), "mobile/test/fixtures/dart_templates.json"), "utf8")) as TemplatePage[];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pages = JSON.parse(readFileSync(join(process.cwd(), "mobile/test/fixtures/dart_templates.json"), "utf8")) as Record<string, any>[];
 const page = (template: string) => pages.find((p) => p.template === template)!;
 
 describe("template pages written by the mobile app", () => {
