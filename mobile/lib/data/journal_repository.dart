@@ -104,11 +104,25 @@ class JournalRepository {
         final jobId = await _client.rpc('delete_encrypted_journal_with_cleanup', params: {'p_journal_id': journalId});
         _keys.remove(journalId);
         if (jobId is String) {
-          final job = await _client.from('pending_journal_asset_deletions').select('storage_paths').eq('id', jobId).single();
-          await _client.storage.from(assetBucket).remove(List<String>.from(job['storage_paths'] as List));
-          await _client.rpc('finish_journal_asset_deletion', params: {'p_job_id': jobId});
+          final job = await _client.from('pending_journal_asset_deletions').select('id, storage_paths').eq('id', jobId).single();
+          await _runCleanup(PendingCleanup.fromRow(job));
         }
       });
+
+  /// Deleted journals whose encrypted files are still in Storage (an earlier
+  /// cleanup failed, e.g. offline). Web: listPendingAssetDeletions.
+  Future<List<PendingCleanup>> pendingCleanups() => _guard(() async {
+        final rows = await _client.from('pending_journal_asset_deletions').select('id, storage_paths');
+        return [for (final row in rows) PendingCleanup.fromRow(row)];
+      });
+
+  /// Removes the files of one pending job, then marks it finished.
+  Future<void> retryCleanup(PendingCleanup job) => _guard(() => _runCleanup(job));
+
+  Future<void> _runCleanup(PendingCleanup job) async {
+    if (job.paths.isNotEmpty) await _client.storage.from(assetBucket).remove(job.paths);
+    await _client.rpc('finish_journal_asset_deletion', params: {'p_job_id': job.id});
+  }
 
   Future<({int used, int quota})> storageUsage() => _guard(() async {
         final data = await _client.rpc('encrypted_storage_usage');
@@ -119,4 +133,14 @@ class JournalRepository {
           quota: (map['quota_bytes'] as num?)?.toInt() ?? 250 * 1024 * 1024,
         );
       });
+}
+
+class PendingCleanup {
+  const PendingCleanup({required this.id, required this.paths});
+
+  final String id;
+  final List<String> paths;
+
+  factory PendingCleanup.fromRow(Map<String, dynamic> row) =>
+      PendingCleanup(id: row['id'].toString(), paths: List<String>.from(row['storage_paths'] as List? ?? const []));
 }

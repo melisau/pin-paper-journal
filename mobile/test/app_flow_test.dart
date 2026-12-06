@@ -365,4 +365,21 @@ void main() {
     saved = await savedPage(tester, session);
     expect(saved['freeTexts'], isEmpty);
   });
+
+  testWidgets('library offers to retry a failed cleanup and then frees the files', (tester) async {
+    backend.pendingDeletions.add({'id': 'job-1', 'storage_paths': ['u/j/a.bin', 'u/j/b.bin']});
+    final session = backend.session(master);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const LibraryScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(find.byKey(const ValueKey('pending-cleanup')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('retry-cleanup')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    expect(backend.removedStoragePaths, ['u/j/a.bin', 'u/j/b.bin']);
+    expect(backend.pendingDeletions, isEmpty);
+    expect(find.byKey(const ValueKey('pending-cleanup')), findsNothing);
+  });
 }

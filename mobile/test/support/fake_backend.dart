@@ -22,6 +22,10 @@ class FakeBackend {
   bool accountDeleted = false;
   bool wrongPassword = false;
 
+  /// Deleted journals whose Storage cleanup is still open (id, storage_paths).
+  final pendingDeletions = <Map<String, dynamic>>[];
+  final removedStoragePaths = <String>[];
+
   /// The account's `user_key_bundles` row, as stored.
   Map<String, dynamic>? keyBundle;
   String? authPassword;
@@ -94,7 +98,17 @@ class FakeBackend {
       journals.removeWhere((j) => j['id'] == id);
       return _json(null);
     }
-    if (path == '/rest/v1/pending_journal_asset_deletions') return _json([]);
+    if (path == '/rest/v1/pending_journal_asset_deletions') return _json(pendingDeletions);
+    if (path == '/rest/v1/rpc/finish_journal_asset_deletion') {
+      final id = (jsonDecode(request.body) as Map)['p_job_id'];
+      pendingDeletions.removeWhere((j) => j['id'] == id);
+      return _json(null, 204);
+    }
+    if (request.method == 'DELETE' && path.startsWith('/storage/v1/object/')) {
+      final prefixes = (jsonDecode(request.body) as Map)['prefixes'] as List;
+      removedStoragePaths.addAll(prefixes.cast<String>());
+      return _json([]);
+    }
     if (path.startsWith('/storage/v1/object/list/')) return _json([]);
     if (path == '/rest/v1/rpc/delete_own_account') {
       accountDeleted = true;

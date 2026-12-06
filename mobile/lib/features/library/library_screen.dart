@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import '../../data/journal_repository.dart';
 import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
 import '../../widgets/cover_image.dart';
@@ -21,6 +22,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   List<Book>? _books;
   ({int used, int quota})? _usage;
   Object? _error;
+  List<PendingCleanup> _cleanups = const [];
+  bool _cleaning = false;
 
   @override
   void initState() {
@@ -37,8 +40,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
       setState(() => _books = books);
       final usage = await session.journals.storageUsage();
       if (mounted) setState(() => _usage = usage);
+      final cleanups = await session.journals.pendingCleanups().catchError((_) => <PendingCleanup>[]);
+      if (mounted) setState(() => _cleanups = cleanups);
     } catch (error) {
       if (mounted) setState(() => _error = error);
+    }
+  }
+
+  Future<void> _retryCleanup() async {
+    final session = SessionScope.read(context);
+    setState(() => _cleaning = true);
+    try {
+      for (final job in _cleanups) {
+        await session.journals.retryCleanup(job);
+      }
+      final usage = await session.journals.storageUsage();
+      if (mounted) {
+        setState(() {
+          _cleanups = const [];
+          _usage = usage;
+        });
+      }
+    } catch (error) {
+      if (mounted) _snack(friendlyError(context, error));
+    } finally {
+      if (mounted) setState(() => _cleaning = false);
     }
   }
 
@@ -145,6 +171,33 @@ class _LibraryScreenState extends State<LibraryScreen> {
               const SliverPadding(
                 padding: EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
                 sliver: SliverToBoxAdapter(child: _RecoveryReminder()),
+              ),
+            if (_cleanups.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
+                sliver: SliverToBoxAdapter(
+                  child: Container(
+                    key: const ValueKey('pending-cleanup'),
+                    padding: const EdgeInsets.all(Space.s2),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(Radii.card),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(context.t('Encrypted files are waiting for cleanup'), style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: Space.half),
+                      Text(context.t('A deleted journal still has encrypted files in storage. Retry cleanup to release that space.'),
+                          style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: Space.s1),
+                      FilledButton(
+                        key: const ValueKey('retry-cleanup'),
+                        onPressed: _cleaning ? null : _retryCleanup,
+                        child: Text(context.t(_cleaning ? 'Retrying…' : 'Retry cleanup')),
+                      ),
+                    ]),
+                  ),
+                ),
               ),
             if (_usage != null)
               SliverPadding(
