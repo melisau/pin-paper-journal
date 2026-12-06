@@ -96,8 +96,6 @@ flutter:
           weight: 400
         - asset: assets/fonts/Caveat-700.ttf
           weight: 700
-
-  fonts:
     - family: ScraplyHand
       fonts:
         - asset: assets/fonts/PatrickHand-Regular.ttf
