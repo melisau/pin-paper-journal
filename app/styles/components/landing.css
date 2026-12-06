@@ -1,7 +1,7 @@
 /* Landing page for signed-out visitors. Chrome uses the design tokens; the
    journal illustration keeps paper colours in both themes on purpose. */
 .landing { min-height: 100vh; color: var(--color-text); background: var(--color-bg); font-family: var(--brand-ui); }
-.landing h1, .landing h2, .landing h3 { font-family: var(--brand-heading); font-weight: 500; margin: 0; color: var(--color-text); }
+.landing h1, .landing h2, .landing h3 { font-family: var(--brand-heading); font-weight: 600; margin: 0; color: var(--color-text); }
 .landing p { margin: 0; }
 .landing a:focus-visible, .landing button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
@@ -32,24 +32,30 @@
 .landing-store { display: inline-flex; align-items: center; min-height: var(--control-md); padding: 0 var(--space-2); border-radius: var(--radius-pill); border: 1px dashed var(--color-border-strong); color: var(--color-text-muted); font-size: var(--text-sm); text-decoration: none; }
 a.landing-store { border-style: solid; color: var(--color-text); background: var(--color-surface); }
 
-.landing-art { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1; justify-self: center; }
-.landing-art-halo { position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), transparent); }
-.landing-cover { position: absolute; left: 6%; top: 12%; width: 44%; transform: rotate(-7deg); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-lg); }
-.landing-cover img { display: block; width: 100%; height: auto; }
-.landing-sheet { position: absolute; right: 4%; top: 18%; width: 52%; padding: 8% 7% 6%; transform: rotate(4deg); background: #fffdf7; color: #66564b; border: 1px solid #e6dccd; border-radius: 6px; box-shadow: var(--shadow-lg); background-image: repeating-linear-gradient(transparent 0 23px, #e6dccd99 23px 24px); }
-.landing-sheet strong { display: block; font: 600 clamp(16px, 2.4vw, 22px)/1.2 var(--brand-heading); margin-bottom: var(--space-1); }
-.landing-sheet p { font: italic var(--text-sm)/24px var(--brand-heading); color: #66564b; }
-.landing-sheet i { display: block; height: 6px; margin-top: 18px; border-radius: 3px; background: #66564b33; }
+.landing-art::before { content: ""; position: absolute; inset: -8% -10% 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent); pointer-events: none; }
+.landing-art { container-type: inline-size; position: relative; width: 100%; max-width: 520px; aspect-ratio: 1.1; justify-self: center; }
+.landing-hand { position: absolute; z-index: 2; margin: 0; font: 400 clamp(20px, 2.4vw, 26px)/1.1 var(--brand-hand); color: var(--color-primary); transform: rotate(-4deg); }
+.landing-hand-top { left: 2%; top: 0; }
+.landing-flowers { position: absolute; left: -6%; bottom: 12%; width: 20%; color: #b89a8a; z-index: 3; pointer-events: none; }
+.landing-shelf { position: absolute; left: 3%; right: 3%; bottom: 13%; display: flex; align-items: flex-end; justify-content: center; gap: 0; z-index: 1; }
+.landing-book { display: block; filter: drop-shadow(2px 6px 6px #382d2b40); }
+.landing-book-1 { height: 27cqw; width: auto; }
+.landing-book-2 { height: 23cqw; width: auto; }
+.landing-book-3 { height: 25cqw; width: auto; }
+.landing-book-4 { height: 24cqw; width: auto; }
+.landing-book-5 { height: 24cqw; width: auto; }
+.landing-plank { position: absolute; left: 0; right: 0; bottom: 8%; height: 5%; min-height: 20px; border-radius: 3px; background: linear-gradient(#a37a58, #7d5a3f 60%, #5f432e); box-shadow: 0 10px 20px #382d2b40, inset 0 2px 0 #c49b78; z-index: 2; }
+.landing-sheet { position: absolute; right: 0; top: 4%; width: 36%; padding: 8% 6% 6%; transform: rotate(4deg); background: #fffdf7; color: #66564b; border: 1px solid #e6dccd; border-radius: 6px; box-shadow: var(--shadow-lg); background-image: repeating-linear-gradient(transparent 0 23px, #e6dccd99 23px 24px); z-index: 4; }
+.landing-sheet strong { display: block; font: 700 clamp(18px, 2.4vw, 24px)/1.2 var(--brand-hand); margin-bottom: var(--space-1); }
+.landing-sheet p { font: 400 clamp(15px, 1.8vw, 19px)/24px var(--brand-hand); color: #66564b; }
+.landing-sheet i { display: none; height: 6px; margin-top: 18px; border-radius: 3px; background: #66564b33; }
 .landing-sheet i:nth-of-type(2) { width: 82%; }
 .landing-sheet i:nth-of-type(3) { width: 64%; }
-.landing-tape { position: absolute; top: -12px; left: 30%; width: 40%; height: 24px; background: #e7b7aeb3; transform: rotate(-4deg); }
+.landing-tape { position: absolute; top: -12px; left: 30%; width: 40%; height: 24px; background: repeating-linear-gradient(135deg, #e8c8c7e6 0 6px, #f3dcdbe6 6px 12px); transform: rotate(-4deg); }
 .landing-joys { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-3); padding: var(--space-1) var(--space-1-5); background: #eee2a9; border-radius: var(--radius-control); font-size: var(--text-xs); }
 .landing-joys b { font-weight: var(--weight-bold); }
 .landing-joys span { display: inline-flex; align-items: center; gap: 2px; }
 .landing-joys svg { width: 14px; height: 14px; }
-.landing-sticker { position: absolute; display: grid; place-items: center; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: var(--shadow-md); font-size: clamp(18px, 4vw, 30px); }
-.landing-sticker-a { left: 52%; bottom: 10%; color: #d9bd72; transform: rotate(10deg); }
-.landing-sticker-b { left: 2%; bottom: 14%; color: #d98c8c; transform: rotate(-12deg); }
 
 .landing-section { max-width: var(--content-max); margin: 0 auto; padding: var(--space-8) var(--space-3); scroll-margin-top: var(--topbar-height); }
 .landing-section > h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -.02em; max-width: 20ch; margin-bottom: var(--space-5) !important; }
@@ -99,3 +105,12 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
 .landing .language-switcher button { min-height: 36px; min-width: 40px; }
 
 .landing-footer a { color: inherit; text-decoration: underline; }
+
+.landing-eyebrow { font-family: var(--brand-hand); text-transform: none; letter-spacing: 0; font-size: 24px; line-height: 28px; font-weight: 400; }
+.landing-hero h1 { font-size: clamp(44px, 6.4vw, 72px); font-weight: 600; letter-spacing: -.02em; }
+.landing-card h3 { font-size: 24px; line-height: 28px; }
+.landing-btn { border-radius: var(--radius-pill); }
+.landing-btn-quiet { border-radius: var(--radius-pill); }
+@media (max-width: 1023px) { .landing-hand-top { left: 6%; } }
+.landing-btn-quiet { white-space: nowrap; }
+@media (max-width: 420px) { .landing-nav { gap: 4px; padding-left: 8px; padding-right: 8px; } .landing-btn-quiet { padding: 0 var(--space-1-5); } }

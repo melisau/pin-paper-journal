@@ -50,8 +50,19 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
           <div className="landing-store-row">{store}</div>
         </div>
         <div className="landing-art" role="img" aria-label={t("Journal preview")}>
-          <div className="landing-art-halo"/>
-          <div className="landing-cover"><Image src="/covers/journal-3.png" alt="" width={480} height={675} sizes="(max-width: 650px) 40vw, 240px" priority/></div>
+          <p className="landing-hand landing-hand-top" aria-hidden="true">{t("a quieter mind,")}<br/>{t("a brighter you")}</p>
+          <svg className="landing-flowers" viewBox="0 0 120 220" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+            <path d="M60 220C58 170 52 120 30 60M60 220C62 160 70 110 92 40M60 220C60 150 58 90 62 20M58 180C40 150 20 140 8 120M62 170C80 140 100 130 112 112"/>
+            {[[30,58],[24,70],[38,76],[92,38],[100,50],[84,52],[62,18],[56,30],[70,32],[8,118],[16,130],[112,110],[104,124],[46,100],[76,96]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%3===0?5:3.5} fill="currentColor" stroke="none" opacity={i%2?0.55:0.85}/>)}
+          </svg>
+          <div className="landing-shelf">
+            <Image className="landing-book landing-book-1" src="/covers/journal-11.png" alt="" width={480} height={675} sizes="120px"/>
+            <Image className="landing-book landing-book-2" src="/covers/journal-6.png" alt="" width={480} height={675} sizes="120px"/>
+            <Image className="landing-book landing-book-3" src="/covers/journal-12.png" alt="" width={480} height={675} sizes="120px"/>
+            <Image className="landing-book landing-book-4" src="/covers/journal-1.png" alt="" width={480} height={675} sizes="120px" priority/>
+            <Image className="landing-book landing-book-5" src="/covers/journal-2.png" alt="" width={480} height={675} sizes="120px" priority/>
+          </div>
+          <div className="landing-plank"/>
           <div className="landing-sheet">
             <span className="landing-tape"/>
             <strong>{t("Today")}</strong>
@@ -59,8 +70,6 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
             <i/><i/><i/>
             <div className="landing-joys"><b>{t("Little joys")}</b><span><Check/>☀︎</span><span><Check/>♥</span></div>
           </div>
-          <div className="landing-sticker landing-sticker-a" aria-hidden="true">★</div>
-          <div className="landing-sticker landing-sticker-b" aria-hidden="true">♥</div>
         </div>
       </section>
 
