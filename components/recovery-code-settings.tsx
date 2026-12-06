@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { confirmRecoveryCodeSaved, RecoveryError, rotateRecoveryCode } from "@/lib/recovery-repository";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 import { RecoveryCodeSaver } from "@/components/recovery-code-saver";
+import { DialogSection } from "@/components/dialog-section";
 
 /**
  * Settings → Recovery code. The old code cannot be shown (it is never stored), so the
@@ -69,7 +70,7 @@ export function RecoveryCodeSettings({ signedIn, onClose }: { signedIn: boolean;
 
   // Inside the library (Settings → Recovery code) it opens as a dialog over the shelf.
   if (onClose) return <div className="recovery-panel-backdrop" onClick={event => { if (event.target === event.currentTarget && !result) onClose(); }}>
-    <section className="auth-paper recovery-page recovery-panel" role="dialog" aria-modal="true" aria-label={t("Recovery code")}>{content}</section>
+    <DialogSection className="auth-paper recovery-page recovery-panel" onClose={result ? undefined : onClose} aria-label={t("Recovery code")}>{content}</DialogSection>
   </div>;
   return <main className="auth-screen"><section className="auth-paper recovery-page">{content}</section></main>;
 }
