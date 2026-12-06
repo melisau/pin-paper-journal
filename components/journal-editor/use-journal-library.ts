@@ -30,6 +30,7 @@ import {
   removeMigratedLocalCopies,
   type MigrationSource,
 } from "@/lib/local-migration";
+import { gcLocalMedia, resolveLocalJournalText } from "@/lib/local-media-store";
 import { downloadBackupFile, importCloudBackup, makeCloudBackup } from "@/lib/cloud-backup";
 import { getEncryptedStorageUsage, type StorageUsage } from "@/lib/storage-usage";
 import { BOOKS_STORAGE_KEY, DEFAULT_BOOKS, storageKey } from "@/components/journal-editor/editor-defaults";
@@ -47,6 +48,12 @@ type Options = {
 };
 
 /** The journal shelf: loading, creating, renaming, deleting, backups, migration and sign-out. */
+async function resolvedLocalJournals(books: Book[]) {
+  const texts = new Map<string, string | null>();
+  for (const book of books) texts.set(book.id, await resolveLocalJournalText(localStorage.getItem(storageKey(book.id))));
+  return (id: string) => texts.get(id) ?? null;
+}
+
 export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, waitForSync }: Options) {
   const router = useRouter();
   const isCloud = Boolean(cloudUserId);
@@ -99,7 +106,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
         });
         if (!cancelled) {
           setBooks(loaded);
-          setMigrationSources(getLocalMigrationSources());
+          setMigrationSources(await getLocalMigrationSources());
           setLibraryMessage(
             loaded.length ? "Your encrypted journals are synced." : "Create your first encrypted journal.",
           );
@@ -218,7 +225,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
         ...migrated.filter((book) => !current.some((existing) => existing.id === book.id)),
       ]);
       setMigratedLocalIds(sourceIds);
-      setMigrationSources(getLocalMigrationSources());
+      setMigrationSources(await getLocalMigrationSources());
       setLibraryMessage(
         t("{count} local {kind} encrypted and moved. Local copies were kept.", {
           count: migrated.length,
@@ -321,6 +328,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     }
     try {
       localStorage.removeItem(storageKey(book.id));
+      void gcLocalMedia();
       storeBooks(books.filter((item) => item.id !== book.id));
     } catch {
       setSaveError("The journal could not be deleted.");
@@ -352,7 +360,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     try {
       const plain = isCloud
         ? await makeCloudBackup(books, getAccountMasterKey())
-        : makeBackup(books, (id) => localStorage.getItem(storageKey(id)));
+        : makeBackup(books, await resolvedLocalJournals(books));
       downloadBackupFile(await encryptBackup(plain, password));
       setLibraryMessage("Password-encrypted backup downloaded. Keep its password safe.");
     } catch (error) {

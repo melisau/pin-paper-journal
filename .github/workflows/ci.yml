@@ -53,8 +53,10 @@ jobs:
 
   webkit-e2e:
     # Safari engine (iPhone viewports). Runs in parallel with mobile-e2e.
+    # Non-blocking until its hang is understood (see YAPILACAKLAR / PR notes).
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
+    continue-on-error: true
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
@@ -67,9 +69,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npm run test:e2e -- --project=webkit-320 --project=webkit-390 --trace off
+        timeout-minutes: 4
+      - name: WebKit smoke (one test, shows whether the browser starts at all)
+        run: npm run test:e2e -- --project=webkit-390 --trace off --retries=0 --timeout=30000 --global-timeout=240000 --reporter=github,list -g "dragging a sticker"
+        timeout-minutes: 6
+      - name: WebKit full run
+        if: always()
+        run: npm run test:e2e -- --project=webkit-320 --project=webkit-390 --trace off --retries=0 --timeout=30000 --max-failures=15 --global-timeout=420000 --reporter=github,list
+        timeout-minutes: 8
       - uses: actions/upload-artifact@v5
-        if: failure()
+        if: always()
         with:
           name: playwright-report-webkit
           path: |

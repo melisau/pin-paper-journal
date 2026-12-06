@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pin_paper/core/theme/ink_fonts.dart';
 import 'package:pin_paper/data/journal_page.dart';
 
 void main() {
@@ -66,5 +67,12 @@ void main() {
     final book = Book.fromMetadata('id', {'title': 'T', 'tone': 'sage', 'label': 'L', 'cover': 'nope', 'theme': 'Blush'});
     expect(book.cover, isNull);
     expect(book.copyWith(title: 'U').toMetadata(), {'theme': 'Blush', 'title': 'U', 'tone': 'sage', 'label': 'L'});
+  });
+
+  test('every web font name maps to a bundled family; unknown names fall back to handwriting', () {
+    expect({for (final f in pageFonts) f: inkFamily(f)}, {
+      'hand': 'ScraplyHand', 'ink': 'ScraplyInk', 'serif': 'ScraplySerif', 'sans': 'ScraplySans', 'mono': 'ScraplyMono',
+    });
+    expect(inkFamily('something-new'), 'ScraplyHand');
   });
 }
