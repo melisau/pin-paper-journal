@@ -71,6 +71,27 @@ flutter:
     - assets/covers/
     - assets/branding/icon-1024.png
 
+  fonts:
+    - family: ScraplyHand
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf
+    - family: ScraplyInk
+      fonts:
+        - asset: assets/fonts/DancingScript.ttf
+    - family: ScraplySerif
+      fonts:
+        - asset: assets/fonts/Gelasio.ttf
+        - asset: assets/fonts/Gelasio-Italic.ttf
+          style: italic
+    - family: ScraplySans
+      fonts:
+        - asset: assets/fonts/Arimo.ttf
+    - family: ScraplyMono
+      fonts:
+        - asset: assets/fonts/Cousine-Regular.ttf
+        - asset: assets/fonts/Cousine-Bold.ttf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

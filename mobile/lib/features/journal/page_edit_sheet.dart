@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
+import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
 import '../../data/page_templates.dart';
@@ -105,6 +106,33 @@ class _PageEditorState extends State<_PageEditor> {
             textCapitalization: TextCapitalization.sentences,
             onChanged: (v) => _edit((d) => d['note'] = v),
           ),
+          const SizedBox(height: Space.s3),
+          Text(context.t('Writing style'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: Space.s1),
+          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+            for (final f in pageFonts)
+              ChoiceChip(
+                key: ValueKey('font-$f'),
+                label: Text(context.t(pageFontLabels[f]!), style: inkStyle(f, 16, theme.colorScheme.onSurface, height: 1.2)),
+                selected: p.font == f || (!pageFonts.contains(p.font) && f == 'hand'),
+                onSelected: (_) => _edit((d) => d['font'] = f),
+              ),
+          ]),
+          Row(children: [
+            SizedBox(width: 64, child: Text(context.t('Size'))),
+            Expanded(
+              child: Slider(
+                key: const ValueKey('font-size'),
+                value: p.fontSize.clamp(12, 34).toDouble(),
+                min: 12,
+                max: 34,
+                divisions: 22,
+                semanticFormatterCallback: (v) => '${v.round()}',
+                onChanged: (v) => _edit((d) => d['fontSize'] = v.round()),
+              ),
+            ),
+            SizedBox(width: 40, child: Text('${p.fontSize.round()}')),
+          ]),
           const SizedBox(height: Space.s3),
           Text(context.t('Page design'), style: theme.textTheme.titleMedium),
           const SizedBox(height: Space.s1),
