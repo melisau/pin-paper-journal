@@ -44,5 +44,11 @@ describe("local journal migration safety", () => {
     expect(page).toMatchObject({ pattern: "cork", template: "vision", templateTitle: "My 2027", templateLayout: { y: 62 } });
     expect(page.visionGoals).toEqual([{ id: 1, category: "travel", text: "Japan", done: false }]);
   });
-});
 
+  it("keeps a pinned template pinned after migration", async () => {
+    localStorage.setItem("pin-paper-journal-books", JSON.stringify([{ id: "habits", title: "Habits", tone: "sage", label: "daily" }]));
+    localStorage.setItem("pin-paper-journal-habits", JSON.stringify({ pages: [{ id: 1, template: "habit", templateLocked: true }, { id: 2, template: "todo" }] }));
+    const [source] = await getLocalMigrationSources();
+    expect(source.pages.map(page => page.templateLocked)).toEqual([true, false]);
+  });
+});

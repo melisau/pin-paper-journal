@@ -736,7 +736,8 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     (kind === "photo" && photos.some((item) => item.id === id && item.locked)) ||
     (kind === "sticker" && placed.some((item) => item.id === id && item.locked)) ||
     (kind === "text" && freeTexts.some((item) => item.id === id && item.locked)) ||
-    (kind === "joy" && joyLocked);
+    (kind === "joy" && joyLocked) ||
+    (kind === "template" && page.templateLocked === true);
   const objectDrag = useObjectDrag({
     pageRef,
     disabled: drawing,
@@ -1179,6 +1180,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               templateLayout={page.templateLayout}
               templateBorderColor={page.templateBorderColor}
               templateBackground={page.templateBackground}
+              templateLocked={page.templateLocked}
               theme={theme}
               paperScope={paperScope}
               paperColor={page.paperColor}

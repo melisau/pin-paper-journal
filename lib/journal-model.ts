@@ -32,6 +32,8 @@ export type PageData = {
   template?: JournalTemplate;
   templateTitle?: string;
   templateBackground?: boolean;
+  /** Pins the tracker/planner template so it cannot be dragged by accident. */
+  templateLocked?: boolean;
   templateBorderColor?: string;
   trackerChecks?: boolean[];
   todoItems?: TodoItem[];
