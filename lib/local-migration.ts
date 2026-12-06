@@ -51,6 +51,7 @@ function normalizePage(value: Partial<PageData>, index: number): PageData {
     template: value.template,
     templateTitle: value.templateTitle,
     templateBackground: value.templateBackground,
+    templateLocked: value.templateLocked === true,
     templateBorderColor: value.templateBorderColor,
     templateLayout: value.templateLayout,
     trackerChecks: Array.isArray(value.trackerChecks) ? value.trackerChecks : undefined,

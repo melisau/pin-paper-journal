@@ -153,6 +153,7 @@ export const PaperTools = memo(function PaperTools({
   templateLayout,
   templateBorderColor,
   templateBackground,
+  templateLocked,
   theme,
   paperScope,
   paperColor,
@@ -172,11 +173,12 @@ export const PaperTools = memo(function PaperTools({
   templateLayout: { x: number; y: number; width: number; height: number };
   templateBorderColor: string;
   templateBackground: boolean;
+  templateLocked: boolean;
   theme: EditorTheme;
   paperScope: "page" | "journal";
   paperColor: string;
   pattern: string;
-  setters: Pick<PageSetters, "setTemplateLayout" | "setTemplateBorderColor" | "setTemplateBackground">;
+  setters: Pick<PageSetters, "setTemplateLayout" | "setTemplateBorderColor" | "setTemplateBackground" | "setTemplateLocked">;
   onTemplateChange: (template: JournalTemplate) => void;
   photoCount: number;
   onArrangePhotos: (layout: CollageLayout) => void;
@@ -188,7 +190,7 @@ export const PaperTools = memo(function PaperTools({
   onPaperPattern: (pattern: string) => void;
 }) {
   const { t } = useLanguage();
-  const { setTemplateLayout, setTemplateBorderColor, setTemplateBackground } = setters;
+  const { setTemplateLayout, setTemplateBorderColor, setTemplateBackground, setTemplateLocked } = setters;
   return (
     <section className="tool-paper">
       <h2>
@@ -280,6 +282,9 @@ export const PaperTools = memo(function PaperTools({
               aria-label={t("Template border colour")}
             />
           </label>
+          <Button size="sm" variant="outline" aria-pressed={templateLocked} onClick={() => setTemplateLocked((value) => !value)}>
+            {templateLocked ? <LockKeyholeOpen size={16} /> : <LockKeyhole size={16} />} {t(templateLocked ? "Unlock template" : "Lock template")}
+          </Button>
           <Button size="sm" variant="outline" onClick={() => setTemplateBackground((value) => !value)}>
             {t(templateBackground ? "Remove background" : "Show background")}
           </Button>

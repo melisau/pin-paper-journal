@@ -110,8 +110,9 @@ Mevcut özellikler: hesaplı kullanımda şifreli sayfa/medya ve bulut taslaklar
   Kanıt: app/themes.css genel tema içeriyor; kapak seçim penceresinin app/globals.css içindeki sabit renkleri ayrıca tema uyarlaması gerektiriyor. Kapak penceresinde Escape/fokus yönetimi görünmüyor.
   Tamamlanma: kapak seçici, hatalar ve kurtarma ekranı iki temada okunur. Klavye odağı pencere içinde kalır, Escape kapatır, kapanınca odağı geri verir; mobil dokunma alanları kontrol edilir.
 
-- [ ] G19 — Tracker ve planner şablonlarına sabitleme ekle.
+- [x] G19 — Tracker ve planner şablonlarına sabitleme ekle.
   Kanıt: Photo, Sticker, FreeText ve liste kartında kilit alanı var; PageData içinde şablon kilidi görünmüyor.
+  Durum (6 Aralık 2026): web tarafı tamamlandı. PageData.templateLocked (migration yok, sayfa şifreli JSON içinde); Kağıt araçlarında 'Şablonu sabitle' düğmesi; kilitliyken şablon sürüklenmez. Mobil uygulama bilinmeyen alanları koruduğu için kilidi bozmaz; mobilde kilit düğmesi henüz yok.
   Tamamlanma: habit/mood/weekly/todo alanları da kilitlenip açılır; tercih yeniden açılışta ve bulut kaydında korunur.
 
 - [ ] G20 — Büyük defter ve fotoğraflı yedeklerde performansı ölç ve iyileştir.
