@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
@@ -49,7 +51,10 @@ class _ShelfViewState extends State<ShelfView> {
         final slotWidth = constraints.maxWidth * _fraction;
         final bookWidth = slotWidth - Space.s2;
         final bookHeight = bookWidth * 270 / 190;
-        final pageHeight = bookHeight + 24;
+        // The carved plank is the same picture the web shelf uses, full width.
+        final plankHeight = constraints.maxWidth * _Plank.ratio;
+        final baseline = plankHeight * .78;
+        final pageHeight = bookHeight + plankHeight;
         final current = _current.clamp(0, count - 1);
         final selected = current < widget.books.length
             ? widget.books[current]
@@ -66,7 +71,7 @@ class _ShelfViewState extends State<ShelfView> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: 20,
+                    bottom: 0,
                     child: _Plank(dark: dark),
                   ),
                   PageView.builder(
@@ -86,7 +91,7 @@ class _ShelfViewState extends State<ShelfView> {
                         return Align(
                           alignment: Alignment.bottomCenter,
                           child: Padding(
-                            padding: const EdgeInsets.only(bottom: 20),
+                            padding: EdgeInsets.only(bottom: baseline),
                             child: Transform.scale(
                               scale: .8 + .2 * near,
                               alignment: Alignment.bottomCenter,
@@ -181,22 +186,41 @@ class _ShelfBook extends StatelessWidget {
     child: GestureDetector(
       onTap: onOpen,
       onLongPress: onManage,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.control),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 10,
-              offset: Offset(2, 4),
-            ),
-          ],
-        ),
-        child: CoverImage(
-          cover: book.cover,
-          tone: book.tone,
-          title: book.title,
-        ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final k = box.maxWidth / 190;
+          final cover = CoverImage(
+            cover: book.cover,
+            tone: book.tone,
+            title: book.title,
+          );
+          // Same soft drop shadow as the web cover:
+          // drop-shadow(7px 12px 9px #493c3038).
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Transform.translate(
+                  offset: Offset(7 * k, 12 * k),
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: 4.5 * k,
+                      sigmaY: 4.5 * k,
+                    ),
+                    child: ColorFiltered(
+                      colorFilter: const ColorFilter.mode(
+                        Color(0x55493C30),
+                        BlendMode.srcIn,
+                      ),
+                      child: cover,
+                    ),
+                  ),
+                ),
+              ),
+              cover,
+            ],
+          );
+        },
       ),
     ),
   );
@@ -242,31 +266,29 @@ class _NewSlot extends StatelessWidget {
 class _Plank extends StatelessWidget {
   const _Plank({required this.dark});
 
+  /// Height over width of assets/branding/library-shelf.webp.
+  static const ratio = 112 / 1448;
+
   final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final top = dark ? const Color(0xFF6B5146) : const Color(0xFFD2B59C);
-    final front = dark ? const Color(0xFF4E3A33) : const Color(0xFFA98467);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(height: 8, color: top),
-        Container(
-          height: 14,
-          decoration: BoxDecoration(
-            color: front,
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x33000000),
-                blurRadius: 8,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-        ),
-      ],
+    final image = Image.asset(
+      'assets/branding/library-shelf.webp',
+      width: double.infinity,
+      fit: BoxFit.fitWidth,
+      excludeFromSemantics: true,
     );
+    // Same wood in both themes, just a little dimmer in the dark one.
+    return dark
+        ? ColorFiltered(
+            colorFilter: const ColorFilter.mode(
+              Color(0xFFC8C8C8),
+              BlendMode.modulate,
+            ),
+            child: image,
+          )
+        : image;
   }
 }
 

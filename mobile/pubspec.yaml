@@ -71,6 +71,7 @@ flutter:
   assets:
     - assets/covers/
     - assets/branding/icon-1024.png
+    - assets/branding/library-shelf.webp
   fonts:
     - family: CormorantGaramond
       fonts:
