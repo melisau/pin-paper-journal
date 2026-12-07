@@ -56,6 +56,7 @@ void main() {
       await loadFont(family, [for (final f in files) 'assets/fonts/$f']);
     }
     await loadFont('MaterialIcons', ['/opt/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     backend = FakeBackend();
     backend.client;
