@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
@@ -10,6 +11,7 @@ import '../../widgets/cover_image.dart';
 import '../journal/journal_screen.dart';
 import '../settings/settings_sheet.dart';
 import 'journal_form_sheet.dart';
+import 'shelf_view.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -18,17 +20,23 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
+const _viewKey = 'scraply-library-view:v1';
+
 class _LibraryScreenState extends State<LibraryScreen> {
   List<Book>? _books;
   ({int used, int quota})? _usage;
   Object? _error;
   List<PendingCleanup> _cleanups = const [];
   bool _cleaning = false;
+  bool _shelf = true;
 
   @override
   void initState() {
     super.initState();
     _load();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _shelf = p.getString(_viewKey) != 'grid');
+    });
   }
 
   Future<void> _load() async {
@@ -137,6 +145,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ) ??
       false;
 
+  Future<void> _setShelf(bool shelf) async {
+    setState(() => _shelf = shelf);
+    (await SharedPreferences.getInstance()).setString(_viewKey, shelf ? 'shelf' : 'grid');
+  }
+
   void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   @override
@@ -146,6 +159,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
       appBar: AppBar(
         title: Text(context.t('Your journals')),
         actions: [
+          if (books != null && books.isNotEmpty)
+            IconButton(
+              key: const ValueKey('view-toggle'),
+              tooltip: context.t(_shelf ? 'Grid view' : 'Shelf view'),
+              icon: Icon(_shelf ? Icons.grid_view_rounded : Icons.view_carousel_outlined),
+              onPressed: () => _setShelf(!_shelf),
+            ),
           IconButton(
             tooltip: context.t('Settings'),
             icon: const Icon(Icons.tune_rounded),
@@ -220,6 +240,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
             else if (books.isEmpty)
               SliverFillRemaining(hasScrollBody: false, child: _EmptyLibrary(onCreate: _create))
+            else if (_shelf)
+              SliverPadding(
+                padding: const EdgeInsets.only(top: Space.s2, bottom: Space.s8 + Space.s4),
+                sliver: SliverToBoxAdapter(
+                  child: ShelfView(books: books, onOpen: _open, onManage: _manage, onCreate: _create),
+                ),
+              )
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s8 + Space.s4),

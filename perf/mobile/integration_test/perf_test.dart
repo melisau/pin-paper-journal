@@ -34,6 +34,10 @@ Future<bool> has(WidgetTester tester, Key key, String scenario) async {
   await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 10));
   if (find.byKey(key).evaluate().isNotEmpty) return true;
   skipped.add('$scenario (missing $key)');
+  // Diagnostics: what is on screen instead.
+  final texts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().take(12).toList();
+  // ignore: avoid_print
+  print('perf-debug $scenario: texts=$texts exception=${tester.takeException()}');
   return false;
 }
 

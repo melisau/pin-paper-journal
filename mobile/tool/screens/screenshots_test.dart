@@ -18,6 +18,7 @@ import 'package:pin_paper/features/journal/journal_screen.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
 import 'package:pin_paper/features/onboarding/onboarding_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/support/fake_backend.dart';
 
@@ -55,6 +56,8 @@ void main() {
       await loadFont(family, [for (final f in files) 'assets/fonts/$f']);
     }
     await loadFont('MaterialIcons', ['/opt/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+    // ignore: invalid_use_of_visible_for_testing_member
+    SharedPreferences.setMockInitialValues({});
     backend = FakeBackend();
     backend.client;
     master = generateEncryptionKey();
@@ -131,6 +134,12 @@ void main() {
   testWidgets('library', (t) => shoot(t, '2-kutuphane', const LibraryScreen(), session: backend.session(master)));
   testWidgets('library dark',
       (t) => shoot(t, '3-kutuphane-koyu', const LibraryScreen(), session: backend.session(master), mode: ThemeMode.dark));
+  testWidgets('shelf swipe', (t) async {
+    await shoot(t, 'raf-kaydirilmis', const LibraryScreen(), session: backend.session(master), before: () async {
+      await t.drag(find.byKey(const ValueKey('shelf')), const Offset(-200, 0));
+      await t.pumpAndSettle();
+    });
+  });
   testWidgets('journal', (t) => shoot(t, '4-sayfa', const JournalScreen(book: Book(id: '33333330-3333-4333-8333-333333333333', title: 'Ağustos', tone: 'rose', label: '')),
       session: backend.session(master)));
 
