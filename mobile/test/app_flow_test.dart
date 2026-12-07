@@ -227,7 +227,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('template-$template')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     return {};
   }
@@ -255,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-mood')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('mood-marker-1')));
     await tester.tap(find.byKey(const ValueKey('mood-day-4')));
@@ -268,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-weekly')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('weekly-1')));
     await tester.pumpAndSettle();
@@ -369,7 +369,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('order-up-1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     expect(await saved(), [(ids[2], 'Day 3'), (ids[1], 'Day 2'), (ids[0], 'Day 1')]);
     expect(find.text('Page 3 / 3'), findsOneWidget, reason: 'the page that was open stays open');
@@ -386,7 +386,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add-free-text')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Write anywhere');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     var saved = await savedPage(tester, session);
     var texts = saved['freeTexts'] as List;
@@ -405,7 +405,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('edit-free-text')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Changed');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     saved = await savedPage(tester, session);
     texts = saved['freeTexts'] as List;
@@ -452,6 +452,26 @@ void main() {
     expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
   });
 
+  testWidgets('writing panel shows font, size and ink choices without opening settings', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('write-note')));
+    await tester.pumpAndSettle();
+    expect(find.text('More'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quick-font-serif')));
+    await tester.tap(find.byKey(const ValueKey('quick-size-up')));
+    await tester.pump();
+    final saved = await savedPage(tester, session);
+    expect(saved['font'], 'serif');
+    expect(saved['fontSize'], isA<int>());
+    expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
+  });
+
   testWidgets('rotation: type exact degrees, straighten, and twist with two fingers', (tester) async {
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
@@ -463,7 +483,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add-free-text')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Turn me');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Turn me'));
@@ -565,7 +585,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('template-lock')));
     await tester.pumpAndSettle();
     expect(tester.widgetList<Slider>(find.byType(Slider)).where((s) => s.onChanged == null).length, 4, reason: 'only the four position sliders freeze, font size stays free');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     final saved = await savedPage(tester, session);
     expect(saved['templateLocked'], isTrue);
