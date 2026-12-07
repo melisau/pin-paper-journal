@@ -1,6 +1,8 @@
 // Widget tests against the in-memory backend: the library decrypts what the
 // web would store, edits autosave through the checked RPC, unknown fields
 // survive, and a revision conflict shows the keep-both choice.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pin_paper/core/l10n.dart';
@@ -10,6 +12,7 @@ import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
 import 'package:pin_paper/features/drawing/drawing_raster.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
+import 'package:pin_paper/features/journal/paper_page.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,6 +34,16 @@ Future<void> settleSave(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump();
   }
+}
+
+/// Opens the full page settings sheet from the writing panel.
+Future<void> openPageSheet(WidgetTester tester) async {
+  if (find.byKey(const ValueKey('write-note')).evaluate().isNotEmpty) {
+    await tester.tap(find.byKey(const ValueKey('write-note')));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(const ValueKey('writing-settings')));
+  await tester.pumpAndSettle();
 }
 
 /// A tall screen so the whole page editor is built (it is a lazy list).
@@ -210,7 +223,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
-    await tester.tap(find.text('Edit page'));
+    await openPageSheet(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('template-$template')));
     await tester.pumpAndSettle();
@@ -238,7 +251,7 @@ void main() {
     expect((saved['trackerChecks'] as List)[2], isTrue);
     expect(saved['visionBoard'], {'web-only': true});
 
-    await tester.tap(find.text('Edit page'));
+    await openPageSheet(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-mood')));
     await tester.pumpAndSettle();
@@ -251,7 +264,7 @@ void main() {
     expect((saved['moodEntries'] as List)[4], {'marker': '😌', 'color': '#9fc7ad'});
     expect((saved['moodEntries'] as List).take(4), everyElement(isNull));
 
-    await tester.tap(find.text('Edit page'));
+    await openPageSheet(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-weekly')));
     await tester.pumpAndSettle();
@@ -294,7 +307,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
-    await tester.tap(find.text('Edit page'));
+    await openPageSheet(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('font-ink')));
     await tester.pumpAndSettle();
@@ -407,6 +420,89 @@ void main() {
     expect(saved['freeTexts'], isEmpty);
   });
 
+  testWidgets('writing happens under the visible page, not on a full screen', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('write-note')));
+    await tester.pumpAndSettle();
+    // The page is still on screen above the writing field.
+    expect(find.byType(PaperPage), findsOneWidget);
+    final pageBottom = tester.getBottomLeft(find.byType(PaperPage)).dy;
+    expect(tester.getTopLeft(find.byKey(const ValueKey('page-writing'))).dy, greaterThanOrEqualTo(pageBottom - 1));
+    expect(find.text('Waves and lemonade.'), findsWidgets);
+
+    await tester.enterText(find.byKey(const ValueKey('page-writing')), 'Salt on my lips');
+    await tester.pump();
+    // The page shows the letters as they are typed.
+    expect(find.descendant(of: find.byType(PaperPage), matching: find.text('Salt on my lips')), findsOneWidget);
+    final saved = await savedPage(tester, session);
+    expect(saved['note'], 'Salt on my lips');
+
+    await tester.tap(find.byKey(const ValueKey('writing-done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('page-writing')), findsNothing);
+    // Tapping the written text on the page starts writing again.
+    await tester.tap(find.descendant(of: find.byType(PaperPage), matching: find.text('Salt on my lips')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
+  });
+
+  testWidgets('rotation: type exact degrees, straighten, and twist with two fingers', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('add-free-text')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Turn me');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Turn me'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('rotation-degrees')), '45');
+    await tester.pumpAndSettle();
+    var saved = await savedPage(tester, session);
+    expect((saved['freeTexts'] as List).single['rotation'], 45);
+
+    await tester.enterText(find.byKey(const ValueKey('rotation-degrees')), '-200'); // wraps to 160
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect((saved['freeTexts'] as List).single['rotation'], 160);
+
+    await tester.tap(find.byKey(const ValueKey('rotation-reset')));
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect((saved['freeTexts'] as List).single['rotation'], 0);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    // Two fingers on the text twist it a quarter turn clockwise.
+    final center = tester.getCenter(find.text('Turn me')) + const Offset(0, 0);
+    final a = await tester.startGesture(center + const Offset(-30, 0), pointer: 1);
+    final b = await tester.startGesture(center + const Offset(30, 0), pointer: 2);
+    await tester.pump();
+    for (var i = 1; i <= 9; i++) {
+      final angle = i * 10 * 3.14159265 / 180;
+      await a.moveTo(center + Offset(-30 * math.cos(angle), -30 * math.sin(angle)));
+      await b.moveTo(center + Offset(30 * math.cos(angle), 30 * math.sin(angle)));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect(((saved['freeTexts'] as List).single['rotation'] as num).toDouble(), inInclusiveRange(20, 100));
+  });
+
   testWidgets('library offers to retry a failed cleanup and then frees the files', (tester) async {
     backend.pendingDeletions.add({'id': 'job-1', 'storage_paths': ['u/j/a.bin', 'u/j/b.bin']});
     final session = backend.session(master);
@@ -464,7 +560,7 @@ void main() {
   testWidgets('template lock is saved and freezes the position sliders', (tester) async {
     final session = backend.session(master);
     await openAndSwitch(tester, session, 'habit');
-    await tester.tap(find.text('Edit page'));
+    await openPageSheet(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-lock')));
     await tester.pumpAndSettle();

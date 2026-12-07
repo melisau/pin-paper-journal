@@ -25,7 +25,9 @@ double photoSizePercent(num size) => math.min(75, math.max(14, size / journalDes
 /// What the page needs from the open journal.
 abstract interface class PageHost {
   Future<Uint8List?> photoBytes(Map<String, dynamic> photo);
-  void moveObject(String list, Object id, double x, double y);
+  /// One drag/pinch/twist gesture finished: new position (percent of the page),
+  /// turn in degrees added to the current rotation, and a size factor.
+  void transformObject(String list, Object id, double x, double y, double turnDegrees, double sizeFactor);
   void selectObject(String list, Map<String, dynamic> item);
   void editText();
   void toggleListItem(String list, Object id);
@@ -116,11 +118,13 @@ class PaperPage extends StatelessWidget {
       rotation: numOr(item['rotation'], 0),
       movable: editable && item['locked'] != true,
       onTap: editable ? () => host.selectObject(list, item) : null,
-      onMoved: (dx, dy) => host.moveObject(
+      onTransformed: (dx, dy, turn, factor) => host.transformObject(
         list,
         item['id'] as Object,
         (numOr(item['x'], 0) + dx / w * 100).clamp(0, 95).toDouble(),
         (numOr(item['y'], 0) + dy / h * 100).clamp(0, 95).toDouble(),
+        turn,
+        factor,
       ),
       child: child,
     );
@@ -337,7 +341,7 @@ class _MovableObject extends StatefulWidget {
     required this.y,
     required this.rotation,
     required this.movable,
-    required this.onMoved,
+    required this.onTransformed,
     required this.child,
     this.width,
     this.onTap,
@@ -346,7 +350,9 @@ class _MovableObject extends StatefulWidget {
   final double x, y, rotation;
   final double? width;
   final bool movable;
-  final void Function(double dx, double dy) onMoved;
+
+  /// Drag in px, twist in degrees and pinch factor of one finished gesture.
+  final void Function(double dx, double dy, double turnDegrees, double factor) onTransformed;
   final VoidCallback? onTap;
   final Widget child;
 
@@ -354,26 +360,45 @@ class _MovableObject extends StatefulWidget {
   State<_MovableObject> createState() => _MovableObjectState();
 }
 
+/// One finger drags; two fingers also twist (rotate) and pinch (resize).
 class _MovableObjectState extends State<_MovableObject> {
+  Offset _start = Offset.zero;
   Offset _drag = Offset.zero;
+  double _turn = 0; // radians
+  double _factor = 1;
 
   @override
   Widget build(BuildContext context) {
+    Widget child = Transform.rotate(angle: widget.rotation * math.pi / 180 + _turn, child: widget.child);
+    if (_factor != 1) child = Transform.scale(scale: _factor, child: child);
     return Positioned(
       left: widget.x + _drag.dx,
       top: widget.y + _drag.dy,
       width: widget.width,
       child: GestureDetector(
         onTap: widget.onTap,
-        onPanUpdate: widget.movable ? (d) => setState(() => _drag += d.delta) : null,
-        onPanEnd: widget.movable
+        onScaleStart: widget.movable ? (d) => _start = d.focalPoint : null,
+        onScaleUpdate: widget.movable
+            ? (d) => setState(() {
+                  _drag = d.focalPoint - _start;
+                  if (d.pointerCount > 1) {
+                    _turn = d.rotation;
+                    _factor = d.scale.clamp(.3, 4).toDouble();
+                  }
+                })
+            : null,
+        onScaleEnd: widget.movable
             ? (_) {
-                final moved = _drag;
-                setState(() => _drag = Offset.zero);
-                if (moved != Offset.zero) widget.onMoved(moved.dx, moved.dy);
+                final drag = _drag, turn = _turn * 180 / math.pi, factor = _factor;
+                setState(() {
+                  _drag = Offset.zero;
+                  _turn = 0;
+                  _factor = 1;
+                });
+                if (drag != Offset.zero || turn != 0 || factor != 1) widget.onTransformed(drag.dx, drag.dy, turn, factor);
               }
             : null,
-        child: Transform.rotate(angle: widget.rotation * math.pi / 180, child: widget.child),
+        child: child,
       ),
     );
   }

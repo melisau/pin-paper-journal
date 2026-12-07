@@ -46,6 +46,8 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   bool _busy = false;
   bool _drawing = false;
   bool _reading = false;
+  bool _writing = false;
+  final _noteField = TextEditingController();
   final _captureKey = GlobalKey();
   late final DrawingSession _pen;
 
@@ -79,6 +81,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     _pen.dispose();
     _journal.dispose();
     _pager.dispose();
+    _noteField.dispose();
     super.dispose();
   }
 
@@ -88,12 +91,17 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   Future<Uint8List?> photoBytes(Map<String, dynamic> photo) => _journal.photoBytes(photo);
 
   @override
-  void moveObject(String list, Object id, double x, double y) {
+  void transformObject(String list, Object id, double x, double y, double turnDegrees, double sizeFactor) {
+    final isPhoto = list == 'photos', isText = list == 'freeTexts';
     _journal.updatePage(_index, (data) {
       for (final item in (data[list] as List? ?? const []).cast<Map>()) {
-        if (item['id'] == id) {
-          item['x'] = double.parse(x.toStringAsFixed(2));
-          item['y'] = double.parse(y.toStringAsFixed(2));
+        if (item['id'] != id) continue;
+        item['x'] = double.parse(x.toStringAsFixed(2));
+        item['y'] = double.parse(y.toStringAsFixed(2));
+        if (turnDegrees != 0) item['rotation'] = normalizeDegrees(numOr(item['rotation'], 0) + turnDegrees);
+        if (sizeFactor != 1) {
+          final lo = isPhoto ? 80 : isText ? 12 : 20, hi = isPhoto ? 420 : isText ? 48 : 160;
+          item['size'] = (numOr(item['size'], isPhoto ? 180 : isText ? 18 : 52) * sizeFactor).clamp(lo, hi).round();
         }
       }
     });
@@ -131,7 +139,20 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   void editPage(void Function(Map<String, dynamic> data) change) => _journal.updatePage(_index, change);
 
   @override
-  void editText() => showPageEditSheet(context, _journal, _index);
+  void editText() => _startWriting();
+
+  /// Writing happens under the page, not on a separate screen: the page stays
+  /// visible above the keyboard and shows each letter as it is typed.
+  void _startWriting() {
+    if (_journal.pages.isEmpty || _journal.saveState == SaveState.conflict) return;
+    _noteField.text = _journal.pages[_index].note;
+    setState(() => _writing = true);
+  }
+
+  void _stopWriting() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _writing = false);
+  }
 
   @override
   void toggleListItem(String list, Object id) {
@@ -341,11 +362,13 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   'earlier' => _moveCurrent(_index - 1),
                   'later' => _moveCurrent(_index + 1),
                   'order' => _openOrder(),
+                  'settings' => showPageEditSheet(context, _journal, _index),
                   'reading' => setState(() => _reading = true),
                   'share' => _sharePage(),
                   _ => null,
                 },
                 itemBuilder: (context) => [
+                  PopupMenuItem(value: 'settings', enabled: !conflict, child: Text(context.t('Edit page'))),
                   PopupMenuItem(value: 'reading', child: Text(context.t('Reading mode'))),
                   PopupMenuItem(value: 'share', enabled: !_busy, child: Text(context.t('Share page as image'))),
                   PopupMenuItem(value: 'earlier', enabled: !conflict && _index > 0, child: Text(context.t('Move earlier'))),
@@ -378,7 +401,10 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         controller: _pager,
                         physics: _drawing ? const NeverScrollableScrollPhysics() : null,
                         itemCount: pages.length,
-                        onPageChanged: (i) => setState(() => _index = i),
+                        onPageChanged: (i) => setState(() {
+                          _index = i;
+                          _writing = false;
+                        }),
                         itemBuilder: (context, i) => Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
@@ -397,15 +423,22 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         ),
                       ),
               ),
-              if (!loading && !_drawing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
+              if (!loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
               if (!loading && _reading)
                 const SizedBox(height: Space.s1)
               else if (!loading && _drawing)
                 DrawingBar(session: _pen, onDone: () => _toggleDrawing(false))
+              else if (!loading && _writing)
+                _WritingPanel(
+                  controller: _noteField,
+                  onChanged: (v) => _journal.updatePage(_index, (d) => d['note'] = v),
+                  onSettings: () => showPageEditSheet(context, _journal, _index),
+                  onDone: _stopWriting,
+                )
               else if (!loading)
                 _Toolbar(
                   enabled: !conflict && !_busy,
-                  onWrite: editText,
+                  onWrite: _startWriting,
                   onPhoto: _addPhoto,
                   onSticker: _addSticker,
                   onText: _addFreeText,
@@ -555,11 +588,54 @@ class _Toolbar extends StatelessWidget {
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Row(children: [
-        item(Icons.edit_note_rounded, context.t('Edit page'), onWrite),
+        item(Icons.edit_note_rounded, context.t('Write'), onWrite, key: const ValueKey('write-note')),
         item(Icons.add_photo_alternate_outlined, context.t('Add photo'), onPhoto),
         item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker, key: const ValueKey('add-sticker')),
         item(Icons.text_fields, context.t('Add text'), onText, key: const ValueKey('add-free-text')),
         item(Icons.draw_outlined, context.t('Draw'), onDraw, key: const ValueKey('start-drawing')),
+      ]),
+    );
+  }
+}
+
+/// The note field docked under the page while writing.
+class _WritingPanel extends StatelessWidget {
+  const _WritingPanel({required this.controller, required this.onChanged, required this.onSettings, required this.onDone});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onSettings;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+      padding: const EdgeInsets.fromLTRB(Space.s2, Space.s1, Space.s1, Space.s1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: TextField(
+            key: const ValueKey('page-writing'),
+            controller: controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(hintText: context.t('Write on the page…'), border: InputBorder.none, isDense: true),
+            onChanged: onChanged,
+          ),
+        ),
+        Column(children: [
+          IconButton.filled(key: const ValueKey('writing-done'), tooltip: context.t('Done'), icon: const Icon(Icons.check), onPressed: onDone),
+          IconButton(key: const ValueKey('writing-settings'), tooltip: context.t('Edit page'), icon: const Icon(Icons.tune), onPressed: onSettings),
+        ]),
       ]),
     );
   }

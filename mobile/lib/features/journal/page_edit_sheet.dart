@@ -7,7 +7,7 @@ import '../../data/journal_page.dart';
 import '../../data/page_templates.dart';
 import '../../state/journal_controller.dart';
 
-/// Text, lists and paper style of one page. Every change is applied at once
+/// Title, lists and paper style of one page (the note is written on the page itself). Every change is applied at once
 /// and autosaved by the journal controller.
 Future<void> showPageEditSheet(BuildContext context, JournalController journal, int index) =>
     showModalBottomSheet<void>(
@@ -44,13 +44,12 @@ const templateLabels = {
 class _PageEditorState extends State<_PageEditor> {
   JournalPage get page => widget.journal.pages[widget.index];
   late final _title = TextEditingController(text: page.data['title'] as String? ?? '');
-  late final _note = TextEditingController(text: page.note);
   final _newJoy = TextEditingController();
   final _newTask = TextEditingController();
 
   @override
   void dispose() {
-    for (final c in [_title, _note, _newJoy, _newTask]) {
+    for (final c in [_title, _newJoy, _newTask]) {
       c.dispose();
     }
     super.dispose();
@@ -96,16 +95,6 @@ class _PageEditorState extends State<_PageEditor> {
             decoration: InputDecoration(labelText: context.t('Title')),
             textCapitalization: TextCapitalization.sentences,
             onChanged: (v) => _edit((d) => d['title'] = v),
-          ),
-          const SizedBox(height: Space.s2),
-          TextField(
-            key: const ValueKey('page-writing'),
-            controller: _note,
-            minLines: 5,
-            maxLines: 12,
-            decoration: InputDecoration(labelText: context.t('Note'), alignLabelWithHint: true),
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (v) => _edit((d) => d['note'] = v),
           ),
           const SizedBox(height: Space.s3),
           Text(context.t('Writing style'), style: theme.textTheme.titleMedium),

@@ -38,7 +38,7 @@ class _PhotoHost implements PageHost {
   @override
   Future<Uint8List?> photoBytes(Map<String, dynamic> photo) async => images[photo['assetId']];
   @override
-  void moveObject(String list, Object id, double x, double y) {}
+  void transformObject(String list, Object id, double x, double y, double turnDegrees, double sizeFactor) {}
   @override
   void selectObject(String list, Map<String, dynamic> item) {}
   @override
@@ -221,6 +221,35 @@ void main() {
       await shoot(t, 'sablon-$template', JournalScreen(book: book), session: backend.session(master));
     });
   }
+
+  // Selected text: size, exact rotation, delete.
+  testWidgets('rotate sheet', (t) async {
+    final book = const Book(id: '33333331-3333-4333-8333-333333333333', title: 'Düğün anıları', tone: 'rose', label: '');
+    await shoot(t, 'dondurme', JournalScreen(book: book), session: backend.session(master), before: () async {
+      await t.tap(find.byKey(const ValueKey('add-free-text')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('free-text-field')), 'Eğik duran not');
+      await t.tap(find.text('Bitti'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Eğik duran not'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('rotation-degrees')), '-12');
+      await t.pumpAndSettle();
+    });
+  });
+
+  // Writing: the page stays visible above the keyboard.
+  testWidgets('writing panel', (t) async {
+    const book = Book(id: '33333332-3333-4333-8333-333333333333', title: 'Küçük şeyler', tone: 'rose', label: '');
+    await shoot(t, 'yazma', JournalScreen(book: book), session: backend.session(master), before: () async {
+      await t.tap(find.byKey(const ValueKey('write-note')));
+      await t.pumpAndSettle();
+      t.view.viewInsets = const FakeViewPadding(bottom: 1000);
+      addTearDown(t.view.resetViewInsets);
+      await t.enterText(find.byKey(const ValueKey('page-writing')), 'Sahilde uzun bir yürüyüş, limonata ve eski bir şarkı.\nYazarken defterimi görüyorum.');
+      await t.pumpAndSettle();
+    });
+  });
 
   // Photos keep their own proportions; frame styles and shapes.
   testWidgets('photos', (t) async {
