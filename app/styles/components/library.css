@@ -27,3 +27,36 @@
   .appearance-close{width:44px;height:44px}
   .appearance-tabs button,.appearance-remove-cover{min-height:44px}
 }
+
+/* Encrypted storage meter: theme font, soft card, rounded track with a filled bar. */
+.library-screen .storage-usage {
+  display: grid;
+  gap: var(--space-1);
+  width: min(360px, 88vw);
+  margin: var(--space-2) auto 0;
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-lh);
+}
+.library-screen .storage-usage div { display: flex; justify-content: space-between; gap: var(--space-1); margin: 0; }
+.library-screen .storage-usage strong { font-weight: var(--weight-medium); }
+.library-screen .storage-usage span { color: var(--color-text-muted); }
+.library-screen .storage-usage progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+.library-screen .storage-usage progress::-webkit-progress-bar { background: var(--color-surface-muted); border-radius: var(--radius-pill); }
+.library-screen .storage-usage progress::-webkit-progress-value { background: var(--color-primary); border-radius: var(--radius-pill); }
+.library-screen .storage-usage progress::-moz-progress-bar { background: var(--color-primary); border-radius: var(--radius-pill); }
