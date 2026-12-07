@@ -94,8 +94,13 @@ void main() {
         }
         await tester.pumpAndSettle();
       }, reportKey: 'typing');
-      // Close the sheet (if any) without saving changes that matter.
-      await tester.tapAt(const Offset(10, 10));
+      // Close the writing panel (or an older sheet) so the toolbar is back.
+      final done = find.byKey(const ValueKey('writing-done'));
+      if (done.evaluate().isNotEmpty) {
+        await tester.tap(done);
+      } else {
+        await tester.tapAt(const Offset(10, 10));
+      }
       await tester.pumpAndSettle();
     }
 
