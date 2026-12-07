@@ -192,7 +192,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
       <p className="auth-copy">{t("Your journal content is encrypted in your browser before it is saved.")}</p>
       <form onSubmit={submit}>
         <label><span><Mail /> {t("Email")}</span><input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <label><span><LockKeyhole /> {t("Password")}</span><input type="password" minLength={10} autoComplete={mode === "signin" ? "current-password" : "new-password"} required value={password} onChange={e => setPassword(e.target.value)} /></label>
+        <label><span><LockKeyhole /> {t("Password")}</span><input type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required value={password} onChange={e => setPassword(e.target.value)} /></label>
         <label className="security-mode"><input type="checkbox" checked={highSecurity} onChange={e => { const enabled=e.target.checked;setHighSecurity(enabled);void setHighSecurityMode(enabled); }}/><span>{t("High security — keep the journal key only in memory")}</span></label>
         <button className="auth-submit" disabled={busy}>{t(busy ? "Please wait…" : mode === "signin" ? "Open my journals" : "Create account")}</button>
       </form>

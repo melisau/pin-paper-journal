@@ -122,7 +122,7 @@ export const turkish: Record<string, string> = {
   "Recovery code": "Kurtarma kodu", "New password": "Yeni şifre", "Confirm new password": "Yeni şifreyi doğrula",
   "Securing your journals…": "Defterlerin güvenceye alınıyor…", "Update password & unlock": "Şifreyi güncelle ve aç",
   "Your recovery code is never stored by Scraply.": "Kurtarma kodun Scraply tarafından saklanmaz.",
-  "The new passwords do not match.": "Yeni şifreler eşleşmiyor.", "Use at least 10 characters for your new password.": "Yeni şifren en az 10 karakter olmalı.",
+  "The new passwords do not match.": "Yeni şifreler eşleşmiyor.", "Use at least 8 characters for your new password.": "Yeni şifren en az 8 karakter olmalı.",
   "Opening your encryption key with the recovery code…": "Şifreleme anahtarın kurtarma koduyla açılıyor…",
   "Your recovery session expired. Request a new password-reset email.": "Kurtarma oturumunun süresi dolmuş. Yeni bir şifre sıfırlama e-postası iste.",
   "Your encryption recovery bundle could not be found.": "Şifreleme kurtarma paketin bulunamadı.",
