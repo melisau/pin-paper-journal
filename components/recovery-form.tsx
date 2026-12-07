@@ -89,7 +89,7 @@ export function RecoveryForm() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (password !== confirmation) return setMessage("The new passwords do not match.");
-    if (password.length < 10) return setMessage("Use at least 10 characters for your new password.");
+    if (password.length < 8) return setMessage("Use at least 8 characters for your new password.");
     if (mode === "reset" && (!resetUnderstood || resetWord.trim().toLocaleUpperCase(language === "tr" ? "tr-TR" : "en-US") !== confirmWord)) {
       return setMessage("To start over, tick the box and type the confirmation word.");
     }
@@ -170,8 +170,8 @@ export function RecoveryForm() {
 
       <form onSubmit={submit}>
         {mode === "code" && <label><span><KeyRound/> {t("Recovery code")}</span><input type="password" autoComplete="one-time-code" spellCheck={false} required value={recoveryCode} onChange={event => setRecoveryCode(event.target.value)} /></label>}
-        <label><span><LockKeyhole/> {t("New password")}</span><input type="password" minLength={10} autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-        <label><span><LockKeyhole/> {t("Confirm new password")}</span><input type="password" minLength={10} autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
+        <label><span><LockKeyhole/> {t("New password")}</span><input type="password" minLength={8} autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
+        <label><span><LockKeyhole/> {t("Confirm new password")}</span><input type="password" minLength={8} autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
         {mode === "reset" && <>
           <label className="security-mode"><input type="checkbox" checked={resetUnderstood} onChange={event => setResetUnderstood(event.target.checked)}/><span>{t("I understand that my current journals and photos will be permanently deleted and cannot be recovered.")}</span></label>
           <label><span>{t("Type {word} to confirm", { word: confirmWord })}</span><input autoComplete="off" spellCheck={false} value={resetWord} onChange={event => setResetWord(event.target.value)} /></label>
