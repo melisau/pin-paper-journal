@@ -101,6 +101,12 @@ class SessionController extends ChangeNotifier {
     highSecurity = await keys.isHighSecurity();
     _authSub = client.auth.onAuthStateChange.listen((event) {
       if (event.event == AuthChangeEvent.signedOut) _lock(signedOut: true);
+      // The confirmation link opened the app: the session exists, the journals
+      // still need the password.
+      if (event.event == AuthChangeEvent.signedIn && !_passwordSignIn && status == SessionStatus.signedOut) {
+        status = SessionStatus.locked;
+        notifyListeners();
+      }
     });
     final user = client.auth.currentUser;
     if (user == null) {
@@ -114,8 +120,16 @@ class SessionController extends ChangeNotifier {
   }
 
   /// Returns a message to show, or null when the journals are open.
+  bool _passwordSignIn = false;
+
   Future<String?> signIn(String email, String password) async {
-    await client.auth.signInWithPassword(email: email.trim(), password: password);
+    _passwordSignIn = true;
+    try {
+      await client.auth.signInWithPassword(email: email.trim(), password: password);
+    } finally {
+      // Auth events arrive asynchronously; keep the guard past this tick.
+      Future<void>.delayed(const Duration(seconds: 1), () => _passwordSignIn = false);
+    }
     return unlock(password);
   }
 
@@ -198,7 +212,7 @@ class SessionController extends ChangeNotifier {
     await client.auth.signUp(
       email: email.trim(),
       password: password,
-      emailRedirectTo: AppConfig.authRedirectUrl.isEmpty ? null : AppConfig.authRedirectUrl,
+      emailRedirectTo: AppConfig.appRedirectUrl,
     );
   }
 

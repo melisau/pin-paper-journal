@@ -197,3 +197,5 @@ ink keep their own colours on both clients.
 ## 8. Language
 
 English and Turkish on both clients. Turkish strings follow `lib/i18n.ts`.
+
+- Mobile sign-up confirmation links use `com.scraply.app://auth-callback` (opens the app, then asks for the password); web sign-up is unchanged.
