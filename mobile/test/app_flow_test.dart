@@ -136,6 +136,46 @@ void main() {
     expect(find.byType(JournalScreen), findsOneWidget);
   });
 
+  testWidgets('under the shelf: last written page of the selected journal and quick actions', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final session = backend.session(master);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const LibraryScreen(), language: AppLanguage.tr));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    for (var i = 0; i < 3; i++) {
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    }
+    await tester.pump();
+    expect(find.text('Son yazdığın'), findsOneWidget);
+    expect(find.text('Waves and lemonade.'), findsOneWidget);
+    expect(find.text('Yazmaya devam et'), findsOneWidget);
+    expect(find.text('Fotoğraf'), findsOneWidget);
+    expect(find.text('Çıkartma'), findsOneWidget);
+    expect(find.text('Hayal panosu'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('deck-last-page')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+    expect(find.byType(JournalScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('journal-page')), findsOneWidget);
+  });
+
+  testWidgets('on the new-journal slot the deck steps aside', (tester) async {
+    final session = backend.session(master);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const LibraryScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.drag(find.byKey(const ValueKey('shelf')), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('deck-continue')), findsNothing);
+  });
+
   testWidgets('an edit autosaves with the expected revision and keeps unknown fields', (tester) async {
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');

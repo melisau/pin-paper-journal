@@ -84,6 +84,9 @@ void main() {
     ]) {
       await loadFont(family, [for (final f in files) 'assets/fonts/$f']);
     }
+    await loadFont('Manrope', ['assets/fonts/Manrope-400.ttf', 'assets/fonts/Manrope-600.ttf', 'assets/fonts/Manrope-700.ttf']);
+    await loadFont('CormorantGaramond', ['assets/fonts/CormorantGaramond-600.ttf', 'assets/fonts/CormorantGaramond-700.ttf']);
+    await loadFont('Caveat', ['assets/fonts/Caveat-400.ttf']);
     await loadFont('MaterialIcons', ['/opt/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
@@ -163,6 +166,9 @@ void main() {
   testWidgets('library', (t) => shoot(t, '2-kutuphane', const LibraryScreen(), session: backend.session(master)));
   testWidgets('library dark',
       (t) => shoot(t, '3-kutuphane-koyu', const LibraryScreen(), session: backend.session(master), mode: ThemeMode.dark));
+  testWidgets('library deck', (t) => shoot(t, 'kutuphane-deste', const LibraryScreen(), session: backend.session(master)));
+  testWidgets('library deck dark',
+      (t) => shoot(t, 'kutuphane-deste-koyu', const LibraryScreen(), session: backend.session(master), mode: ThemeMode.dark));
   testWidgets('shelf swipe', (t) async {
     await shoot(t, 'raf-kaydirilmis', const LibraryScreen(), session: backend.session(master), before: () async {
       await t.drag(find.byKey(const ValueKey('shelf')), const Offset(-200, 0));
