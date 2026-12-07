@@ -10,7 +10,7 @@ export const JOURNAL_COVERS: CoverChoice[] = [
   { id: "journal-1", label: "Moonbound leather" },
   { id: "journal-2", label: "Feather keepsake" },
   { id: "journal-3", label: "Midnight linen" },
-  { id: "journal-4", label: "Blush leather" },
+  { id: "journal-4", label: "Blush leather", body: { imageWidth: 706, imageHeight: 1106, x: 0, y: 0, width: 706, height: 940 } },
   { id: "journal-5", label: "Golden yellow", body: { imageWidth: 1024, imageHeight: 1024, x: 256, y: 137, width: 506, height: 715 } },
   { id: "journal-6", label: "Soft lemon", body: { imageWidth: 1024, imageHeight: 1024, x: 256, y: 137, width: 506, height: 715 } },
   { id: "journal-7", label: "Burgundy leather", body: { imageWidth: 912, imageHeight: 1155, x: 165, y: 154, width: 572, height: 821 } },
