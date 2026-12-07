@@ -94,7 +94,6 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
   .landing-grid { grid-template-columns: 1fr; }
   .landing-cta .landing-btn { flex: 1 1 100%; }
   .landing-sheet { width: 36%; top: 18%; }
-  .landing-sheet p { font-size: 14px; line-height: 20px; }
   .landing-joys { display: none; }
   .landing-flowers { display: none; }
   .landing-privacy { flex-direction: column; align-items: flex-start; }
@@ -114,7 +113,5 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
 .landing-btn-quiet { white-space: nowrap; }
 @media (max-width: 420px) { .landing-nav { gap: 4px; padding-left: 8px; padding-right: 8px; } .landing-btn-quiet { padding: 0 var(--space-1-5); } }
 
-/* Mobile: never scroll sideways (glow/sprig bleed past the viewport) */
 .landing { overflow-x: clip; }
-.landing-hero { overflow-x: clip; }
-@media (max-width: 380px) { .landing-nav { gap: 2px; padding-left: 4px; padding-right: 4px; } .landing-btn-quiet { padding: 0 12px; } .landing .landing-switcher { min-width: 0; flex-shrink: 1; } }
+@media (max-width: 380px) { .landing-nav { gap: 2px; padding-inline: 4px; } .landing-btn-quiet { padding: 0 12px; } .landing .landing-switcher { min-width: 0; flex-shrink: 1; } }
