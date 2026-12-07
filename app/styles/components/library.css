@@ -27,3 +27,12 @@
   .appearance-close{width:44px;height:44px}
   .appearance-tabs button,.appearance-remove-cover{min-height:44px}
 }
+
+/* Storage meter */
+.library-screen .storage-usage{width:min(360px,88vw);margin:16px auto 0;display:grid;gap:8px;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--card) 80%,#0000);color:var(--foreground);font:inherit;font-size:12px;line-height:16px}
+.library-screen .storage-usage div{display:flex;justify-content:space-between;margin:0;gap:8px}
+.library-screen .storage-usage span{color:var(--muted-foreground)}
+.library-screen .storage-usage progress{appearance:none;width:100%;height:8px;border:0;border-radius:999px;background:var(--secondary);overflow:hidden}
+.library-screen .storage-usage progress::-webkit-progress-bar{background:var(--secondary)}
+.library-screen .storage-usage progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
+.library-screen .storage-usage progress::-moz-progress-bar{background:var(--primary);border-radius:999px}
