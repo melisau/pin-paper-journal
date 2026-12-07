@@ -36,16 +36,11 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
 .landing-art { container-type: inline-size; position: relative; width: 100%; max-width: 520px; aspect-ratio: 1.1; justify-self: center; }
 .landing-hand { position: absolute; z-index: 2; margin: 0; font: 400 clamp(20px, 2.4vw, 26px)/1.1 var(--brand-hand); color: var(--color-primary); transform: rotate(-4deg); }
 .landing-hand-top { left: 2%; top: 0; }
-.landing-flowers { position: absolute; left: -6%; bottom: 12%; width: 20%; color: #b89a8a; z-index: 3; pointer-events: none; }
-.landing-shelf { position: absolute; left: 3%; right: 3%; bottom: 13%; display: flex; align-items: flex-end; justify-content: center; gap: 0; z-index: 1; }
-.landing-book { display: block; filter: drop-shadow(2px 6px 6px #382d2b40); }
-.landing-book-1 { height: 27cqw; width: auto; }
-.landing-book-2 { height: 23cqw; width: auto; }
-.landing-book-3 { height: 25cqw; width: auto; }
-.landing-book-4 { height: 24cqw; width: auto; }
-.landing-book-5 { height: 24cqw; width: auto; }
+.landing-flowers { position: absolute; left: 60.5%; bottom: 13%; width: 8%; color: #b89a8a; z-index: 3; pointer-events: none; }
+.landing-shelf { position: absolute; left: 4%; width: 56%; bottom: 13%; display: flex; align-items: flex-end; justify-content: space-between; z-index: 1; }
+.landing-book { display: block; height: 28cqw; width: auto; filter: drop-shadow(2px 6px 6px #382d2b40); }
 .landing-plank { position: absolute; left: 0; right: 0; bottom: 8%; height: 5%; min-height: 20px; border-radius: 3px; background: linear-gradient(#a37a58, #7d5a3f 60%, #5f432e); box-shadow: 0 10px 20px #382d2b40, inset 0 2px 0 #c49b78; z-index: 2; }
-.landing-sheet { position: absolute; right: 0; top: 4%; width: 36%; padding: 8% 6% 6%; transform: rotate(4deg); background: #fffdf7; color: #66564b; border: 1px solid #e6dccd; border-radius: 6px; box-shadow: var(--shadow-lg); background-image: repeating-linear-gradient(transparent 0 23px, #e6dccd99 23px 24px); z-index: 4; }
+.landing-sheet { position: absolute; right: 0; top: 14%; width: 33%; padding: 7% 5% 5%; transform: rotate(2deg); background: #fffdf7; color: #66564b; border: 1px solid #e6dccd; border-radius: 6px; box-shadow: var(--shadow-lg); background-image: repeating-linear-gradient(transparent 0 23px, #e6dccd99 23px 24px); z-index: 4; }
 .landing-sheet strong { display: block; font: 700 clamp(18px, 2.4vw, 24px)/1.2 var(--brand-hand); margin-bottom: var(--space-1); }
 .landing-sheet p { font: 400 clamp(15px, 1.8vw, 19px)/24px var(--brand-hand); color: #66564b; }
 .landing-sheet i { display: none; height: 6px; margin-top: 18px; border-radius: 3px; background: #66564b33; }
@@ -98,6 +93,10 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
   .landing-section { padding-top: var(--space-6); padding-bottom: var(--space-6); }
   .landing-grid { grid-template-columns: 1fr; }
   .landing-cta .landing-btn { flex: 1 1 100%; }
+  .landing-sheet { width: 36%; top: 18%; }
+  .landing-sheet p { font-size: 14px; line-height: 20px; }
+  .landing-joys { display: none; }
+  .landing-flowers { display: none; }
   .landing-privacy { flex-direction: column; align-items: flex-start; }
   .landing-final { margin-left: var(--space-2); margin-right: var(--space-2); padding: var(--space-6) var(--space-2); }
 }
