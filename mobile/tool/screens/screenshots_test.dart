@@ -3,6 +3,7 @@
 //   flutter test --update-goldens tool/screens
 // Output: tool/screens/out/*.png
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/data/page_templates.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
+import 'package:pin_paper/features/journal/paper_page.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
 import 'package:pin_paper/features/onboarding/onboarding_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
@@ -28,6 +30,33 @@ Future<void> loadFont(String family, List<String> paths) async {
     if (File(path).existsSync()) loader.addFont(Future.value(ByteData.sublistView(File(path).readAsBytesSync())));
   }
   await loader.load();
+}
+
+class _PhotoHost implements PageHost {
+  _PhotoHost(this.images);
+  final Map<String, Uint8List> images;
+  @override
+  Future<Uint8List?> photoBytes(Map<String, dynamic> photo) async => images[photo['assetId']];
+  @override
+  void moveObject(String list, Object id, double x, double y) {}
+  @override
+  void selectObject(String list, Map<String, dynamic> item) {}
+  @override
+  void editText() {}
+  @override
+  void toggleListItem(String list, Object id) {}
+  @override
+  void editPage(void Function(Map<String, dynamic> data) change) {}
+}
+
+Future<Uint8List> samplePhoto(int w, int h, Color a, Color b) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  final rect = Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble());
+  canvas.drawRect(rect, ui.Paint()..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [a, b]));
+  canvas.drawCircle(rect.center, w < h ? w / 4 : h / 4, ui.Paint()..color = const Color(0x66FFFFFF));
+  final image = await recorder.endRecording().toImage(w, h);
+  return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
 }
 
 void main() {
@@ -192,6 +221,32 @@ void main() {
       await shoot(t, 'sablon-$template', JournalScreen(book: book), session: backend.session(master));
     });
   }
+
+  // Photos keep their own proportions; frame styles and shapes.
+  testWidgets('photos', (t) async {
+    final images = await t.runAsync(() async => {
+          'tall': await samplePhoto(300, 450, const Color(0xFFD98C9A), const Color(0xFF7A4B5A)),
+          'wide': await samplePhoto(450, 300, const Color(0xFF8CB4D9), const Color(0xFF4B6A7A)),
+          'square': await samplePhoto(360, 360, const Color(0xFFD9C48C), const Color(0xFF7A6A4B)),
+        });
+    Map<String, dynamic> photo(int id, String asset, double x, double y, double rot, String shape, String? frame, [num size = 150]) => {
+          'id': id, 'assetId': asset, 'x': x, 'y': y, 'rotation': rot, 'framed': frame != null, 'z': id, 'size': size, 'shape': shape,
+          'frameStyle': ?frame,
+        };
+    final page = JournalPage.blank(1).copyWith((d) {
+      d['title'] = 'Anılar';
+      d['note'] = '';
+      d['joysVisible'] = false;
+      d['photos'] = [
+        photo(1, 'tall', 6, 8, -4, 'square', 'polaroid'),
+        photo(2, 'wide', 44, 6, 5, 'square', 'tape'),
+        photo(3, 'square', 8, 50, 3, 'round', 'thin', 120),
+        photo(4, 'wide', 40, 34, -3, 'soft', 'film', 150),
+        photo(5, 'tall', 56, 62, 6, 'square', null, 110),
+      ];
+    });
+    await shoot(t, 'fotograflar', Scaffold(body: SafeArea(child: Center(child: PaperPage(page: page, index: 0, host: _PhotoHost(images!))))));
+  });
 
   testWidgets('fonts', (t) async {
     await shoot(

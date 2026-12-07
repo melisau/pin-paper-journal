@@ -6,6 +6,7 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import 'photo_frame.dart';
 import 'template_cards.dart';
 
 const journalDesignWidth = 560.0;
@@ -128,20 +130,12 @@ class PaperPage extends StatelessWidget {
     final width = photoSizePercent(numOr(photo['size'], 180)) / 100 * w;
     final shape = photo['shape'] as String? ?? 'square';
     final radius = switch (shape) { 'round' => width, 'soft' => width * .12, 'wavy' => width * .22, _ => 2.0 };
-    final framed = photo['framed'] == true;
+    final style = photoFrameStyle(photo);
+    // Round and wavy shapes are square cut-outs; every other shape keeps the
+    // picture's own proportions (portrait stays portrait, landscape stays landscape).
     Widget image = _PhotoBytes(photo: photo, host: host, square: shape == 'round' || shape == 'wavy');
     image = ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
-    if (framed) {
-      image = Container(
-        padding: EdgeInsets.fromLTRB(width * .05, width * .05, width * .05, width * .14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(shape == 'round' ? width : 3),
-          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3))],
-        ),
-        child: image,
-      );
-    }
+    if (style != null) image = PhotoFrame(style: style, width: width, round: shape == 'round', child: image);
     return _positioned(list: 'photos', item: photo, w: w, h: h, width: width, child: image);
   }
 
@@ -396,37 +390,58 @@ class _PhotoBytes extends StatefulWidget {
   State<_PhotoBytes> createState() => _PhotoBytesState();
 }
 
+typedef _Decoded = ({Uint8List bytes, double aspect});
+
 class _PhotoBytesState extends State<_PhotoBytes> {
-  late Future<Uint8List?> _bytes = widget.host.photoBytes(widget.photo);
+  late Future<_Decoded?> _bytes = _load();
 
   String? _key(Map<String, dynamic> p) => (p['assetId'] ?? p['pendingUpload']) as String?;
+
+  Future<_Decoded?> _load() async {
+    final bytes = await widget.host.photoBytes(widget.photo);
+    if (bytes == null) return null;
+    var aspect = 4 / 3;
+    try {
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      if (frame.image.height > 0) aspect = frame.image.width / frame.image.height;
+      frame.image.dispose();
+      codec.dispose();
+    } catch (_) {}
+    return (bytes: bytes, aspect: aspect.clamp(.25, 4).toDouble());
+  }
 
   @override
   void didUpdateWidget(_PhotoBytes old) {
     super.didUpdateWidget(old);
     // An upload swaps pendingUpload for assetId; the bytes are the same.
     if (_key(old.photo) != _key(widget.photo) && old.photo['pendingUpload'] == null) {
-      _bytes = widget.host.photoBytes(widget.photo);
+      _bytes = _load();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Uint8List?>(
+    return FutureBuilder<_Decoded?>(
       future: _bytes,
       builder: (context, snap) {
-        Widget child;
-        if (snap.hasData && snap.data != null) {
-          child = Image.memory(snap.data!, fit: BoxFit.cover, gaplessPlayback: true, semanticLabel: 'Journal memory');
-        } else if (snap.hasError || snap.connectionState == ConnectionState.done) {
-          child = Tooltip(
-            message: context.t('Photo could not be opened'),
-            child: Container(color: const Color(0xFFE9E4DC), child: const Icon(Icons.broken_image_outlined)),
+        final data = snap.data;
+        if (data != null) {
+          return AspectRatio(
+            aspectRatio: widget.square ? 1 : data.aspect,
+            child: Image.memory(data.bytes, fit: BoxFit.cover, gaplessPlayback: true, semanticLabel: 'Journal memory'),
           );
-        } else {
-          child = Container(color: const Color(0xFFEFEBE4));
         }
-        return AspectRatio(aspectRatio: widget.square ? 1 : 4 / 3, child: child);
+        final failed = snap.hasError || snap.connectionState == ConnectionState.done;
+        return AspectRatio(
+          aspectRatio: widget.square ? 1 : 4 / 3,
+          child: failed
+              ? Tooltip(
+                  message: context.t('Photo could not be opened'),
+                  child: Container(color: const Color(0xFFE9E4DC), child: const Icon(Icons.broken_image_outlined)),
+                )
+              : Container(color: const Color(0xFFEFEBE4)),
+        );
       },
     );
   }

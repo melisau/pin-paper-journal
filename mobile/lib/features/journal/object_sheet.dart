@@ -1,0 +1,138 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/journal_page.dart';
+import 'photo_frame.dart';
+
+typedef ObjectEdit = void Function(void Function(Map<dynamic, dynamic> target) change);
+
+const _frameLabels = {
+  'none': 'No frame',
+  'polaroid': 'Instant photo',
+  'thin': 'Thin white',
+  'tape': 'Taped',
+  'film': 'Film',
+};
+
+const _shapeLabels = {
+  'square': 'Original',
+  'soft': 'Soft corners',
+  'round': 'Round',
+  'wavy': 'Wavy',
+};
+
+/// Options for the tapped photo, sticker or text. Changes apply to the page
+/// at once; the sheet returns 'edit' or 'remove' when the person picks those.
+Future<String?> showObjectSheet(
+  BuildContext context, {
+  required String list,
+  required Map<dynamic, dynamic>? Function() read,
+  required ObjectEdit edit,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => _ObjectSheet(list: list, read: read, edit: edit),
+  );
+}
+
+class _ObjectSheet extends StatefulWidget {
+  const _ObjectSheet({required this.list, required this.read, required this.edit});
+
+  final String list;
+  final Map<dynamic, dynamic>? Function() read;
+  final ObjectEdit edit;
+
+  @override
+  State<_ObjectSheet> createState() => _ObjectSheetState();
+}
+
+class _ObjectSheetState extends State<_ObjectSheet> {
+  bool get _photo => widget.list == 'photos';
+  bool get _text => widget.list == 'freeTexts';
+
+  void _change(void Function(Map<dynamic, dynamic> target) change) {
+    widget.edit(change);
+    setState(() {});
+  }
+
+  void _resize(double factor) {
+    final lo = _photo ? 80 : _text ? 12 : 20;
+    final hi = _photo ? 420 : _text ? 48 : 160;
+    _change((t) => t['size'] = (numOr(t['size'], _photo ? 180 : _text ? 18 : 52) * factor).clamp(lo, hi).round());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.read();
+    final theme = Theme.of(context);
+    if (item == null) return const SizedBox.shrink();
+    final frame = photoFrameStyle(item.cast<String, dynamic>()) ?? 'none';
+    final shape = item['shape'] as String? ?? 'square';
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton.filledTonal(tooltip: '−', icon: const Icon(Icons.remove), onPressed: () => _resize(1 / 1.15)),
+            const SizedBox(width: Space.s2),
+            IconButton.filledTonal(
+              tooltip: '↺',
+              icon: const Icon(Icons.rotate_left),
+              onPressed: () => _change((t) => t['rotation'] = (numOr(t['rotation'], 0) - 5).round()),
+            ),
+            const SizedBox(width: Space.s2),
+            IconButton.filledTonal(tooltip: '+', icon: const Icon(Icons.add), onPressed: () => _resize(1.15)),
+          ]),
+          if (_photo) ...[
+            const SizedBox(height: Space.s1),
+            Text(context.t('Frame'), style: theme.textTheme.titleSmall),
+            const SizedBox(height: Space.s1),
+            Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+              for (final entry in _frameLabels.entries)
+                ChoiceChip(
+                  key: ValueKey('frame-${entry.key}'),
+                  label: Text(context.t(entry.value)),
+                  selected: frame == entry.key,
+                  onSelected: (_) => _change((t) {
+                    t['framed'] = entry.key != 'none';
+                    if (entry.key == 'none') {
+                      t.remove('frameStyle');
+                    } else {
+                      t['frameStyle'] = entry.key;
+                    }
+                  }),
+                ),
+            ]),
+            const SizedBox(height: Space.s1),
+            Text(context.t('Shape'), style: theme.textTheme.titleSmall),
+            const SizedBox(height: Space.s1),
+            Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+              for (final entry in _shapeLabels.entries)
+                ChoiceChip(
+                  key: ValueKey('shape-${entry.key}'),
+                  label: Text(context.t(entry.value)),
+                  selected: shape == entry.key,
+                  onSelected: (_) => _change((t) => t['shape'] = entry.key),
+                ),
+            ]),
+          ],
+          const SizedBox(height: Space.s1),
+          if (_text)
+            ListTile(
+              key: const ValueKey('edit-free-text'),
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(context.t('Edit text')),
+              onTap: () => Navigator.pop(context, 'edit'),
+            ),
+          ListTile(
+            leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+            title: Text(context.t(_photo ? 'Remove photo' : _text ? 'Remove text' : 'Remove sticker')),
+            onTap: () => Navigator.pop(context, 'remove'),
+          ),
+        ]),
+      ),
+    );
+  }
+}
