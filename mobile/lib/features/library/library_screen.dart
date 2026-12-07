@@ -11,6 +11,7 @@ import '../../widgets/cover_image.dart';
 import '../journal/journal_screen.dart';
 import '../settings/settings_sheet.dart';
 import 'journal_form_sheet.dart';
+import 'library_deck.dart';
 import 'shelf_view.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -30,6 +31,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool _cleaning = false;
   bool _shelf = true;
 
+  /// Journal centred on the shelf (new-journal slot: none) and the last page
+  /// found in each journal, loaded one journal at a time.
+  String? _selectedId;
+  bool _onNewSlot = false;
+  final Map<String, LastPage?> _last = {};
+  final Set<String> _lastLoading = {};
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +53,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     try {
       final books = await session.journals.list(session.masterKey);
       if (!mounted) return;
+      _last.clear();
       setState(() => _books = books);
       final usage = await session.journals.storageUsage();
       if (mounted) setState(() => _usage = usage);
@@ -89,9 +98,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  Future<void> _open(Book book) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => JournalScreen(book: book)));
+  Future<void> _open(Book book, {JournalStart? start, String? pageId}) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => JournalScreen(book: book, start: start, startPageId: pageId)));
     if (mounted) _load();
+  }
+
+  Book? _selectedBook(List<Book> books) {
+    if (_onNewSlot || books.isEmpty) return null;
+    return books.firstWhere((b) => b.id == _selectedId, orElse: () => books.first);
+  }
+
+  Future<void> _loadLast(Book book) async {
+    if (_last.containsKey(book.id) || !_lastLoading.add(book.id)) return;
+    final session = SessionScope.read(context);
+    LastPage? last;
+    try {
+      final key = await session.journals.journalKey(session.masterKey, book.id);
+      last = LastPage.from((await session.pages.load(book.id, key)).pages);
+    } catch (_) {
+      // Offline or locked: the card stays empty, the actions still work.
+    }
+    _lastLoading.remove(book.id);
+    if (!mounted) return;
+    setState(() => _last[book.id] = last);
   }
 
   Future<void> _manage(Book book) async {
@@ -147,6 +176,37 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _setShelf(bool shelf) async {
     setState(() => _shelf = shelf);
     (await SharedPreferences.getInstance()).setString(_viewKey, shelf ? 'shelf' : 'grid');
+  }
+
+  Widget _shelfWithDeck(List<Book> books) {
+    final selected = _selectedBook(books);
+    if (selected != null && !_last.containsKey(selected.id)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadLast(selected);
+      });
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s8 + Space.s4),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.max, children: [
+        ShelfView(
+          books: books,
+          onOpen: _open,
+          onManage: _manage,
+          onCreate: _create,
+          onSelected: (book) => setState(() {
+            _onNewSlot = book == null;
+            _selectedId = book?.id;
+          }),
+        ),
+        const SizedBox(height: Space.s2),
+        if (selected != null)
+          LibraryDeck(
+            last: _last[selected.id],
+            loading: _lastLoading.contains(selected.id) || !_last.containsKey(selected.id),
+            onStart: (start, {pageId}) => _open(selected, start: start, pageId: pageId),
+          ),
+      ]),
+    );
   }
 
   void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -238,12 +298,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
             else if (books == null)
               const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
             else if (books.isEmpty)
-              SliverFillRemaining(hasScrollBody: false, child: _EmptyLibrary(onCreate: _create))
+              SliverFillRemaining(hasScrollBody: false, child: Center(child: FirstJournalCard(onCreate: _create)))
             else if (_shelf)
-              SliverPadding(
-                padding: const EdgeInsets.only(top: Space.s2, bottom: Space.s8 + Space.s4),
-                sliver: SliverToBoxAdapter(
-                  child: ShelfView(books: books, onOpen: _open, onManage: _manage, onCreate: _create),
+              SliverLayoutBuilder(
+                builder: (context, constraints) => SliverToBoxAdapter(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.remainingPaintExtent),
+                    child: _shelfWithDeck(books),
+                  ),
                 ),
               )
             else
@@ -350,33 +412,6 @@ class _RecoveryReminder extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary({required this.onCreate});
-
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(Space.s4),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(Icons.auto_stories_outlined, size: Space.s8, color: theme.colorScheme.primary),
-        const SizedBox(height: Space.s2),
-        Text(context.t('No journals yet'), style: theme.textTheme.titleLarge),
-        const SizedBox(height: Space.s1),
-        Text(
-          context.t('Start your first journal. Everything is encrypted on this phone before it is saved.'),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: Space.s3),
-        FilledButton.icon(onPressed: onCreate, icon: const Icon(Icons.add), label: Text(context.t('Create journal'))),
-      ]),
     );
   }
 }

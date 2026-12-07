@@ -17,6 +17,7 @@ class ShelfView extends StatefulWidget {
     required this.onOpen,
     required this.onManage,
     required this.onCreate,
+    this.onSelected,
   });
 
   final List<Book> books;
@@ -24,12 +25,15 @@ class ShelfView extends StatefulWidget {
   final void Function(Book book) onManage;
   final VoidCallback onCreate;
 
+  /// The centred journal, or null on the new-journal slot.
+  final void Function(Book? book)? onSelected;
+
   @override
   State<ShelfView> createState() => _ShelfViewState();
 }
 
 class _ShelfViewState extends State<ShelfView> {
-  static const _fraction = .5;
+  static const _fraction = .58;
   late final PageController _controller = PageController(
     viewportFraction: _fraction,
   );
@@ -78,7 +82,10 @@ class _ShelfViewState extends State<ShelfView> {
                     controller: _controller,
                     itemCount: count,
                     clipBehavior: Clip.none,
-                    onPageChanged: (i) => setState(() => _current = i),
+                    onPageChanged: (i) {
+                      setState(() => _current = i);
+                      widget.onSelected?.call(i < widget.books.length ? widget.books[i] : null);
+                    },
                     itemBuilder: (context, i) => AnimatedBuilder(
                       animation: _controller,
                       builder: (context, child) {
