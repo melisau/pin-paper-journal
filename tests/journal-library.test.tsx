@@ -18,7 +18,11 @@ describe("JournalLibrary", () => {
     expect(newJournal).toHaveClass("new-journal-card");
     fireEvent.click(newJournal);
     expect(props.onOpen).toHaveBeenCalledWith("one");
-    expect(props.onCreate).toHaveBeenCalledOnce();
+    expect(props.onCreate).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole("textbox", { name: "Journal name" }), { target: { value: "Trip notes" } });
+    expect(screen.getByRole("button", { name: "Powder blue leather" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Create journal" }));
+    expect(props.onCreate).toHaveBeenCalledWith({ title: "Trip notes", tone: "kraft", cover: "journal-11" });
   });
 
   it("renames a journal from the keyboard", () => {
