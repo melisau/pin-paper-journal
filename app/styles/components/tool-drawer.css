@@ -15,7 +15,14 @@
   border-radius: var(--radius-sheet);
   font-family: var(--brand-ui);
 }
-.tool-drawer > .tape { font-family: var(--brand-heading); }
+.tool-drawer > .tape {
+  font-family: var(--brand-ui);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  transform: none;
+}
 .drawer-close {
   display: inline-grid;
   place-items: center;
@@ -101,7 +108,7 @@
   .desk-screen .workspace { padding-bottom: 112px; }
 }
 @media (min-width: 651px) and (max-width: 1050px) {
-  .desk-screen .toolbox .tool-drawer > .tape { transform: rotate(-1deg); }
+  .desk-screen .toolbox .tool-drawer > .tape { transform: none; }
 }
 
 /* Selected pills in the drawer (template, pen, paper scope): the generic drawer-button
