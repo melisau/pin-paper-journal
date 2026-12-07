@@ -56,11 +56,9 @@ export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string })
             {[[30,58],[24,70],[38,76],[92,38],[100,50],[84,52],[62,18],[56,30],[70,32],[8,118],[16,130],[112,110],[104,124],[46,100],[76,96]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%3===0?5:3.5} fill="currentColor" stroke="none" opacity={i%2?0.55:0.85}/>)}
           </svg>
           <div className="landing-shelf">
-            <Image className="landing-book landing-book-1" src="/covers/journal-11.png" alt="" width={480} height={675} sizes="120px"/>
-            <Image className="landing-book landing-book-2" src="/covers/journal-6.png" alt="" width={480} height={675} sizes="120px"/>
-            <Image className="landing-book landing-book-3" src="/covers/journal-12.png" alt="" width={480} height={675} sizes="120px"/>
-            <Image className="landing-book landing-book-4" src="/covers/journal-1.png" alt="" width={480} height={675} sizes="120px" priority/>
-            <Image className="landing-book landing-book-5" src="/covers/journal-2.png" alt="" width={480} height={675} sizes="120px" priority/>
+            <Image className="landing-book landing-book-1" src="/brand/shelf-book-1.png" alt="" width={400} height={560} sizes="120px" priority/>
+            <Image className="landing-book landing-book-2" src="/brand/shelf-book-2.png" alt="" width={400} height={560} sizes="120px" priority/>
+            <Image className="landing-book landing-book-3" src="/brand/shelf-book-3.png" alt="" width={400} height={560} sizes="120px" priority/>
           </div>
           <div className="landing-plank"/>
           <div className="landing-sheet">

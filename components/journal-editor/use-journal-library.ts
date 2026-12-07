@@ -166,7 +166,6 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
         const book = await createEncryptedJournal(cloudUserId, getAccountMasterKey(), metadata);
         setBooks((current) => [...current, book]);
         setLibraryMessage("Encrypted journal created.");
-        openBook(book.id);
       } catch (error) {
         setLibraryMessage(error instanceof Error ? error.message : "The encrypted journal could not be created.");
       } finally {
@@ -178,7 +177,6 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
       next = [...books, { id, ...metadata }];
     try {
       storeBooks(next);
-      openBook(id);
     } catch {
       setSaveError("The new journal could not be saved because browser storage is unavailable.");
     }

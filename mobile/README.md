@@ -20,8 +20,9 @@ flutter run \
 Use the same values as the web app's `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Nothing secret is committed; only the
 publishable key ships in the app. Optional:
-`--dart-define=AUTH_REDIRECT_URL=https://<web app>/auth/callback` for sign-up
-confirmation emails.
+`--dart-define=AUTH_REDIRECT_URL=https://<web app>/auth/callback` for
+password-reset emails. Sign-up confirmation links open the app through
+`com.scraply.app://auth-callback` (must be in Supabase Redirect URLs).
 
 ## Test
 

@@ -93,7 +93,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final book = await session.journals.create(session.userId!, session.masterKey, draft);
       if (!mounted) return;
       setState(() => _books = [...?_books, book]);
-      _open(book);
     } catch (error) {
       if (mounted) _snack(friendlyError(context, error));
     }
