@@ -35,22 +35,29 @@
   .reading-mode .topbar>.page-nav{flex-wrap:nowrap;justify-content:space-between}
   .reading-mode .topbar>.page-nav .page-turn-controls{flex:0 0 auto}
 }
+/* The parchment image has a thick leather frame at every width, so its text sits inside the frame on desktop too. */
+.book-spread .journal-page.paper-retro,.book-spread .companion-page.paper-retro{padding:14% 15% 11% 14%!important}
+.book-spread .journal-page.paper-retro.side-right,.book-spread .companion-page.paper-retro.side-right{padding:13% 19% 11% 6%!important}
+.book-spread .paper-retro blockquote{left:14%;right:15%;bottom:11%}
+.book-spread .paper-retro.side-right blockquote{left:6%;right:19%}
+.book-spread .paper-retro .companion-number{left:14%;bottom:11%}
+.book-spread .paper-retro.side-right .companion-number{left:auto;right:19%}
 /* Keep all mobile paper styles inside a readable inset; the illustrated parchment has a thicker frame than the plain, ruled and dotted sheets. */
 @media(max-width:650px){
   .book-spread .journal-page{padding:10% 12% 9% 9%!important}
   .book-spread .journal-page.side-right{padding:10% 15% 9% 6%!important}
-  .book-spread .journal-page.paper-retro{padding:13% 13% 11% 12%!important}
+  .book-spread .journal-page.paper-retro{padding:14% 15% 11% 14%!important}
   .book-spread .journal-page.paper-retro.side-right{padding:13% 19% 11% 6%!important}
   .book-spread .journal-page.paper-lined.side-right{background-image:linear-gradient(270deg,transparent calc(var(--margin-line) - .18cqw),#e3b7b7 var(--margin-line),transparent calc(var(--margin-line) + .18cqw))!important}
   .book-spread .journal-page .date-row{height:0;min-height:0;padding:0;overflow:hidden}
   .book-spread .journal-page .date-row>span{display:none}
   .book-spread blockquote{left:9%;right:12%;bottom:8%}
   .book-spread .side-right blockquote{left:6%;right:15%}
-  .book-spread .paper-retro blockquote{left:12%;right:13%;bottom:11%}
+  .book-spread .paper-retro blockquote{left:14%;right:15%;bottom:11%}
   .book-spread .paper-retro.side-right blockquote{left:6%;right:19%}
   .book-spread .journal-page .companion-number{left:9%;right:auto;bottom:7%}
   .book-spread .journal-page.side-right .companion-number{left:auto;right:15%}
-  .book-spread .journal-page.paper-retro .companion-number{left:12%;bottom:11%}
+  .book-spread .journal-page.paper-retro .companion-number{left:14%;bottom:11%}
   .book-spread .journal-page.paper-retro.side-right .companion-number{left:auto;right:19%}
   .book-spread .journal-title,.book-spread .saved-title{height:17cqw;min-height:17cqw;max-height:17cqw;font-size:clamp(18px,5.2cqw,24px)}
 }
