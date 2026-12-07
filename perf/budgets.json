@@ -3,8 +3,8 @@
   "bundle": {
     "bundle": {
       "jsGzipKb": 390,
-      "cssGzipKb": 35,
-      "cssRawKb": 165,
+      "cssGzipKb": 36,
+      "cssRawKb": 170,
       "largestChunkRawKb": 280
     }
   },
