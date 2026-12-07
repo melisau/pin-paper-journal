@@ -83,7 +83,7 @@ void main() {
     expect(find.text('18.0 MB of 250.0 MB'), findsOneWidget);
     // Keys used by the perf scenarios in perf/mobile/.
     expect(find.byKey(const ValueKey('library-list')), findsOneWidget);
-    expect(find.byKey(const ValueKey('shelf-book-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('journal-card-0')), findsOneWidget);
   });
 
   testWidgets('the library can switch to the grid and remembers the choice', (tester) async {
@@ -117,7 +117,7 @@ void main() {
     expect(find.text('New journal'), findsWidgets);
     await tester.drag(find.byKey(const ValueKey('shelf')), const Offset(300, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('shelf-book-0')));
+    await tester.tap(find.byKey(const ValueKey('journal-card-0')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
     expect(find.byType(JournalScreen), findsOneWidget);

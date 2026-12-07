@@ -99,7 +99,7 @@ class _ShelfViewState extends State<ShelfView> {
                         width: bookWidth,
                         child: i < widget.books.length
                             ? _ShelfBook(
-                                key: ValueKey('shelf-book-$i'),
+                                key: ValueKey('journal-card-$i'),
                                 book: widget.books[i],
                                 onOpen: () => widget.onOpen(widget.books[i]),
                                 onManage: () =>
