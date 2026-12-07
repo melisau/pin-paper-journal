@@ -120,7 +120,7 @@ when a field is missing) are:
 | title | string | `Today, I want to remember…` |
 | note | string | `""` |
 | placed | Sticker[] `{id, value, x, y, rotation, size?, z?, opacity?, kind?: "sticker"\|"tape", category?, locked?}` | `[]` |
-| photos | `{id, assetId, x, y, rotation, framed, z, size, shape: "square"\|"round"\|"soft"\|"wavy", locked?}` | `[]` |
+| photos | `{id, assetId, x, y, rotation, framed, z, size, shape: "square"\|"round"\|"soft"\|"wavy", frameStyle?: "polaroid"\|"thin"\|"tape"\|"film", locked?}` | `[]` |
 | drawingData | `data:image/(png\|webp);base64,…` ≤ 512 KB, inline | absent |
 | drawingAssetId | legacy asset reference | absent |
 | joys, joysVisible, joyLocked, joyPosition, joyTitle, joyColor, joyTextColor | little-joys card | `[]`, true, false, `{x:53,y:61}`, `little joys`, `#eee2a9`, `#66564b` |

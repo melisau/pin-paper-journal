@@ -346,6 +346,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10)); // the sheet stays open; close it
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Write anywhere'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('edit-free-text')));

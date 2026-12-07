@@ -15,6 +15,7 @@ import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
 import '../drawing/drawing_overlay.dart';
 import '../drawing/drawing_session.dart';
+import 'object_sheet.dart';
 import 'page_edit_sheet.dart';
 import 'page_order_sheet.dart';
 import 'paper_page.dart';
@@ -100,67 +101,30 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
 
   @override
   void selectObject(String list, Map<String, dynamic> item) async {
-    final isPhoto = list == 'photos';
-    final isText = list == 'freeTexts';
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              IconButton.filledTonal(tooltip: '−', icon: const Icon(Icons.remove), onPressed: () => Navigator.pop(context, 'smaller')),
-              const SizedBox(width: Space.s2),
-              IconButton.filledTonal(tooltip: '↺', icon: const Icon(Icons.rotate_left), onPressed: () => Navigator.pop(context, 'rotate')),
-              const SizedBox(width: Space.s2),
-              IconButton.filledTonal(tooltip: '+', icon: const Icon(Icons.add), onPressed: () => Navigator.pop(context, 'bigger')),
-            ]),
-            const SizedBox(height: Space.s1),
-            if (isText)
-              ListTile(
-                key: const ValueKey('edit-free-text'),
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(context.t('Edit text')),
-                onTap: () => Navigator.pop(context, 'edit'),
-              ),
-            ListTile(
-              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-              title: Text(context.t(isPhoto ? 'Remove photo' : isText ? 'Remove text' : 'Remove sticker')),
-              onTap: () => Navigator.pop(context, 'remove'),
-            ),
-          ]),
-        ),
-      ),
+    final id = item['id'];
+    Map<dynamic, dynamic>? find(Map<String, dynamic> data) =>
+        (data[list] as List? ?? const []).cast<Map>().where((i) => i['id'] == id).firstOrNull;
+    final action = await showObjectSheet(
+      context,
+      list: list,
+      read: () => find(_journal.pages[_index].data),
+      edit: (change) => _journal.updatePage(_index, (data) {
+        final target = find(data);
+        if (target != null) change(target);
+      }),
     );
     if (action == null) return;
     if (action == 'edit') {
       final text = await _askText(item['text'] as String? ?? '');
       if (text == null) return;
-      _journal.updatePage(_index, (data) {
-        for (final i in (data[list] as List? ?? const []).cast<Map>()) {
-          if (i['id'] == item['id']) i['text'] = text;
-        }
-      });
+      _journal.updatePage(_index, (data) => find(data)?['text'] = text);
       return;
     }
-    _journal.updatePage(_index, (data) {
-      final items = (data[list] as List? ?? <dynamic>[]).cast<Map>();
-      final target = items.where((i) => i['id'] == item['id']).firstOrNull;
-      if (target == null) return;
-      final sizeKey = 'size';
-      final current = numOr(target[sizeKey], isPhoto ? 180 : isText ? 18 : 52);
-      switch (action) {
-        case 'remove':
-          data[list] = items.where((i) => i['id'] != item['id']).toList();
-        case 'bigger':
-          target[sizeKey] = (current * 1.15).clamp(isPhoto ? 80 : isText ? 12 : 20, isPhoto ? 420 : isText ? 48 : 160).round();
-        case 'smaller':
-          target[sizeKey] = (current / 1.15).clamp(isPhoto ? 80 : isText ? 12 : 20, isPhoto ? 420 : isText ? 48 : 160).round();
-        case 'rotate':
-          target['rotation'] = (numOr(target['rotation'], 0) - 5).round();
-          if (isText && (target['rotation'] as num) < -30) target['rotation'] = 30;
-      }
-    });
+    if (action == 'remove') {
+      _journal.updatePage(_index, (data) {
+        data[list] = (data[list] as List? ?? <dynamic>[]).cast<Map>().where((i) => i['id'] != id).toList();
+      });
+    }
   }
 
   @override
