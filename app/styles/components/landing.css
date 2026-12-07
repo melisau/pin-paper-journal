@@ -113,3 +113,8 @@ a.landing-store { border-style: solid; color: var(--color-text); background: var
 @media (max-width: 1023px) { .landing-hand-top { left: 6%; } }
 .landing-btn-quiet { white-space: nowrap; }
 @media (max-width: 420px) { .landing-nav { gap: 4px; padding-left: 8px; padding-right: 8px; } .landing-btn-quiet { padding: 0 var(--space-1-5); } }
+
+/* Mobile: never scroll sideways (glow/sprig bleed past the viewport) */
+.landing { overflow-x: clip; }
+.landing-hero { overflow-x: clip; }
+@media (max-width: 380px) { .landing-nav { gap: 2px; padding-left: 4px; padding-right: 4px; } .landing-btn-quiet { padding: 0 12px; } .landing .landing-switcher { min-width: 0; flex-shrink: 1; } }
