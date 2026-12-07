@@ -127,6 +127,8 @@ const _turkish = <String, String>{
   // Library
   'Your journals': 'Defterlerin',
   'New journal': 'Yeni defter',
+  'Grid view': 'Izgara görünümü',
+  'Shelf view': 'Raf görünümü',
   'Create journal': 'Defter oluştur',
   'Title': 'Başlık',
   'Label': 'Etiket',

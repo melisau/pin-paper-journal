@@ -12,6 +12,7 @@ import 'package:pin_paper/features/drawing/drawing_raster.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_backend.dart';
 
@@ -45,6 +46,7 @@ void main() {
   late JournalPage page;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     backend = FakeBackend();
     backend.client; // created outside the fake-async zone of each test
     master = generateEncryptionKey();
@@ -81,7 +83,44 @@ void main() {
     expect(find.text('18.0 MB of 250.0 MB'), findsOneWidget);
     // Keys used by the perf scenarios in perf/mobile/.
     expect(find.byKey(const ValueKey('library-list')), findsOneWidget);
+    expect(find.byKey(const ValueKey('shelf-book-0')), findsOneWidget);
+  });
+
+  testWidgets('the library can switch to the grid and remembers the choice', (tester) async {
+    SharedPreferences.setMockInitialValues({'scraply-library-view:v1': 'grid'});
+    final session = backend.session(master);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const LibraryScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
     expect(find.byKey(const ValueKey('journal-card-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('shelf')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('view-toggle')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('shelf')), findsOneWidget);
+    expect((await SharedPreferences.getInstance()).getString('scraply-library-view:v1'), 'shelf');
+  });
+
+  testWidgets('the shelf swipes sideways to a new-journal slot and opens a journal on tap', (tester) async {
+    final session = backend.session(master);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const LibraryScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    expect(find.byKey(const ValueKey('shelf-new')), findsOneWidget);
+    expect(find.text('August'), findsWidgets);
+    await tester.drag(find.byKey(const ValueKey('shelf')), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('New journal'), findsWidgets);
+    await tester.drag(find.byKey(const ValueKey('shelf')), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('shelf-book-0')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+    expect(find.byType(JournalScreen), findsOneWidget);
   });
 
   testWidgets('an edit autosaves with the expected revision and keeps unknown fields', (tester) async {
