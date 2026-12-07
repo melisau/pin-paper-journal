@@ -158,15 +158,12 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     setBooks(next);
   };
 
-  const createBook = async () => {
+  const createBook = async (options: { title: string; tone: string; cover?: Book["cover"] }) => {
+    const metadata: Omit<Book, "id"> = { title: options.title, tone: options.tone, label: "new memories", ...(options.cover ? { cover: options.cover } : {}) };
     if (isCloud && cloudUserId) {
       setLibraryBusy(true);
       try {
-        const book = await createEncryptedJournal(cloudUserId, getAccountMasterKey(), {
-          title: "Untitled Journal",
-          tone: "kraft",
-          label: "new memories",
-        });
+        const book = await createEncryptedJournal(cloudUserId, getAccountMasterKey(), metadata);
         setBooks((current) => [...current, book]);
         setLibraryMessage("Encrypted journal created.");
         openBook(book.id);
@@ -178,7 +175,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
       return;
     }
     const id = "book-" + crypto.randomUUID(),
-      next = [...books, { id, title: "Untitled Journal", tone: "kraft", label: "new memories" }];
+      next = [...books, { id, ...metadata }];
     try {
       storeBooks(next);
       openBook(id);

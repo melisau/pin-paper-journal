@@ -199,6 +199,9 @@ class Book {
   /// Metadata fields unknown to this app, kept on rename.
   final Map<String, dynamic> extra;
 
+  /// Ice-blue cover every new journal starts with (same on the web).
+  static const defaultCover = 'journal-11';
+
   static const covers = [
     'journal-1', 'journal-2', 'journal-3', 'journal-4', 'journal-5', 'journal-6', 'journal-7',
     'journal-8', 'journal-9', 'journal-10', 'journal-11', 'journal-12', 'journal-13',

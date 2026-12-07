@@ -37,14 +37,15 @@ class _JournalFormState extends State<_JournalForm> {
   }
 
   void _save() {
-    final title = _title.text.trim();
-    if (title.isEmpty) return;
     final existing = widget.existing;
+    // New journals may be created without a name, like on the web.
+    final title = _title.text.trim().isEmpty && existing == null ? 'Untitled Journal' : _title.text.trim();
+    if (title.isEmpty) return;
     Navigator.pop(
       context,
       existing != null
           ? existing.copyWith(title: title, label: _label.text.trim(), cover: _cover)
-          : Book(id: '', title: title, tone: 'rose', label: _label.text.trim(), cover: _cover),
+          : Book(id: '', title: title, tone: 'rose', label: 'new memories', cover: _cover),
     );
   }
 
@@ -57,23 +58,25 @@ class _JournalFormState extends State<_JournalForm> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(Space.s3, 0, Space.s3, Space.s3),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(context.t(widget.existing == null ? 'New journal' : 'Rename'), style: theme.textTheme.titleLarge),
+            Text(context.t(widget.existing == null ? 'Set up your journal' : 'Rename'), style: theme.textTheme.titleLarge),
             const SizedBox(height: Space.s3),
             TextField(
               controller: _title,
-              autofocus: true,
+              autofocus: widget.existing != null,
               maxLength: 80,
-              decoration: InputDecoration(labelText: context.t('Title')),
+              decoration: InputDecoration(labelText: context.t('Title'), hintText: context.t('Untitled Journal')),
               textInputAction: TextInputAction.next,
               onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(height: Space.s1),
-            TextField(
-              controller: _label,
-              maxLength: 60,
-              decoration: InputDecoration(labelText: context.t('Label')),
-              onSubmitted: (_) => _save(),
-            ),
+            if (widget.existing != null) ...[
+              const SizedBox(height: Space.s1),
+              TextField(
+                controller: _label,
+                maxLength: 60,
+                decoration: InputDecoration(labelText: context.t('Label')),
+                onSubmitted: (_) => _save(),
+              ),
+            ],
             const SizedBox(height: Space.s1),
             Text(context.t('Cover'), style: theme.textTheme.labelLarge),
             const SizedBox(height: Space.s1),
@@ -108,7 +111,7 @@ class _JournalFormState extends State<_JournalForm> {
             ),
             const SizedBox(height: Space.s3),
             FilledButton(
-              onPressed: _title.text.trim().isEmpty ? null : _save,
+              onPressed: widget.existing != null && _title.text.trim().isEmpty ? null : _save,
               child: Text(context.t(widget.existing == null ? 'Create journal' : 'Save')),
             ),
           ]),

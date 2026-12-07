@@ -16,6 +16,10 @@ import { RecoveryReminder } from "@/components/recovery-reminder";
 import { RecoveryCodeSettings } from "@/components/recovery-code-settings";
 
 export type { Book } from "@/lib/journal-model";
+export type NewJournalOptions = { title: string; tone: string; cover?: JournalCover };
+
+/** Ice-blue cover every new journal starts with (same on mobile). */
+const DEFAULT_NEW_COVER: JournalCover = "journal-11";
 
 const BOOK_TONES = [
   { id: "rose", label: "Blush rose" }, { id: "sage", label: "Soft sage" },
@@ -30,7 +34,7 @@ function CoverArtwork({ cover, className, sizes }: { cover: CoverChoice; classNa
 }
 
 type Props = {
-  books: Book[]; busy?: boolean; message?: string; onCreate: () => void; onDelete: (book: Book) => void;
+  books: Book[]; busy?: boolean; message?: string; onCreate: (options: NewJournalOptions) => void; onDelete: (book: Book) => void;
   onExport: () => void; onImport: (file: File) => void; onOpen: (id: string) => void;
   onRename: (id: string, title: string) => void; onToneChange: (id: string, tone: string) => void;
   onCoverChange: (id: string, cover?: JournalCover) => void;
@@ -54,6 +58,14 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [migrationPasswordConfirmation, setMigrationPasswordConfirmation] = useState("");
   const [migrationPasswordError, setMigrationPasswordError] = useState("");
   const [draft, setDraft] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newTone, setNewTone] = useState("kraft");
+  const [newCover, setNewCover] = useState<JournalCover | undefined>(DEFAULT_NEW_COVER);
+  const [newTab, setNewTab] = useState<"covers" | "colours">("covers");
+  const openCreate = () => { setNewTitle(""); setNewTone("kraft"); setNewCover(DEFAULT_NEW_COVER); setNewTab("covers"); setCreateOpen(true); };
+  const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: newTone, cover: newCover }); };
+  const previewCover = newCover ? JOURNAL_COVERS.find(choice => choice.id === newCover) : undefined;
   const shelfRef = useRef<HTMLDivElement>(null);
   const shelfDragRef = useRef<{ pointerId: number; startX: number; startScrollLeft: number; moved: boolean } | null>(null);
   const suppressShelfClickRef = useRef(false);
@@ -144,7 +156,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
         <p className="empty-kicker">{t("YOUR STORY STARTS HERE")}</p>
         <h2>{t("A blank shelf, ready for you")}</h2>
         <p>{t("Make a private little home for thoughts, photographs and everyday magic.")}</p>
-        <button onClick={onCreate}><Plus/> {t("Create my first journal")}</button>
+        <button onClick={openCreate}><Plus/> {t("Create my first journal")}</button>
       </section> : <>
         {books.map((book, index) => <article key={book.id} className="book-card">
           <button className={`book-cover ${book.tone} ${book.cover ? "preset-cover" : ""} ${book.cover && JOURNAL_COVERS.find(choice => choice.id === book.cover)?.body ? "normalized-cover" : ""}`} style={{ "--tilt": `${index % 2 ? 2 : -2}deg` } as React.CSSProperties} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${showUserText(t, book.title)}`}>
@@ -158,11 +170,25 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
             </> : <><button onClick={() => beginRename(book)} aria-label={`${t("Rename")} ${t(book.title)}`}><Pencil/></button><button className="appearance-action" onClick={() => { setPaletteId(paletteId === book.id ? null : book.id); setAppearanceTab("covers"); }} aria-label={`${t("Choose journal appearance for")} ${t(book.title)}`} aria-expanded={paletteId === book.id}><Palette/><span>{t("Appearance")}</span></button><button onClick={() => onDelete(book)} aria-label={`${t("Delete")} ${t(book.title)}`}><Trash2/></button></>}
           </div>}
         </article>)}
-        <button className="new-journal-card" onClick={onCreate} aria-label={t("New journal")} disabled={busy}><span className="new-journal-icon"><Plus/></span><strong>{t(busy ? "Please wait…" : "New journal")}</strong><span className="new-journal-caption">{t("make it yours")}</span></button>
+        <button className="new-journal-card" onClick={openCreate} aria-label={t("New journal")} disabled={busy}><span className="new-journal-icon"><Plus/></span><strong>{t(busy ? "Please wait…" : "New journal")}</strong><span className="new-journal-caption">{t("make it yours")}</span></button>
       </>}
       </div>
       {shelfScroll.right && <button className="shelf-scroll-button shelf-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight/></button>}
     </div><div className="wood-shelf"/></div><p className="library-hint">{t("Choose a journal to begin")}</p>
+    {createOpen && <div className="appearance-backdrop" onClick={() => setCreateOpen(false)}>
+      <DialogSection className="appearance-picker new-journal-dialog" onClose={() => setCreateOpen(false)} aria-label={t("Set up your journal")} onClick={event => event.stopPropagation()}>
+        <form onSubmit={event => { event.preventDefault(); submitCreate(); }}>
+        <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Set up your journal")}</h2><p>{t("Choose how it looks and give it a name. You can change both later.")}</p></div><button type="button" className="appearance-close" onClick={() => setCreateOpen(false)} aria-label={t("Close")}><X/></button></div>
+        <label className="new-journal-name"><span>{t("Journal name")}</span><input autoFocus value={newTitle} maxLength={60} placeholder={t("Untitled Journal")} onChange={event => setNewTitle(event.target.value)}/></label>
+        <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button type="button" key={tab} role="tab" aria-selected={newTab === tab} onClick={() => setNewTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
+        {newTab === "covers" ? <div className="appearance-covers">
+          {JOURNAL_COVERS.map(cover => <button type="button" key={cover.id} className={`appearance-cover-option ${newCover === cover.id ? "selected" : ""}`} onClick={() => setNewCover(cover.id)} aria-label={t(cover.label)} aria-pressed={newCover === cover.id}><span className="appearance-cover-frame"><span className="appearance-cover-body"><CoverArtwork cover={cover} className="appearance-cover-art" sizes="(max-width: 500px) 95px, 88px"/></span></span><span>{t(cover.label)}</span>{newCover === cover.id && <Check className="appearance-check"/>}</button>)}
+        </div> : <div className="appearance-colours">{BOOK_TONES.map(tone => <button type="button" key={tone.id} className={`appearance-colour-option ${tone.id} ${newTone === tone.id && !newCover ? "selected" : ""}`} onClick={() => { setNewTone(tone.id); setNewCover(undefined); }} aria-label={t(tone.label)} aria-pressed={newTone === tone.id && !newCover}><span>{newTone === tone.id && !newCover && <Check/>}</span>{t(tone.label)}</button>)}</div>}
+        {previewCover && <p className="new-journal-choice">{t(previewCover.label)}</p>}
+        <div className="new-journal-actions"><button type="button" onClick={() => setCreateOpen(false)}>{t("Cancel")}</button><button type="submit" className="primary" disabled={busy}>{t("Create journal")}</button></div>
+        </form>
+      </DialogSection>
+    </div>}
     {libraryEditing && selectedBook && <div className="appearance-backdrop" onClick={() => setPaletteId(null)}>
       <DialogSection className="appearance-picker" onClose={() => setPaletteId(null)} aria-label={`${t("Choose journal appearance for")} ${t(selectedBook.title)}`} onClick={event => event.stopPropagation()}>
         <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Choose journal appearance")}</h2><p>{t("Change only the cover; your pages stay as they are.")}</p></div><button className="appearance-close" onClick={() => setPaletteId(null)} aria-label={t("Close")}><X/></button></div>

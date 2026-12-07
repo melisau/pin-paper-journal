@@ -130,6 +130,8 @@ const _turkish = <String, String>{
   'Grid view': 'Izgara görünümü',
   'Shelf view': 'Raf görünümü',
   'Create journal': 'Defter oluştur',
+  'Set up your journal': 'Defterini hazırla',
+  'Untitled Journal': 'İsimsiz Defter',
   'Title': 'Başlık',
   'Label': 'Etiket',
   'Cover': 'Kapak',

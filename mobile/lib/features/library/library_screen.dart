@@ -78,7 +78,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _create() async {
     final session = SessionScope.read(context);
-    final draft = await showJournalForm(context, initialCover: defaultCoverFor(_books?.length ?? 0));
+    final draft = await showJournalForm(context, initialCover: Book.defaultCover);
     if (draft == null || !mounted) return;
     try {
       final book = await session.journals.create(session.userId!, session.masterKey, draft);
