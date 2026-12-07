@@ -36,12 +36,3 @@
 .library-screen .storage-usage progress::-webkit-progress-bar{background:var(--secondary)}
 .library-screen .storage-usage progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
 .library-screen .storage-usage progress::-moz-progress-bar{background:var(--primary);border-radius:999px}
-
-/* New-journal setup dialog (reuses the appearance picker) */
-.new-journal-dialog .new-journal-name{display:grid;gap:6px;margin:12px 0}
-.new-journal-dialog .new-journal-name span{font-size:.85rem;font-weight:600}
-.new-journal-dialog .new-journal-name input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#cdbfb1);background:inherit;color:inherit;font:inherit}
-.new-journal-dialog .new-journal-choice{margin:8px 0 0;font-size:.85rem;opacity:.75}
-.new-journal-dialog .new-journal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;position:sticky;bottom:0}
-.new-journal-dialog .new-journal-actions button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line,#cdbfb1);background:transparent;color:inherit;font:inherit;cursor:pointer}
-.new-journal-dialog .new-journal-actions .primary{background:var(--accent,#c9788a);border-color:transparent;color:#fff}

@@ -65,7 +65,6 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [newTab, setNewTab] = useState<"covers" | "colours">("covers");
   const openCreate = () => { setNewTitle(""); setNewTone("kraft"); setNewCover(DEFAULT_NEW_COVER); setNewTab("covers"); setCreateOpen(true); };
   const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: newTone, cover: newCover }); };
-  const previewCover = newCover ? JOURNAL_COVERS.find(choice => choice.id === newCover) : undefined;
   const shelfRef = useRef<HTMLDivElement>(null);
   const shelfDragRef = useRef<{ pointerId: number; startX: number; startScrollLeft: number; moved: boolean } | null>(null);
   const suppressShelfClickRef = useRef(false);
@@ -179,13 +178,12 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       <DialogSection className="appearance-picker new-journal-dialog" onClose={() => setCreateOpen(false)} aria-label={t("Set up your journal")} onClick={event => event.stopPropagation()}>
         <form onSubmit={event => { event.preventDefault(); submitCreate(); }}>
         <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Set up your journal")}</h2><p>{t("Choose how it looks and give it a name. You can change both later.")}</p></div><button type="button" className="appearance-close" onClick={() => setCreateOpen(false)} aria-label={t("Close")}><X/></button></div>
-        <label className="new-journal-name"><span>{t("Journal name")}</span><input autoFocus value={newTitle} maxLength={60} placeholder={t("Untitled Journal")} onChange={event => setNewTitle(event.target.value)}/></label>
+        <label className="new-journal-name" style={{ display: "grid", gap: 6, margin: "12px 0" }}><span>{t("Journal name")}</span><input style={{ minHeight: 44, padding: "0 14px", borderRadius: 12, border: "1px solid #cdbfb1", font: "inherit" }} autoFocus value={newTitle} maxLength={60} placeholder={t("Untitled Journal")} onChange={event => setNewTitle(event.target.value)}/></label>
         <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button type="button" key={tab} role="tab" aria-selected={newTab === tab} onClick={() => setNewTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
         {newTab === "covers" ? <div className="appearance-covers">
           {JOURNAL_COVERS.map(cover => <button type="button" key={cover.id} className={`appearance-cover-option ${newCover === cover.id ? "selected" : ""}`} onClick={() => setNewCover(cover.id)} aria-label={t(cover.label)} aria-pressed={newCover === cover.id}><span className="appearance-cover-frame"><span className="appearance-cover-body"><CoverArtwork cover={cover} className="appearance-cover-art" sizes="(max-width: 500px) 95px, 88px"/></span></span><span>{t(cover.label)}</span>{newCover === cover.id && <Check className="appearance-check"/>}</button>)}
         </div> : <div className="appearance-colours">{BOOK_TONES.map(tone => <button type="button" key={tone.id} className={`appearance-colour-option ${tone.id} ${newTone === tone.id && !newCover ? "selected" : ""}`} onClick={() => { setNewTone(tone.id); setNewCover(undefined); }} aria-label={t(tone.label)} aria-pressed={newTone === tone.id && !newCover}><span>{newTone === tone.id && !newCover && <Check/>}</span>{t(tone.label)}</button>)}</div>}
-        {previewCover && <p className="new-journal-choice">{t(previewCover.label)}</p>}
-        <div className="new-journal-actions"><button type="button" onClick={() => setCreateOpen(false)}>{t("Cancel")}</button><button type="submit" className="primary" disabled={busy}>{t("Create journal")}</button></div>
+        <div className="new-journal-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 16 }}><button type="button" className="appearance-remove-cover" onClick={() => setCreateOpen(false)}>{t("Cancel")}</button><button type="submit" className="appearance-remove-cover" style={{ background: "#c9788a", color: "#fff" }} disabled={busy}>{t("Create journal")}</button></div>
         </form>
       </DialogSection>
     </div>}
