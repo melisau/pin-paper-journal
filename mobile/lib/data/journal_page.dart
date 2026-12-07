@@ -170,6 +170,14 @@ class JournalPage {
 double _num(Object? value, double fallback) => value is num ? value.toDouble() : fallback;
 double numOr(Object? value, double fallback) => _num(value, fallback);
 
+/// An angle turned into -180…180 degrees with one decimal (what the page stores).
+double normalizeDegrees(num degrees) {
+  var d = degrees.toDouble() % 360;
+  if (d > 180) d -= 360;
+  if (d <= -180) d += 360;
+  return double.parse(d.toStringAsFixed(1));
+}
+
 Map<String, dynamic> _deepCopy(Map<String, dynamic> value) => Map<String, dynamic>.from(_copy(value) as Map);
 
 Object? _copy(Object? value) {

@@ -16,7 +16,7 @@ class _Host implements PageHost {
   @override
   Future<Uint8List?> photoBytes(Map<String, dynamic> photo) async => bytes;
   @override
-  void moveObject(String list, Object id, double x, double y) {}
+  void transformObject(String list, Object id, double x, double y, double turnDegrees, double sizeFactor) {}
   @override
   void selectObject(String list, Map<String, dynamic> item) {}
   @override

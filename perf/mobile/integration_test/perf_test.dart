@@ -15,7 +15,7 @@
 //   ValueKey('journal-card-0')   first journal in the library
 //   ValueKey('journal-page')     the open page canvas
 //   ValueKey('page-writing')     the page's main text field (may sit in an
-//                                "Edit page" sheet, which is opened first)
+//                                the writing panel, opened first by the "write-note" toolbar button)
 //   ValueKey('add-sticker')      button that places a sticker, or opens a
 //                                picker whose first emoji ('🌼') places it
 //   ValueKey('placed-sticker')   a sticker on the page (last one is dragged)
@@ -78,8 +78,8 @@ void main() {
     }
 
     const writing = ValueKey('page-writing');
-    if (find.byKey(writing).evaluate().isEmpty && find.text('Edit page').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Edit page').first);
+    if (find.byKey(writing).evaluate().isEmpty && find.byKey(const ValueKey('write-note')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('write-note')));
       await tester.pumpAndSettle();
     }
     if (await has(tester, writing, 'typing')) {
@@ -94,8 +94,13 @@ void main() {
         }
         await tester.pumpAndSettle();
       }, reportKey: 'typing');
-      // Close the sheet (if any) without saving changes that matter.
-      await tester.tapAt(const Offset(10, 10));
+      // Close the writing panel (or an older sheet) so the toolbar is back.
+      final done = find.byKey(const ValueKey('writing-done'));
+      if (done.evaluate().isNotEmpty) {
+        await tester.tap(done);
+      } else {
+        await tester.tapAt(const Offset(10, 10));
+      }
       await tester.pumpAndSettle();
     }
 
