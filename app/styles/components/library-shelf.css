@@ -11,7 +11,7 @@
 .lib-nav-create { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--color-rose-strong); color: var(--color-on-rose); font: 500 15px/1 var(--font-body); cursor: pointer; white-space: nowrap; }
 .lib-nav-create svg { width: 18px; height: 18px; }
 .lib-nav-create:disabled { opacity: .6; cursor: default; }
-.lib-account-icon span, .lib-account-icon > svg:last-child { display: none; } .lib-account-icon svg:first-child { width: 20px; height: 20px; } .lib-account-icon { padding: 0; width: 44px; justify-content: center; }
+.lib-account-icon span, .lib-account-icon > svg:last-child { display: none; } .lib-account-icon svg:first-child { width: 22px; height: 22px; flex: none; stroke-width: 2.2; } .lib-account-icon { padding: 0; width: 44px; justify-content: center; }
 .lib .language-switcher { position: static; margin: 0; }
 .lib-menu { position: relative; display: inline-block; }
 .lib-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-beige); border-radius: 999px; background: var(--color-paper); color: var(--color-espresso); font: 500 15px/1 var(--font-body); cursor: pointer; }
