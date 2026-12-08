@@ -95,14 +95,13 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
   .landing-nav { padding: 8px 16px; }
   .landing-nav { flex-wrap: nowrap; gap: 8px; }
   .landing-nav-tools { display: contents; }
-  .landing-pill-header, .landing-nav-start { display: none; }
+  .landing-pill-header { display: none; }
   .landing-nav .landing-btn-ghost { padding: 0 20px; }
   .landing-btn { padding: 0 16px; }
   .landing-hero, .landing-section { padding-left: 16px; padding-right: 16px; }
   .landing-final { margin: 0 16px 48px; }
 }
 
-/* Decorative charm journals in the side margins: wide screens only, scroll-linked, motion-safe. */
 .landing-decor { display: none; }
 @media (min-width: 1500px) {
   .landing-decor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
@@ -113,7 +112,7 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 }
 @media (min-width: 1500px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .landing-decor-item { animation: landing-float linear both; animation-timeline: scroll(root block); }
+    .landing-decor-item { animation: linear both; animation-timeline: scroll(root block); }
     .landing-decor-left { animation-name: landing-float-left; }
     .landing-decor-right { animation-name: landing-float-right; }
   }
@@ -121,7 +120,6 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 @keyframes landing-float-left { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(32vh) rotate(10deg); } }
 @keyframes landing-float-right { from { transform: translateY(0) rotate(7deg); } to { transform: translateY(-26vh) rotate(-11deg); } }
 
-/* Phones and tablets: one charm journal at a time between sections, sliding in and out as it scrolls through view. */
 .landing-interlude { display: none; }
 @media (max-width: 1499px) {
   .landing-interlude { display: block; position: relative; height: 120px; overflow-x: clip; pointer-events: none; }

@@ -43,7 +43,6 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
           <ThemeSwitcher language={lang}/>
         </div>
         <Link className="landing-btn landing-btn-ghost" href="/login">{c.nav.signIn}</Link>
-        <Link className="landing-btn landing-btn-primary landing-nav-start" href="/login?mode=signup">{c.nav.start}</Link>
       </nav>
     </header>
 
