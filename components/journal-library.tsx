@@ -25,20 +25,6 @@ export type NewJournalOptions = { title: string; tone: string; cover?: JournalCo
 /** Ice-blue cover every new journal starts with (same on mobile). */
 const DEFAULT_NEW_COVER: JournalCover = "journal-11";
 
-const BOOK_TONES = [
-  { id: "rose", label: "Blush rose" }, { id: "sage", label: "Soft sage" },
-  { id: "blue", label: "Powder blue" }, { id: "butter", label: "Warm butter" },
-  { id: "lilac", label: "Dusty lilac" }, { id: "kraft", label: "Craft paper" },
-];
-
-/** Quick-start cover colours on the "new journal" card (spec: espresso, rose, sage, beige). */
-const QUICK_COVERS = [
-  { id: "espresso", tone: "kraft", label: "Espresso", cover: "journal-9" as JournalCover },
-  { id: "rose", tone: "rose", label: "Rose", cover: undefined },
-  { id: "sage", tone: "sage", label: "Sage", cover: undefined },
-  { id: "beige", tone: "kraft", label: "Beige", cover: undefined },
-] as const;
-
 function CoverArtwork({ cover, className, sizes }: { cover: CoverChoice; className: string; sizes: string }) {
   const source = `/covers/${cover.id}.png`;
   if (!cover.body) return <Image className={className} src={source} alt="" draggable={false} fill sizes={sizes}/>;
@@ -58,11 +44,10 @@ type Props = {
   pendingAssetDeletions?: PendingAssetDeletion[]; retryingDeletion?: string | null; onRetryAssetDeletion?: (job: PendingAssetDeletion) => void;
 };
 
-export function JournalLibrary({ books, busy = false, message, onCreate, onDelete, onExport, onImport, onOpen, onRename, onToneChange, onCoverChange, localMigrationCount = 0, migrationBusy = false, migratedLocalCount = 0, onMigrateLocal, onRemoveMigratedLocal, onSignOut, storageUsage, journalStats = {}, loadError = "", onRetryLoad, pendingAssetDeletions = [], retryingDeletion = null, onRetryAssetDeletion }: Props) {
+export function JournalLibrary({ books, busy = false, message, onCreate, onDelete, onExport, onImport, onOpen, onRename, onCoverChange, localMigrationCount = 0, migrationBusy = false, migratedLocalCount = 0, onMigrateLocal, onRemoveMigratedLocal, onSignOut, storageUsage, journalStats = {}, loadError = "", onRetryLoad, pendingAssetDeletions = [], retryingDeletion = null, onRetryAssetDeletion }: Props) {
   const { language, t } = useLanguage();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [paletteId, setPaletteId] = useState<string | null>(null);
-  const [appearanceTab, setAppearanceTab] = useState<"covers" | "colours">("covers");
   const [recoveryPanelOpen, setRecoveryPanelOpen] = useState(false);
   // /account/recovery-code sends people here with ?recovery-code to open the dialog.
   useEffect(() => { if (new URLSearchParams(location.search).has("recovery-code")) queueMicrotask(() => setRecoveryPanelOpen(true)); }, []);
@@ -73,13 +58,11 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [draft, setDraft] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
-  const [newTone, setNewTone] = useState("kraft");
   const [newCover, setNewCover] = useState<JournalCover | undefined>(DEFAULT_NEW_COVER);
-  const [newTab, setNewTab] = useState<"covers" | "colours">("covers");
   const importInput = useRef<HTMLInputElement>(null);
   const storageRef = useRef<HTMLElement>(null);
-  const openCreate = (preset?: { tone: string; cover?: JournalCover }) => { setNewTitle(""); setNewTone(preset?.tone ?? "kraft"); setNewCover(preset ? preset.cover : DEFAULT_NEW_COVER); setNewTab(preset && !preset.cover ? "colours" : "covers"); setCreateOpen(true); };
-  const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: newTone, cover: newCover }); };
+  const openCreate = () => { setNewTitle(""); setNewCover(DEFAULT_NEW_COVER); setCreateOpen(true); };
+  const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: "kraft", cover: newCover }); };
   const beginRename = (book: Book) => { setRenamingId(book.id); setDraft(book.title); };
   const finishRename = () => { if (renamingId && draft.trim()) onRename(renamingId, draft.trim()); setRenamingId(null); };
   const selectedBook = books.find(book => book.id === paletteId);
@@ -101,7 +84,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
 
   const bookItems = (book: Book): MenuItem[] => [
     { key: "rename", label: t("Rename"), icon: <Pencil/>, onSelect: () => beginRename(book) },
-    { key: "appearance", label: t("Change cover and colour"), icon: <Palette/>, onSelect: () => { setPaletteId(book.id); setAppearanceTab("covers"); } },
+    { key: "appearance", label: t("Change cover and colour"), icon: <Palette/>, onSelect: () => { setPaletteId(book.id); } },
     { key: "delete", label: t("Delete"), icon: <Trash2/>, danger: true, separatorBefore: true, onSelect: () => onDelete(book) },
   ];
 
@@ -126,9 +109,6 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
           ...(!(busy && books.length === 0) ? [<li key="new" className="lib-book lib-new">
             <div className="lib-new-card">
               <button type="button" className="lib-new-main" onClick={() => openCreate()} aria-label={t("New journal")} disabled={busy}><Plus aria-hidden="true"/><strong>{t(busy ? "Please wait…" : "New journal")}</strong></button>
-              <div className="lib-swatches" role="group" aria-label={t("Pick a cover colour")}>
-                {QUICK_COVERS.map(swatch => <button key={swatch.id} type="button" className={`lib-swatch swatch-${swatch.id}`} aria-label={`${t("Start with")} ${t(swatch.label)}`} onClick={() => openCreate({ tone: swatch.tone, cover: swatch.cover })} disabled={busy}/>)}
-              </div>
             </div>
           </li>] : []),
   ];
@@ -138,7 +118,8 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       <Link className="lib-brand" href="/journal" aria-label="Scraply"><BrandMark/><span>Scraply</span></Link>
       <div className="lib-nav-tools">
         <LanguageSwitcher/>
-        <MenuButton label={t("My account")} className="lib-account" triggerClassName="lib-pill" trigger={<><UserRound aria-hidden="true"/><span>{t("My account")}</span><ChevronDown aria-hidden="true"/></>} items={accountItems}/>
+        <MenuButton label={t("My account")} className="lib-account" triggerClassName="lib-pill lib-account-icon" trigger={<><UserRound aria-hidden="true"/><span>{t("My account")}</span><ChevronDown aria-hidden="true"/></>} items={accountItems}/>
+        <button type="button" className="lib-nav-create" onClick={() => openCreate()} disabled={busy || Boolean(loadError)}><Plus aria-hidden="true"/>{t("Add a journal")}</button>
         <input ref={importInput} type="file" accept="application/json,.json" hidden aria-label={t("Import backup")} onChange={event => { const file = event.target.files?.[0]; if (file) onImport(file); event.target.value = ""; }}/>
       </div>
     </header>
@@ -196,10 +177,9 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
         <form onSubmit={event => { event.preventDefault(); submitCreate(); }}>
         <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Set up your journal")}</h2><p>{t("Choose how it looks and give it a name. You can change both later.")}</p></div><button type="button" className="appearance-close" onClick={() => setCreateOpen(false)} aria-label={t("Close")}><X/></button></div>
         <label className="new-journal-name" style={{ display: "grid", gap: 6, margin: "12px 0" }}><span>{t("Journal name")}</span><input style={{ minHeight: 44, padding: "0 14px", borderRadius: 12, border: "1px solid #cdbfb1", font: "inherit" }} autoFocus value={newTitle} maxLength={60} placeholder={t("Untitled Journal")} onChange={event => setNewTitle(event.target.value)}/></label>
-        <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button type="button" key={tab} role="tab" aria-selected={newTab === tab} onClick={() => setNewTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
-        {newTab === "covers" ? <div className="appearance-covers">
+        <div className="appearance-covers">
           {JOURNAL_COVERS.map(cover => <button type="button" key={cover.id} className={`appearance-cover-option ${newCover === cover.id ? "selected" : ""}`} onClick={() => setNewCover(cover.id)} aria-label={t(cover.label)} aria-pressed={newCover === cover.id}><span className="appearance-cover-frame"><span className="appearance-cover-body"><CoverArtwork cover={cover} className="appearance-cover-art" sizes="(max-width: 500px) 95px, 88px"/></span></span><span>{t(cover.label)}</span>{newCover === cover.id && <Check className="appearance-check"/>}</button>)}
-        </div> : <div className="appearance-colours">{BOOK_TONES.map(tone => <button type="button" key={tone.id} className={`appearance-colour-option ${tone.id} ${newTone === tone.id && !newCover ? "selected" : ""}`} onClick={() => { setNewTone(tone.id); setNewCover(undefined); }} aria-label={t(tone.label)} aria-pressed={newTone === tone.id && !newCover}><span>{newTone === tone.id && !newCover && <Check/>}</span>{t(tone.label)}</button>)}</div>}
+        </div>
         <div className="new-journal-actions"><button type="button" className="new-journal-cancel" onClick={() => setCreateOpen(false)}>{t("Cancel")}</button><button type="submit" className="new-journal-submit" disabled={busy}>{t("Create journal")}</button></div>
         </form>
       </DialogSection>
@@ -207,11 +187,9 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     {selectedBook && <div className="appearance-backdrop" onClick={() => setPaletteId(null)}>
       <DialogSection className="appearance-picker" onClose={() => setPaletteId(null)} aria-label={`${t("Choose journal appearance for")} ${t(selectedBook.title)}`} onClick={event => event.stopPropagation()}>
         <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Choose journal appearance")}</h2><p>{t("Change only the cover; your pages stay as they are.")}</p></div><button className="appearance-close" onClick={() => setPaletteId(null)} aria-label={t("Close")}><X/></button></div>
-        <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button key={tab} role="tab" aria-selected={appearanceTab === tab} onClick={() => setAppearanceTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
-        {appearanceTab === "covers" ? <div className="appearance-covers">
+        <div className="appearance-covers">
           {JOURNAL_COVERS.map(cover => <button key={cover.id} className={`appearance-cover-option ${selectedBook.cover === cover.id ? "selected" : ""}`} onClick={() => { onCoverChange(selectedBook.id, cover.id); setPaletteId(null); }} aria-label={t(cover.label)} aria-pressed={selectedBook.cover === cover.id}><span className="appearance-cover-frame"><span className="appearance-cover-body"><CoverArtwork cover={cover} className="appearance-cover-art" sizes="(max-width: 500px) 95px, 88px"/></span></span><span>{t(cover.label)}</span>{selectedBook.cover === cover.id && <Check className="appearance-check"/>}</button>)}
-          {selectedBook.cover && <button className="appearance-remove-cover" onClick={() => { onCoverChange(selectedBook.id, undefined); setPaletteId(null); }}>{t("Use a plain colour cover")}</button>}
-        </div> : <div className="appearance-colours">{BOOK_TONES.map(tone => <button key={tone.id} className={`appearance-colour-option ${tone.id} ${selectedBook.tone === tone.id && !selectedBook.cover ? "selected" : ""}`} onClick={() => { onToneChange(selectedBook.id, tone.id); setPaletteId(null); }} aria-label={t(tone.label)}><span>{selectedBook.tone === tone.id && !selectedBook.cover && <Check/>}</span>{t(tone.label)}</button>)}</div>}
+        </div>
       </DialogSection>
     </div>}
     {renamingBook && <div className="appearance-backdrop" onClick={() => setRenamingId(null)}>

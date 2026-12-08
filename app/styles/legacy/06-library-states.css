@@ -7,9 +7,6 @@
   from{transform:translateY(4px);opacity:.82}
 }
 .page-label-details,.save-label-mobile{display:none}
-.auth-paper form .security-mode{display:flex;flex-direction:row;align-items:flex-start;gap:9px;font:11px/1.4 Arial;color:#75665c}
-.auth-paper form .security-mode input{width:16px;height:16px;min-height:0;margin-top:1px}
-.auth-paper form .security-mode span{display:block}
 .migration-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:min(760px,92vw);margin:26px auto -3vh;padding:14px 16px;border:1px solid #cbbda9;background:#fffaf0cc;color:#55483e;box-shadow:4px 7px 17px #49382d1c}
 .migration-card>span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#dfe8dc;color:#647761}
 .migration-card svg{width:19px}

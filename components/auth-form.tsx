@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AuthBrand } from "@/components/auth-brand";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, Mail } from "lucide-react";
@@ -176,7 +176,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
     return <main className="auth-screen">
       <section className="auth-paper recovery-page">
         <LanguageSwitcher/>
-        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+        <AuthBrand/>
         <p className="auth-copy" role="status">{t("Your encrypted journal is ready.")}</p>
         <RecoveryCodeSaver code={recoveryCode} email={email} onDone={() => { confirmRecoveryCodeSaved(recoveryUserId); router.push("/journal"); }}/>
       </section>
@@ -186,7 +186,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
   return <main className="auth-screen">
     <section className="auth-paper">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+      <AuthBrand/>
       <p className="auth-kicker">{t("Your private corner of memories")}</p>
       <h1>{t(mode === "signin" ? "Welcome back" : "Create your journal")}</h1>
       <p className="auth-copy">{t("Your journal content is encrypted in your browser before it is saved.")}</p>

@@ -143,6 +143,7 @@ export const turkish: Record<string, string> = {
   "Your cloud copies are ready": "Bulut kopyaların hazır", "Remove local copy": "Yerel kopyayı kaldır", "Remove local copies": "Yerel kopyaları kaldır",
   "YOUR STORY STARTS HERE": "HİKÂYEN BURADA BAŞLIYOR", "A blank shelf, ready for you": "Boş bir raf seni bekliyor",
   "Make a private little home for thoughts, photographs and everyday magic.": "Düşüncelerin, fotoğrafların ve günlük anların için özel bir yer aç.",
+  "Add a journal": "Defter ekle",
   "Create my first journal": "İlk defterimi oluştur", "New journal": "Yeni defter", "make it yours": "kendine göre düzenle", "Choose a journal to begin": "Başlamak için bir defter seç",
   "Set up your journal": "Ajandanı hazırla", "Choose how it looks and give it a name. You can change both later.": "Görünümünü seç ve bir ad ver. İkisini de sonra değiştirebilirsin.", "Create journal": "Ajandayı oluştur", "Choose journal appearance": "Ajanda görünümü seç", "Choose journal appearance for": "Ajanda görünümü seç:", "Appearance": "Görünüm", "Change only the cover; your pages stay as they are.": "Yalnızca kapak değişir; sayfaların olduğu gibi kalır.", "Appearance type": "Görünüm türü", "Ready-made journals": "Hazır ajandalar", "Cover colours": "Kapak renkleri", "Use a plain colour cover": "Düz renkli kapak kullan", "Close": "Kapat",
   "Scroll journals left": "Defterleri sola kaydır", "Scroll journals right": "Defterleri sağa kaydır",

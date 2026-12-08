@@ -7,9 +7,6 @@
 .appearance-picker-heading p{margin:0;color:#8b7a6c;font:13px/1.4 Georgia}
 .appearance-close{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid #d6c8ba;border-radius:50%;background:#fff;cursor:pointer}
 .appearance-close svg{width:17px}
-.appearance-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0 14px;padding:4px;border-radius:12px;background:#ede3d7}
-.appearance-tabs button{min-height:37px;border:0;border-radius:9px;background:transparent;color:#6c5a4d;font:600 12px Arial;cursor:pointer}
-.appearance-tabs button[aria-selected=true]{background:#fffaf4;box-shadow:0 2px 5px #54413222}
 .appearance-covers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .appearance-cover-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:7px 5px;border:1px solid #dccfc1;border-radius:12px;background:#f5efe8;color:#655649;font:11px/1.2 Georgia;cursor:pointer;text-align:center}
 .appearance-cover-option.selected{outline:2px solid #846758;outline-offset:1px}
@@ -19,17 +16,6 @@
 .appearance-check{position:absolute;top:6px;right:6px;width:18px;height:18px;padding:3px;border-radius:50%;background:#735b4a;color:white}
 .appearance-cover-body{position:relative;display:block;height:100%;aspect-ratio:190/270;overflow:hidden}
 .appearance-cover-body img{position:absolute;display:block;width:100%;height:100%;object-fit:fill}
-.appearance-remove-cover{grid-column:1/-1;min-height:36px;border:1px solid #d2c3b3;border-radius:9px;background:#fffaf4;color:#5d4c40;font:12px Arial;cursor:pointer}
-.appearance-colours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.appearance-colour-option{display:flex;align-items:center;gap:8px;min-height:45px;padding:5px;border:1px solid #dccfc1;border-radius:10px;background:#f5efe8;color:#5b4d43;font:11px Arial;cursor:pointer;text-align:left}
-.appearance-colour-option.selected{outline:2px solid #846758;outline-offset:1px}
-.appearance-colour-option>span{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:7px;background:#cda6a0}
-.appearance-colour-option.sage>span{background:#a8b6a1}
-.appearance-colour-option.blue>span{background:#9fb2c1}
-.appearance-colour-option.butter>span{background:#d8bd78}
-.appearance-colour-option.lilac>span{background:#b6a4c2}
-.appearance-colour-option.kraft>span{background:#b99b74}
-.appearance-colour-option svg{width:17px;color:white}
 @media(max-width:500px){
   .appearance-picker{padding:15px}
   .appearance-covers{grid-template-columns:repeat(2,minmax(0,1fr))}

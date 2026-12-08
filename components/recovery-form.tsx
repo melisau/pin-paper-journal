@@ -1,8 +1,8 @@
 "use client";
 
 import "@/app/styles/components/account.css";
+import { AuthBrand } from "@/components/auth-brand";
 
-import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, KeyRound, LockKeyhole, MonitorSmartphone, Trash2 } from "lucide-react";
@@ -128,7 +128,7 @@ export function RecoveryForm() {
     return <main className="auth-screen">
       <section className="auth-paper recovery-page">
         <LanguageSwitcher/>
-        <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+        <AuthBrand/>
         <p className="auth-copy" role="status">{t(mode === "reset" ? "Your new password is set and your account has a new, empty encrypted vault." : "Your new password is set. Your journals are unlocked.")}</p>
         <RecoveryCodeSaver code={newCode.code} email={newCode.email} onDone={() => { confirmRecoveryCodeSaved(newCode.userId); router.replace("/journal"); }}/>
       </section>
@@ -140,7 +140,7 @@ export function RecoveryForm() {
   return <main className="auth-screen">
     <section className="auth-paper recovery-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+      <AuthBrand/>
       <p className="auth-kicker">{t("Recover your private journal")}</p>
       <h1>{t(mode === "reset" ? "Start over without the code" : "Choose a new password")}</h1>
 
