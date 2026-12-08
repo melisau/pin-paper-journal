@@ -262,7 +262,7 @@ const _turkish = <String, String>{
   'Write': 'Yaz',
   'Smaller': 'Küçült',
   'Larger': 'Büyüt',
-  'More': 'Daha fazla',
+  'Page settings: title, paper, design': 'Sayfa ayarları: başlık, kâğıt, tasarım',
   'Write on the page…': 'Sayfaya yaz…',
   'Degrees': 'Derece',
   'Straighten': 'Düzelt',
