@@ -1,112 +1,126 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Check, Languages, LockKeyhole, Sticker, Smartphone, Target } from "lucide-react";
-import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
+import { ChevronDown, Images, KeyRound, LockKeyhole, Palette } from "lucide-react";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { LANDING, type LandingLang } from "@/lib/landing-content";
+import { SITE_URL } from "@/lib/site";
 import "@/app/styles/components/landing.css";
 
-const features = [
-  { icon: BookOpen, title: "Pages that feel like paper", body: "Choose a cover, pick lined, dotted or grid paper and write in your own ink." },
-  { icon: Sticker, title: "Photos, stickers and washi", body: "Drag photos, stickers and tape anywhere on the page. Templates for the day, the week, habits and mood." },
-  { icon: Target, title: "A vision board for your goals", body: "Goal cards, collage layouts and affirmations on a cork board. Tick goals off as they come true." },
-  { icon: LockKeyhole, title: "Private by design", body: "Every page is encrypted in your browser or phone first. Even the database cannot read your journal." },
-  { icon: Smartphone, title: "One account, every device", body: "Start on the web and continue on your phone. Your journals stay in sync." },
-  { icon: Languages, title: "Works in your language", body: "English and Turkish, with light and dark themes that follow your device." },
+const featureIcons = [LockKeyhole, Images, Palette];
+const heroBooks = [
+  { src: "/brand/hero-cover-1.webp", width: 394, height: 640 },
+  { src: "/brand/hero-cover-2.webp", width: 582, height: 640 },
+  { src: "/brand/hero-cover-3.webp", width: 456, height: 640 },
 ] as const;
 
-const steps = [
-  { title: "Create your account", body: "Sign up with your email. It takes less than a minute." },
-  { title: "Save your recovery code", body: "It is the only way to reopen your journals if you forget your password." },
-  { title: "Start writing", body: "Pick a cover and fill your first page." },
-] as const;
-
-export default function LandingPage({ playStoreUrl }: { playStoreUrl?: string }) {
-  const { t } = useLanguage();
+/** Server-rendered landing page. Copy is static per language (`/` English, `/tr` Turkish). */
+export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: LandingLang; playStoreUrl?: string }) {
+  const c = LANDING[lang];
+  const other = LANDING[lang === "en" ? "tr" : "en"];
   const store = playStoreUrl?.startsWith("https://")
-    ? <a className="landing-store" href={playStoreUrl} rel="noopener noreferrer">{t("Get it on Google Play")}</a>
-    : <span className="landing-store" aria-disabled="true">{t("Coming soon on Google Play")}</span>;
+    ? <a className="landing-store" href={playStoreUrl} rel="noopener noreferrer">{c.hero.play}</a>
+    : <span className="landing-store">{c.hero.playSoon}</span>;
+  const jsonLd = [
+    { "@context": "https://schema.org", "@type": "Organization", name: "Scraply", url: SITE_URL, logo: `${SITE_URL}/icon.png` },
+    {
+      "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Scraply", applicationCategory: "LifestyleApplication",
+      operatingSystem: "Web, Android", description: c.meta.description, url: `${SITE_URL}${c.path === "/" ? "" : c.path}`, inLanguage: lang,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@context": "https://schema.org", "@type": "FAQPage", inLanguage: lang,
+      mainEntity: c.faq.items.map(item => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+    },
+  ];
   return <div className="landing">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <header className="landing-nav">
-      <Link className="landing-brand" href="/" aria-label={t("Scraply home")}><span className="landing-brand-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={40} height={40} /></span>Scraply</Link>
-      <nav className="landing-nav-links" aria-label="Main">
-        <a href="#features">{t("Features")}</a>
-        <a href="#privacy">{t("Privacy")}</a>
+      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}>Scraply</Link>
+      <nav className="landing-nav-tools" aria-label={c.nav.label}>
+        <span className="landing-lang" role="group" aria-label={c.nav.language}>
+          <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
+        </span>
+        <ThemeSwitcher language={lang}/>
+        <Link className="landing-btn landing-btn-ghost" href="/login">{c.nav.signIn}</Link>
+        <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{c.nav.start}</Link>
       </nav>
-      <LanguageSwitcher className="landing-switcher"/>
-      <Link className="landing-btn landing-btn-quiet" href="/login">{t("Sign in")}</Link>
     </header>
 
     <main>
-      <section className="landing-hero">
+      <section className="landing-hero" aria-labelledby="hero-title">
         <div className="landing-hero-copy">
-          <p className="landing-eyebrow">{t("Your private corner of memories")}</p>
-          <h1>{t("Your journal, on paper again")}</h1>
-          <p className="landing-lead">{t("Scraply is a private digital bullet journal with real paper charm: pages, photos, stickers and a vision board, all encrypted before they leave your device.")}</p>
+          <p className="landing-eyebrow">{c.hero.eyebrow}</p>
+          <h1 id="hero-title">{c.hero.title}</h1>
+          <p className="landing-lead">{c.hero.lead}</p>
           <div className="landing-cta">
-            <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{t("Sign up free")}</Link>
-            <a className="landing-btn landing-btn-secondary" href="#features">{t("See what's inside")}</a>
+            <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{c.hero.start}</Link>
+            <a className="landing-link" href="#how">{c.hero.how}</a>
           </div>
           <div className="landing-store-row">{store}</div>
         </div>
-        <div className="landing-art" role="img" aria-label={t("Journal preview")}>
-          <p className="landing-hand landing-hand-top" aria-hidden="true">{t("a quieter mind,")}<br/>{t("a brighter you")}</p>
-          <svg className="landing-flowers" viewBox="0 0 120 220" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-            <path d="M60 220C58 170 52 120 30 60M60 220C62 160 70 110 92 40M60 220C60 150 58 90 62 20M58 180C40 150 20 140 8 120M62 170C80 140 100 130 112 112"/>
-            {[[30,58],[24,70],[38,76],[92,38],[100,50],[84,52],[62,18],[56,30],[70,32],[8,118],[16,130],[112,110],[104,124],[46,100],[76,96]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%3===0?5:3.5} fill="currentColor" stroke="none" opacity={i%2?0.55:0.85}/>)}
-          </svg>
-          <div className="landing-shelf">
-            <Image className="landing-book landing-book-1" src="/brand/shelf-book-1.png" alt="" width={400} height={560} sizes="120px" priority/>
-            <Image className="landing-book landing-book-2" src="/brand/shelf-book-2.png" alt="" width={400} height={560} sizes="120px" priority/>
-            <Image className="landing-book landing-book-3" src="/brand/shelf-book-3.png" alt="" width={400} height={560} sizes="120px" priority/>
+        <div className="landing-art" role="group" aria-label={c.hero.art}>
+          <div className="landing-books">
+            {heroBooks.map((book, i) => <Image key={book.src} className={`landing-book landing-book-${i + 1}`} src={book.src} alt={c.hero.alts[i]} width={book.width} height={book.height} sizes="(max-width: 650px) 30vw, 180px" priority/>)}
           </div>
-          <div className="landing-plank"/>
-          <div className="landing-sheet">
-            <span className="landing-tape"/>
-            <strong>{t("Today")}</strong>
-            <p>{t("A long walk by the sea, lemonade and an old song.")}</p>
-            <i/><i/><i/>
-            <div className="landing-joys"><b>{t("Little joys")}</b><span><Check/>☀︎</span><span><Check/>♥</span></div>
-          </div>
+          <Image className="landing-shelf" src="/brand/hero-shelf.webp" alt="" width={1100} height={69} sizes="(max-width: 650px) 90vw, 520px" priority/>
         </div>
       </section>
 
-      <section className="landing-section" id="features" aria-labelledby="features-title">
-        <h2 id="features-title">{t("Everything a paper journal does, and a little more")}</h2>
+      <section className="landing-section" aria-labelledby="features-title">
+        <h2 id="features-title">{c.features.title}</h2>
         <ul className="landing-grid">
-          {features.map(({ icon: Icon, title, body }) => <li key={title} className="landing-card">
-            <span className="landing-icon"><Icon aria-hidden="true"/></span>
-            <h3>{t(title)}</h3>
-            <p>{t(body)}</p>
-          </li>)}
+          {c.features.items.map((item, i) => { const Icon = featureIcons[i]; return <li key={item.title} className="landing-card">
+            <Icon className="landing-icon" aria-hidden="true"/>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>; })}
         </ul>
       </section>
 
-      <section className="landing-section landing-privacy" id="privacy" aria-labelledby="privacy-title">
-        <LockKeyhole aria-hidden="true"/>
-        <div>
-          <h2 id="privacy-title">{t("Private by design")}</h2>
-          <p>{t("Every page is encrypted in your browser or phone first. Even the database cannot read your journal.")}</p>
-        </div>
-      </section>
-
-      <section className="landing-section" aria-labelledby="how-title">
-        <h2 id="how-title">{t("How it works")}</h2>
+      <section className="landing-section" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">{c.how.title}</h2>
         <ol className="landing-steps">
-          {steps.map(step => <li key={step.title}><h3>{t(step.title)}</h3><p>{t(step.body)}</p></li>)}
+          {c.how.steps.map((step, i) => <li key={step.title}><span className="landing-step-number" aria-hidden="true">{i + 1}</span><h3>{step.title}</h3><p>{step.body}</p></li>)}
         </ol>
       </section>
 
-      <section className="landing-final" aria-labelledby="final-title">
-        <h2 id="final-title">{t("Your first page is waiting")}</h2>
-        <p>{t("Free to start. No ads. Only you can read what you write.")}</p>
-        <div className="landing-cta landing-cta-center">
-          <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{t("Sign up free")}</Link>
-          <Link className="landing-btn landing-btn-secondary" href="/login">{t("Sign in")}</Link>
+      <section className="landing-section landing-security" id="security" aria-labelledby="security-title">
+        <KeyRound className="landing-icon landing-security-icon" aria-hidden="true"/>
+        <div>
+          <h2 id="security-title">{c.security.title}</h2>
+          <p>{c.security.body}</p>
+          <h3>{c.security.recoveryTitle}</h3>
+          <p>{c.security.recovery}</p>
         </div>
-        <div className="landing-store-row">{store}</div>
+      </section>
+
+      <section className="landing-section landing-faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{c.faq.title}</h2>
+        <div className="landing-faq-list">
+          {c.faq.items.map(item => <details key={item.q}>
+            <summary><span>{item.q}</span><ChevronDown aria-hidden="true"/></summary>
+            <p>{item.a}</p>
+          </details>)}
+        </div>
+      </section>
+
+      <section className="landing-final" aria-labelledby="final-title">
+        <h2 id="final-title">{c.cta.title}</h2>
+        <p>{c.cta.body}</p>
+        <div className="landing-cta landing-cta-center">
+          <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{c.cta.start}</Link>
+        </div>
       </section>
     </main>
-    <footer className="landing-footer">© Scraply · <Link href="/privacy">{t("Privacy policy")}</Link> · <Link href="/account/delete">{t("Delete your account")}</Link></footer>
+    <footer className="landing-footer">
+      <nav aria-label="Footer">
+        <Link href="/privacy">{c.footer.privacy}</Link>
+        <Link href="/privacy">{c.footer.security}</Link>
+        <Link href={other.path} hrefLang={other.lang} lang={other.lang}>{other.lang === "tr" ? "Türkçe" : "English"}</Link>
+      </nav>
+      <p>© {new Date().getFullYear()} Scraply. {c.footer.rights}</p>
+    </footer>
   </div>;
 }

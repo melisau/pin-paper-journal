@@ -192,7 +192,6 @@
 .language-switcher button{min-width:31px;min-height:26px;padding:3px 5px;border:0;border-radius:999px;background:transparent;color:inherit;font:700 10px Arial;cursor:pointer}
 .language-switcher button[aria-pressed=true]{background:#78685c;color:#fffaf4}
 .auth-paper>.language-switcher{position:absolute;top:17px;right:18px;z-index:2}
-.library-copy>.language-switcher{display:flex;width:max-content;margin:0 auto 16px}
 .tool-write .language-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0;font:11px Arial;color:#6b5b50}
 .error-paper>.language-switcher{float:right}
 @media(max-width:650px){

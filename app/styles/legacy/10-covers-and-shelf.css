@@ -1,13 +1,5 @@
 /* Ready-made journal covers live in the same book-sized frame as plain colours. */
-.book-card{display:flex;flex-direction:column}
-.book-card>.book-cover{display:block;box-sizing:border-box;flex:none}
-.book-actions button.appearance-action{display:flex;align-items:center;gap:3px;width:auto;min-width:64px;padding:0 5px;font:10px Arial;white-space:nowrap}
-.book-cover.preset-cover{padding:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
-.book-cover.preset-cover:before,.book-cover.preset-cover .book-band,.book-cover.preset-cover i,.book-cover.preset-cover small{display:none}
-.book-cover.preset-cover .book-cover-art{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;object-position:center;filter:drop-shadow(7px 12px 9px #493c3038)}
-.book-cover.preset-cover.normalized-cover{overflow:hidden}
-.book-cover.preset-cover.normalized-cover .book-cover-art,.appearance-cover-body .appearance-cover-art{max-width:none}
-.book-cover.preset-cover strong{position:absolute;left:50%;bottom:11px;display:-webkit-box;width:max-content;max-width:88%;margin:0;padding:4px 7px;border-radius:4px;background:#fffaf4e8;color:#4d433d;font:600 12px/1.15 Georgia;text-align:center;overflow:hidden;white-space:normal;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;transform:translateX(-50%);box-shadow:0 2px 7px #3b2a2430}
+.appearance-cover-body .appearance-cover-art{max-width:none}
 .appearance-backdrop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:#251e1a78;backdrop-filter:blur(3px)}
 .appearance-picker{box-sizing:border-box;width:min(500px,100%);max-height:min(740px,calc(100dvh - 32px));overflow:auto;padding:20px;border:1px solid #c9b9a7;border-radius:22px;background:#fffaf4;box-shadow:0 24px 60px #231b1640;color:#54483e}
 .appearance-picker-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -43,75 +35,11 @@
   .appearance-covers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .appearance-cover-frame{height:135px}
 }
-.backup-actions{flex-wrap:wrap;max-width:650px;margin-inline:auto}
-.backup-actions button,.backup-actions label{box-sizing:border-box;justify-content:center;min-width:118px;min-height:45px;padding:6px 10px;text-align:center}
-.backup-actions svg{flex:none}
-.backup-action-text{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;font:11px/1.05 Arial}
-.library-screen .books-row,.library-screen:not(.editing-library) .books-row{padding-bottom:8px}
-.library-screen.editing-library .books-row{padding-bottom:48px}
-.library-screen .wood-shelf{margin-top:0}
-@media(max-width:650px){
-  .library-screen .backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,100%);gap:8px}
-  .library-screen .backup-actions button,.library-screen .backup-actions label{width:100%;min-width:0;min-height:44px;padding:6px 8px}
-  .library-screen .backup-action-text{font-size:10.5px}
-  .library-screen .book-card>.book-cover{flex:0 0 240px;height:240px}
-  .library-screen .books-row,.library-screen:not(.editing-library) .books-row{padding-bottom:8px}
-  .library-screen.editing-library .books-row{padding-bottom:48px}
-}
-.shelf-track{position:relative;min-width:0}
-.shelf-scroll-button{position:absolute;top:45%;z-index:8;display:grid;place-items:center;width:34px;height:46px;border:1px solid #c8b6a5;border-radius:12px;background:#fffaf4ed;color:#5c4a3f;box-shadow:0 3px 12px #49382d26;cursor:pointer;transform:translateY(-50%)}
-.shelf-scroll-button:hover,.shelf-scroll-button:focus-visible{background:#fff;outline:2px solid #806b5d;outline-offset:2px}
-.shelf-scroll-button svg{width:20px;height:20px}
-.shelf-scroll-left{left:0}
-.shelf-scroll-right{right:0}
-@media(min-width:651px){
-  .library-screen .books-row{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:35px;scrollbar-width:thin;scrollbar-color:#a99480 transparent}
-  .library-screen .books-row>*{flex-shrink:0;scroll-snap-align:start}
-  .library-screen .books-row>:first-child{margin-left:auto}
-  .library-screen .books-row>:last-child{margin-right:auto}
-}
-@media(min-width:651px){
-  .library-screen .books-row.draggable-shelf,.library-screen .books-row.draggable-shelf .book-cover,.library-screen .books-row.draggable-shelf .new-journal-card{cursor:grab}
-  .library-screen .books-row.is-dragging,.library-screen .books-row.is-dragging .book-cover,.library-screen .books-row.is-dragging .new-journal-card{cursor:grabbing;user-select:none}
-  .library-screen .books-row.is-dragging{scroll-snap-type:none}
-}
 /* Reserve room inside the scroll container for the cover's hover lift. The negative margin keeps the books and shelf at their existing resting position. */
-@media(min-width:1051px){
-  .library-screen .books-row{padding-top:36px;margin-top:-36px}
-}
-@media(min-width:651px) and (max-width:1050px){
-  .library-screen .books-row{padding-top:36px;margin-top:-11px}
-}
-@media(max-width:650px){
-  .shelf-scroll-button{display:none}
-}
-@media(min-width:1051px){
-  .library-screen{box-sizing:border-box;min-height:100dvh;padding:clamp(24px,4vh,50px) clamp(24px,3vw,64px) 28px}
-  .library-screen .shelf-scene{width:100%;max-width:none;margin-top:clamp(24px,5vh,56px)}
-}
-.new-journal-card{position:relative;display:flex;flex:0 0 190px;flex-direction:column;align-items:center;justify-content:center;gap:13px;box-sizing:border-box;width:190px;min-width:190px;height:270px;padding:18px;border:1.5px dashed #9d8b79;border-radius:15px;background:transparent;color:#5e5046;text-align:center;cursor:pointer;scroll-snap-align:start;transition:transform .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
-.new-journal-card:hover{transform:translateY(-6px);border-color:#715d4e;background:#fffaf454;box-shadow:0 9px 20px #49382d1c}
-.new-journal-card:focus-visible{outline:3px solid #806b5d;outline-offset:3px}
-.new-journal-card:disabled{opacity:.6;cursor:wait}
 .new-journal-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid #baa997;border-radius:50%;background:#fffaf4b8;color:#6f5846}
 .new-journal-icon svg{width:24px;height:24px;stroke-width:1.5}
-.new-journal-card strong{font:500 21px/1.15 Georgia}
 .new-journal-caption{max-width:135px;color:#847466;font:11px/1.35 Arial}
-@media(max-width:650px){
-  .library-screen .new-journal-card{flex-basis:170px;width:170px;min-width:170px;height:240px}
-}
-.library-loading-books{display:flex;align-items:flex-end;gap:28px;min-height:270px;pointer-events:none}
-.library-loading-book{display:block;flex:0 0 190px;width:190px;height:270px;border:1px solid #d5c7b9;border-radius:5px 12px 12px 5px;background:linear-gradient(100deg,#d9cec1 15%,#eee6da 50%,#d9cec1 85%);background-size:200% 100%;box-shadow:7px 10px 18px #493c301a;animation:library-loading-shimmer 1.6s ease-in-out infinite alternate}
-.library-loading-book:nth-child(2){animation-delay:.15s}
-.library-loading-book:nth-child(3){animation-delay:.3s}
 @keyframes library-loading-shimmer{
   from{background-position:0 0;opacity:.65}
   to{background-position:100% 0;opacity:.92}
-}
-@media(prefers-reduced-motion:reduce){
-  .library-loading-book{animation:none}
-}
-@media(max-width:650px){
-  .library-loading-books{gap:18px;min-height:240px}
-  .library-loading-book{flex-basis:170px;width:170px;height:240px}
 }

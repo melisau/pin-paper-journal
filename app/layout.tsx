@@ -20,6 +20,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-  return <html lang="en" suppressHydrationWarning className={`${cormorant.variable} ${manrope.variable} ${caveat.variable} ${playfair.variable} ${inter.variable} ${dmSans.variable}`}><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}/><script nonce={nonce} dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOTSTRAP }}/></head><body>{children}</body></html>;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  // The landing page is static per language (/ English, /tr Turkish), so it neither needs nor hides behind the language bootstrap.
+  const path = requestHeaders.get("x-pathname");
+  const landing = path === "/" || path === "/tr";
+  return <html lang={path === "/tr" ? "tr" : "en"} suppressHydrationWarning className={`${cormorant.variable} ${manrope.variable} ${caveat.variable} ${playfair.variable} ${inter.variable} ${dmSans.variable}`}><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}/>{!landing && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOTSTRAP }}/>}</head><body>{children}</body></html>;
 }

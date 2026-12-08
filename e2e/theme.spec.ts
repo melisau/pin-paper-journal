@@ -13,17 +13,17 @@ test("theme choice changes the screen, persists and keeps journal paper unchange
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/preview");
-  await expect(page.locator(".library-screen")).toBeVisible();
+  await expect(page.locator(".lib")).toBeVisible();
 
   await page.getByRole("button", { name: "Light theme", exact: true }).first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   // Colours may animate; wait until they settle instead of reading mid-transition.
-  await expect.poll(async () => luminance(await background(page, ".library-screen"))).toBeGreaterThan(0.5);
-  const light = luminance(await background(page, ".library-screen"));
+  await expect.poll(async () => luminance(await background(page, ".lib"))).toBeGreaterThan(0.5);
+  const light = luminance(await background(page, ".lib"));
 
   await page.getByRole("button", { name: "Dark theme", exact: true }).first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect.poll(async () => luminance(await background(page, ".library-screen"))).toBeLessThan(light - 0.2);
+  await expect.poll(async () => luminance(await background(page, ".lib"))).toBeLessThan(light - 0.2);
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

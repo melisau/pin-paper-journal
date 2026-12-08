@@ -48,13 +48,8 @@
   .tool-drawer{position:absolute;left:0;right:0;bottom:65px;border-radius:18px;max-height:46vh;overflow:auto}
   .page-tabs{display:none}
   .desk-screen .journal-page{margin-left:0}
-  .library-screen{padding-top:5vh}
-  .books-row{overflow-x:auto;justify-content:flex-start;padding:25px 20px}
-  .book-cover{min-width:170px;height:240px}
 }
 @media(max-width:650px){
-  .library-copy h1{font-size:44px}
-  .books-row{gap:18px}
   .desk-screen .journal-page{padding:42px 24px 35px 48px;min-height:850px}
   .desk-screen .content-grid{grid-template-columns:1fr;gap:24px}
   .desk-screen .journal-title,.desk-screen blockquote{width:100%}
