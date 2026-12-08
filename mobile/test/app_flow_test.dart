@@ -314,6 +314,68 @@ void main() {
     expect((saved['weeklyNotes'] as List)[1], 'Dentist at 10');
   });
 
+  testWidgets('the Vision board button opens one standalone board that is not on the shelf', (tester) async {
+    await tester.runAsync(() => backend.addJournal(
+          master,
+          const Book(id: '22222222-2222-4222-8222-222222222222', title: 'Vision board', tone: 'sage', label: '', extra: {'kind': 'board'}),
+          [],
+          revision: 1,
+        ));
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final session = backend.session(master);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const LibraryScreen()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    expect(find.text('August'), findsOneWidget);
+    expect(find.byKey(const ValueKey('journal-card-1')), findsNothing, reason: 'the board is not a shelf journal');
+
+    await tester.tap(find.byKey(const ValueKey('deck-vision')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(JournalScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('vision-add')), findsOneWidget);
+    expect(find.byTooltip('Add page'), findsNothing);
+  });
+
+  testWidgets('press and hold, then drag, moves an object; a quick swipe does not', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('add-free-text')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('free-text-field')), 'Drag me');
+    await tester.tap(find.text('Done').last);
+    await tester.pumpAndSettle();
+    var saved = await savedPage(tester, session);
+    final before = Map<String, dynamic>.from((saved['freeTexts'] as List).single as Map);
+
+    final at = tester.getCenter(find.text('Drag me'));
+    final quick = await tester.startGesture(at);
+    await quick.moveBy(const Offset(0, 60));
+    await quick.up();
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect((saved['freeTexts'] as List).single['y'], before['y'], reason: 'no hold, no move');
+
+    final hold = await tester.startGesture(at);
+    await tester.pump(const Duration(milliseconds: 700));
+    await hold.moveBy(const Offset(0, 80));
+    await tester.pump();
+    await hold.up();
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect(((saved['freeTexts'] as List).single['y'] as num) > (before['y'] as num), isTrue);
+  });
+
   testWidgets('vision board: add, edit and finish a goal', (tester) async {
     final session = backend.session(master);
     await openAndSwitch(tester, session, 'vision');

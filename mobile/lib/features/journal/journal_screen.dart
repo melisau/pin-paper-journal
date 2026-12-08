@@ -37,13 +37,16 @@ Future<void> Function(Uint8List png, String name, String text) sharePageImage = 
 enum JournalStart { write, photo, sticker, vision }
 
 class JournalScreen extends StatefulWidget {
-  const JournalScreen({super.key, required this.book, this.startPageId, this.start});
+  const JournalScreen({super.key, required this.book, this.startPageId, this.start, this.board = false});
 
   final Book book;
 
   /// Opens on this page instead of the first one, when it still exists.
   final String? startPageId;
   final JournalStart? start;
+
+  /// The standalone vision board: one page, no page management.
+  final bool board;
 
   @override
   State<JournalScreen> createState() => _JournalScreenState();
@@ -67,6 +70,17 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     if (_startApplied || _journal.saveState == SaveState.loading || _journal.pages.isEmpty) return;
     _startApplied = true;
     var at = _journal.pages.indexWhere((p) => p.id == widget.startPageId);
+    if (widget.board) {
+      if (_journal.saveState != SaveState.conflict && _journal.pages.first.template != 'vision') {
+        _journal.updatePage(0, (data) {
+          applyTemplate(data, 'vision');
+          data['pageName'] = 'Vision board';
+          data['title'] = 'Vision board';
+        });
+      }
+      setState(() => _index = 0);
+      return;
+    }
     if (widget.start == JournalStart.vision) {
       at = _journal.pages.indexWhere((p) => p.template == 'vision');
       if (at < 0 && _journal.saveState != SaveState.conflict) {
@@ -380,7 +394,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
           appBar: AppBar(
             backgroundColor: AppColorsDesk.of(context),
             title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(widget.book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(widget.board ? context.t('Vision board') : widget.book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               _SaveStatus(journal: _journal),
             ]),
             actions: _reading
@@ -398,7 +412,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                     ),
                   ]
                 : [
-              IconButton(tooltip: context.t('Add page'), icon: const Icon(Icons.note_add_outlined), onPressed: loading ? null : _addPage),
+              if (!widget.board) IconButton(tooltip: context.t('Add page'), icon: const Icon(Icons.note_add_outlined), onPressed: loading ? null : _addPage),
               PopupMenuButton<String>(
                 onSelected: (v) => switch (v) {
                   'delete' => _deletePage(),
@@ -414,10 +428,12 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   PopupMenuItem(value: 'settings', enabled: !conflict, child: Text(context.t('Edit page'))),
                   PopupMenuItem(value: 'reading', child: Text(context.t('Reading mode'))),
                   PopupMenuItem(value: 'share', enabled: !_busy, child: Text(context.t('Share page as image'))),
-                  PopupMenuItem(value: 'earlier', enabled: !conflict && _index > 0, child: Text(context.t('Move earlier'))),
-                  PopupMenuItem(value: 'later', enabled: !conflict && _index < pages.length - 1, child: Text(context.t('Move later'))),
-                  PopupMenuItem(value: 'order', enabled: !conflict && pages.length > 1, child: Text(context.t('Page order'))),
-                  PopupMenuItem(value: 'delete', enabled: pages.length > 1, child: Text(context.t('Delete page'))),
+                  if (!widget.board) ...[
+                    PopupMenuItem(value: 'earlier', enabled: !conflict && _index > 0, child: Text(context.t('Move earlier'))),
+                    PopupMenuItem(value: 'later', enabled: !conflict && _index < pages.length - 1, child: Text(context.t('Move later'))),
+                    PopupMenuItem(value: 'order', enabled: !conflict && pages.length > 1, child: Text(context.t('Page order'))),
+                    PopupMenuItem(value: 'delete', enabled: pages.length > 1, child: Text(context.t('Delete page'))),
+                  ],
                 ],
               ),
             ],
@@ -471,7 +487,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         ),
                       ),
               ),
-              if (!loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
+              if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
               if (!loading && _reading)
                 const SizedBox(height: Space.s1)
               else if (!loading && _drawing)

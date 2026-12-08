@@ -228,6 +228,25 @@ void main() {
     });
   }
 
+  // The standalone vision board: one page, no page tools.
+  testWidgets('standalone board', (t) async {
+    final page = JournalPage.blank(1).copyWith((d) {
+      applyTemplate(d, 'vision');
+      d['pageName'] = 'Vision board';
+      d['title'] = 'Vision board';
+      for (var n = 0; n < 3; n++) {
+        addVisionGoal(d, ['health', 'travel', 'fun'][n], id: n + 1);
+        updateVisionGoal(d, n + 1, text: ['5 km koş', 'Kuzey ışıklarını gör', 'Bir konsere git'][n]);
+      }
+      d['freeTexts'] = [
+        {'id': 1, 'text': 'Basılı tut, sürükle', 'x': 20, 'y': 18, 'rotation': -4, 'size': 22, 'z': 1},
+      ];
+    });
+    final book = Book(id: '55555555-5555-4555-8555-555555555555', title: 'Vision board', tone: 'sage', label: '', extra: {'kind': 'board'});
+    await t.runAsync(() => backend.addJournal(master, book, [page]));
+    await shoot(t, 'hayal-panosu-tekli', JournalScreen(book: book, board: true), session: backend.session(master));
+  });
+
   // Selected text: size, exact rotation, delete.
   testWidgets('rotate sheet', (t) async {
     final book = const Book(id: '33333331-3333-4333-8333-333333333333', title: 'Düğün anıları', tone: 'rose', label: '');

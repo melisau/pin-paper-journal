@@ -25,6 +25,9 @@ const _viewKey = 'scraply-library-view:v1';
 
 class _LibraryScreenState extends State<LibraryScreen> {
   List<Book>? _books;
+
+  /// The standalone vision board, once it exists. Not shown on the shelf.
+  Book? _board;
   ({int used, int quota})? _usage;
   Object? _error;
   List<PendingCleanup> _cleanups = const [];
@@ -48,9 +51,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final session = SessionScope.read(context);
     setState(() => _error = null);
     try {
-      final books = await session.journals.list(session.masterKey);
+      final all = await session.journals.list(session.masterKey);
       if (!mounted) return;
-      setState(() => _books = books);
+      setState(() {
+        _board = all.where((b) => b.isBoard).firstOrNull;
+        _books = all.where((b) => !b.isBoard).toList();
+      });
       final usage = await session.journals.storageUsage();
       if (mounted) setState(() => _usage = usage);
       final cleanups = await session.journals.pendingCleanups().catchError((_) => <PendingCleanup>[]);
@@ -94,7 +100,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  /// The vision board stands on its own, outside every journal. It is created
+  /// the first time it is opened.
+  Future<void> _openBoard() async {
+    final session = SessionScope.read(context);
+    try {
+      _board ??= await session.journals.createBoard(session.userId!, session.masterKey);
+    } catch (error) {
+      if (mounted) _snack(friendlyError(context, error));
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => JournalScreen(book: _board!, board: true)));
+    if (mounted) _load();
+  }
+
   Future<void> _open(Book book, {JournalStart? start, String? pageId}) async {
+    if (start == JournalStart.vision) return _openBoard();
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => JournalScreen(book: book, start: start, startPageId: pageId)));
     if (mounted) _load();
   }

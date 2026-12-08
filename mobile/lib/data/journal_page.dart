@@ -201,6 +201,12 @@ class Book {
   /// Metadata fields unknown to this app, kept on rename.
   final Map<String, dynamic> extra;
 
+  /// Marker in the encrypted metadata of the one standalone vision board
+  /// (`kind: board`). Web has no such field and lists it as a plain journal.
+  static const boardKind = 'board';
+
+  bool get isBoard => extra['kind'] == boardKind;
+
   /// Ice-blue cover every new journal starts with (same on the web).
   static const defaultCover = 'journal-11';
 
