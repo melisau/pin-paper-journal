@@ -164,14 +164,6 @@
   .desk-screen .tool-rail button{flex:1 1 0;min-width:48px;min-height:60px;padding:8px 4px;border-radius:16px;gap:5px;font-size:10px;line-height:1.1}
   .desk-screen .tool-rail button svg{width:23px;height:23px;flex:none}
   .desk-screen .tool-drawer{pointer-events:auto;max-height:min(40dvh,320px);padding:12px 14px;border-radius:18px}
-  .library-screen{overflow-x:hidden;padding-inline:4vw}
-  .library-screen .shelf-scene{margin-top:4vh}
-  .library-screen .books-row{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:18px;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:22px 20px 52px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .library-screen .books-row::-webkit-scrollbar{display:none}
-  .library-screen .book-card,.library-screen .new-book{scroll-snap-align:start}
-  .library-screen .book-card,.library-screen .book-cover{flex:0 0 170px;width:170px;min-width:170px}
-  .library-screen.editing-library .books-row{padding-bottom:105px}
-  .library-screen .wood-shelf{margin-top:0}
   .book-spread .journal-page{touch-action:pan-y pinch-zoom}
   .book-spread .page-identity{height:11cqw}
   .book-spread .page-identity input{min-height:28px}

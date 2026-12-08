@@ -109,3 +109,10 @@ describe("home routes", () => {
     expect(screen.getByRole("heading", { name: "Create your journal" })).toBeInTheDocument();
   });
 });
+
+describe("app routes", () => {
+  it.each(["journal", "login", "account"])("keeps /%s out of search results", async route => {
+    const { metadata } = await import(`@/app/${route}/layout`);
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+});

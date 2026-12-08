@@ -4,14 +4,16 @@ import { showUserText } from "@/lib/default-content";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookHeart, Check, ChevronLeft, ChevronRight, CloudUpload, Download, LogOut, Palette, Pencil, Plus, Settings2, Sparkles, Trash2, Upload, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Cloud, CloudUpload, Download, FolderLock, KeyRound, LogOut, MoreHorizontal, Palette, Pencil, Plus, Search, ShieldCheck, Sparkles, Trash2, Upload, UserRound, X, ChevronDown, ArrowUpDown } from "lucide-react";
 import type { Book, JournalCover } from "@/lib/journal-model";
 import { coverBodyStyle, JOURNAL_COVERS, type CoverChoice } from "@/lib/journal-covers";
 import { formatStorage, type StorageUsage } from "@/lib/storage-usage";
+import type { JournalStat } from "@/lib/journal-stats";
+import { formatPageCount, formatUpdated, sortBooks, type LibrarySort } from "@/lib/library-format";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
-import { LibraryLoadingBooks } from "@/components/library-loading-books";
 import type { PendingAssetDeletion } from "@/lib/journal-repository";
 import { DialogSection } from "@/components/dialog-section";
+import { MenuButton, type MenuItem } from "@/components/library/menu-button";
 import { RecoveryReminder } from "@/components/recovery-reminder";
 import { RecoveryCodeSettings } from "@/components/recovery-code-settings";
 
@@ -27,6 +29,14 @@ const BOOK_TONES = [
   { id: "lilac", label: "Dusty lilac" }, { id: "kraft", label: "Craft paper" },
 ];
 
+/** Quick-start cover colours on the "new journal" card (spec: espresso, rose, sage, beige). */
+const QUICK_COVERS = [
+  { id: "espresso", tone: "kraft", label: "Espresso", cover: "journal-9" as JournalCover },
+  { id: "rose", tone: "rose", label: "Rose", cover: undefined },
+  { id: "sage", tone: "sage", label: "Sage", cover: undefined },
+  { id: "beige", tone: "kraft", label: "Beige", cover: undefined },
+] as const;
+
 function CoverArtwork({ cover, className, sizes }: { cover: CoverChoice; className: string; sizes: string }) {
   const source = `/covers/${cover.id}.png`;
   if (!cover.body) return <Image className={className} src={source} alt="" draggable={false} fill sizes={sizes}/>;
@@ -41,15 +51,16 @@ type Props = {
   localMigrationCount?: number; migrationBusy?: boolean; migratedLocalCount?: number; onMigrateLocal?: (backupPassword: string) => void; onRemoveMigratedLocal?: () => void;
   onSignOut?: () => void;
   storageUsage?: StorageUsage | null;
+  journalStats?: Record<string, JournalStat>;
+  loadError?: string; onRetryLoad?: () => void;
   pendingAssetDeletions?: PendingAssetDeletion[]; retryingDeletion?: string | null; onRetryAssetDeletion?: (job: PendingAssetDeletion) => void;
 };
 
-export function JournalLibrary({ books, busy = false, message, onCreate, onDelete, onExport, onImport, onOpen, onRename, onToneChange, onCoverChange, localMigrationCount = 0, migrationBusy = false, migratedLocalCount = 0, onMigrateLocal, onRemoveMigratedLocal, onSignOut, storageUsage, pendingAssetDeletions = [], retryingDeletion = null, onRetryAssetDeletion }: Props) {
+export function JournalLibrary({ books, busy = false, message, onCreate, onDelete, onExport, onImport, onOpen, onRename, onToneChange, onCoverChange, localMigrationCount = 0, migrationBusy = false, migratedLocalCount = 0, onMigrateLocal, onRemoveMigratedLocal, onSignOut, storageUsage, journalStats = {}, loadError = "", onRetryLoad, pendingAssetDeletions = [], retryingDeletion = null, onRetryAssetDeletion }: Props) {
   const { language, t } = useLanguage();
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
   const [paletteId, setPaletteId] = useState<string | null>(null);
   const [appearanceTab, setAppearanceTab] = useState<"covers" | "colours">("covers");
-  const [libraryEditing, setLibraryEditing] = useState(false);
   const [recoveryPanelOpen, setRecoveryPanelOpen] = useState(false);
   // /account/recovery-code sends people here with ?recovery-code to open the dialog.
   useEffect(() => { if (new URLSearchParams(location.search).has("recovery-code")) queueMicrotask(() => setRecoveryPanelOpen(true)); }, []);
@@ -63,12 +74,23 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [newTone, setNewTone] = useState("kraft");
   const [newCover, setNewCover] = useState<JournalCover | undefined>(DEFAULT_NEW_COVER);
   const [newTab, setNewTab] = useState<"covers" | "colours">("covers");
-  const openCreate = () => { setNewTitle(""); setNewTone("kraft"); setNewCover(DEFAULT_NEW_COVER); setNewTab("covers"); setCreateOpen(true); };
-  const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: newTone, cover: newCover }); };
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<LibrarySort>("updated");
+  const importInput = useRef<HTMLInputElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
-  const shelfDragRef = useRef<{ pointerId: number; startX: number; startScrollLeft: number; moved: boolean } | null>(null);
-  const suppressShelfClickRef = useRef(false);
   const [shelfScroll, setShelfScroll] = useState({ left: false, right: false });
+  const storageRef = useRef<HTMLElement>(null);
+  const openCreate = (preset?: { tone: string; cover?: JournalCover }) => { setNewTitle(""); setNewTone(preset?.tone ?? "kraft"); setNewCover(preset ? preset.cover : DEFAULT_NEW_COVER); setNewTab(preset && !preset.cover ? "colours" : "covers"); setCreateOpen(true); };
+  const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: newTone, cover: newCover }); };
+  const beginRename = (book: Book) => { setRenamingId(book.id); setDraft(book.title); };
+  const finishRename = () => { if (renamingId && draft.trim()) onRename(renamingId, draft.trim()); setRenamingId(null); };
+  const selectedBook = books.find(book => book.id === paletteId);
+  const renamingBook = books.find(book => book.id === renamingId);
+  const needle = query.trim().toLocaleLowerCase(language);
+  const visible = sortBooks(books, sort, journalStats, language).filter(book => !needle || showUserText(t, book.title).toLocaleLowerCase(language).includes(needle));
+  const searching = needle.length > 0;
+  const percent = storageUsage && storageUsage.quotaBytes > 0 ? Math.min(100, Math.round(storageUsage.usedBytes / storageUsage.quotaBytes * 100)) : 0;
+
   useEffect(() => {
     const shelf = shelfRef.current;
     if (!shelf) return;
@@ -82,52 +104,51 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     shelf.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => { observer?.disconnect(); shelf.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
-  }, [books.length, libraryEditing]);
-  const scrollShelf = (direction: -1 | 1) => {
-    const shelf = shelfRef.current;
-    if (shelf) shelf.scrollBy({ left: direction * Math.max(230, shelf.clientWidth * 0.7), behavior: "smooth" });
-  };
-  const startShelfDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    const shelf = event.currentTarget;
-    suppressShelfClickRef.current = false;
-    if (event.pointerType !== "mouse" || event.button !== 0 || window.innerWidth <= 650 || shelf.scrollWidth <= shelf.clientWidth + 1) return;
-    if ((event.target as HTMLElement).closest(".book-actions, input")) return;
-    shelfDragRef.current = { pointerId: event.pointerId, startX: event.clientX, startScrollLeft: shelf.scrollLeft, moved: false };
-  };
-  const moveShelfDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = shelfDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const distance = event.clientX - drag.startX;
-    if (!drag.moved && Math.abs(distance) < 6) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      suppressShelfClickRef.current = true;
-      event.currentTarget.classList.add("is-dragging");
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    event.preventDefault();
-    event.currentTarget.scrollLeft = drag.startScrollLeft - distance;
-  };
-  const stopShelfDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (shelfDragRef.current?.pointerId !== event.pointerId) return;
-    shelfDragRef.current = null;
-    if (event.type === "pointercancel") suppressShelfClickRef.current = false;
-    event.currentTarget.classList.remove("is-dragging");
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-  };
-  const beginRename = (book: Book) => { setEditingId(book.id); setPaletteId(null); setDraft(book.title); };
-  const finishRename = () => { if (editingId && draft.trim()) onRename(editingId, draft.trim()); setEditingId(null); };
-  const toggleLibraryEditing = () => { setLibraryEditing(current => !current); setEditingId(null); setPaletteId(null); };
-  const selectedBook = books.find(book => book.id === paletteId);
+  }, [books.length, query, sort, loadError]);
+  const scrollShelf = (direction: -1 | 1) => shelfRef.current?.scrollBy({ left: direction * Math.max(230, shelfRef.current.clientWidth * 0.7), behavior: "smooth" });
 
-  return <main className={`library-screen ${libraryEditing ? "editing-library" : ""}`}>
-    <header className="library-copy library-bar">
-      <LanguageSwitcher/>
-      <div className="library-title"><span className="eyebrow">SCRAPLY</span><h1>{t("Your little corner")}<br/>{t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p></div>
-      <div className="library-toolbar" role="toolbar" aria-label={t("Library actions")}>
-        <div className="backup-actions"><button onClick={onExport} aria-label={t("Export backup")}><Download/><span className="backup-action-text">{language === "tr" ? "Dışa aktar" : "Export"}</span></button><label aria-label={t("Import backup")}><Upload/><span className="backup-action-text">{language === "tr" ? "İçe aktar" : "Import"}</span><input type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0]; if(file)onImport(file); event.target.value=""; }}/></label>{books.length > 0 && <button className={libraryEditing ? "active" : ""} onClick={toggleLibraryEditing} aria-label={t(libraryEditing ? "Done" : "Edit library")}>{libraryEditing ? <Check/> : <Settings2/>}<span className="backup-action-text">{libraryEditing ? t("Done") : language === "tr" ? "Düzenle" : "Edit"}</span></button>}{onSignOut&&<button className="backup-signout" onClick={onSignOut} disabled={busy} aria-label={t("Sign out")} title={t("Sign out")}><LogOut/><span className="backup-action-text">{t("Sign out")}</span></button>}</div>
+  const accountItems: MenuItem[] = [
+    { key: "import", label: t("Import backup"), icon: <Upload/>, onSelect: () => importInput.current?.click() },
+    { key: "export", label: t("Export backup"), icon: <Download/>, onSelect: onExport },
+    ...(storageUsage ? [{ key: "storage", label: t("Encrypted storage"), icon: <FolderLock/>, onSelect: () => { storageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); storageRef.current?.focus(); } }] : []),
+    ...(onSignOut ? [{ key: "recovery", label: t("Recovery code"), icon: <KeyRound/>, onSelect: () => setRecoveryPanelOpen(true), separatorBefore: true }] : []),
+    { key: "privacy", label: t("Privacy & security"), icon: <ShieldCheck/>, href: "/privacy", separatorBefore: !onSignOut },
+    ...(onSignOut ? [
+      { key: "delete", label: t("Delete your account"), icon: <Trash2/>, href: "/account/delete" },
+      { key: "signout", label: t("Sign out"), icon: <LogOut/>, onSelect: onSignOut, separatorBefore: true },
+    ] : []),
+  ];
+
+  const bookItems = (book: Book): MenuItem[] => [
+    { key: "rename", label: t("Rename"), icon: <Pencil/>, onSelect: () => beginRename(book) },
+    { key: "appearance", label: t("Change cover and colour"), icon: <Palette/>, onSelect: () => { setPaletteId(book.id); setAppearanceTab("covers"); } },
+    { key: "delete", label: t("Delete"), icon: <Trash2/>, danger: true, separatorBefore: true, onSelect: () => onDelete(book) },
+  ];
+
+  const meta = (book: Book) => {
+    const stat = journalStats[book.id];
+    if (!stat) return "";
+    return `${formatPageCount(language, stat.pageCount)} · ${formatUpdated(language, stat.updatedAt)}`;
+  };
+
+  return <main className="lib" aria-busy={busy}>
+    <header className="lib-nav">
+      <Link className="lib-brand" href="/journal" aria-label="Scraply">Scraply</Link>
+      <nav className="lib-tabs" aria-label={t("Main")}><span className="lib-tab" aria-current="page">{t("My journals")}</span></nav>
+      <div className="lib-nav-tools">
+        <LanguageSwitcher/>
+        <MenuButton label={t("My account")} className="lib-account" triggerClassName="lib-pill" trigger={<><UserRound aria-hidden="true"/><span>{t("My account")}</span><ChevronDown aria-hidden="true"/></>} items={accountItems}/>
+        <input ref={importInput} type="file" accept="application/json,.json" hidden aria-label={t("Import backup")} onChange={event => { const file = event.target.files?.[0]; if (file) onImport(file); event.target.value = ""; }}/>
       </div>
     </header>
+
+    <section className="lib-hero" aria-labelledby="lib-title">
+      <p className="lib-badge"><Sparkles aria-hidden="true"/>{t("Personal digital memory journal")}</p>
+      <h1 id="lib-title">{t("Your little corner")}<br/>{t("of memories")}</h1>
+      <p className="lib-lead">{t("Thoughts, photos and little joys — all in one place.")}</p>
+      {(books.length > 0 || busy || loadError) && <button type="button" className="lib-primary" onClick={() => openCreate()} disabled={busy || Boolean(loadError)}><Plus aria-hidden="true"/>{t("Create new journal")}</button>}
+    </section>
+
     {onSignOut && <RecoveryReminder key={String(recoveryPanelOpen)} onCreate={() => setRecoveryPanelOpen(true)}/>}
     {onSignOut && recoveryPanelOpen && <RecoveryCodeSettings signedIn onClose={() => { setRecoveryPanelOpen(false); history.replaceState(null, "", location.pathname); }}/>}
     {localMigrationCount > 0 && <section className="migration-card">
@@ -146,39 +167,66 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     </section>}
     {message && <p className="library-notice" role="status"><Sparkles/>{t(message)}</p>}
     {pendingAssetDeletions.length > 0 && <section className="migration-card pending-cleanup-card"><span><CloudUpload/></span><div><strong>{t("Encrypted files are waiting for cleanup")}</strong><p>{t("A deleted journal still has encrypted files in storage. Retry cleanup to release that space.")}</p>{pendingAssetDeletions.map(job => <div key={job.id} className="pending-cleanup-job"><span>{t("Deleted journal")} · {job.storage_paths.length} {t("files")}</span><button type="button" onClick={() => onRetryAssetDeletion?.(job)} disabled={retryingDeletion === job.id || busy}>{retryingDeletion === job.id ? t("Retrying…") : t("Retry cleanup")}</button></div>)}</div></section>}
-    <div className="shelf-scene" aria-busy={busy}><div className="shelf-track">
-      {shelfScroll.left && <button className="shelf-scroll-button shelf-scroll-left" onClick={() => scrollShelf(-1)} aria-label={t("Scroll journals left")}><ChevronLeft/></button>}
-      <div className={`books-row ${shelfScroll.left || shelfScroll.right ? "draggable-shelf" : ""}`} ref={shelfRef} onPointerDown={startShelfDrag} onPointerMove={moveShelfDrag} onPointerUp={stopShelfDrag} onPointerCancel={stopShelfDrag} onClickCapture={event => { if (!suppressShelfClickRef.current) return; event.preventDefault(); event.stopPropagation(); suppressShelfClickRef.current = false; }} onDragStart={event => event.preventDefault()}>
-      {books.length === 0 ? busy ? <LibraryLoadingBooks label={t("Preparing your journals")}/> : <section className="empty-library" role="status">
-        <span className="empty-book"><BookHeart/></span><span className="empty-sparkle">✦</span>
-        <p className="empty-kicker">{t("YOUR STORY STARTS HERE")}</p>
-        <h2>{t("A blank shelf, ready for you")}</h2>
-        <p>{t("Make a private little home for thoughts, photographs and everyday magic.")}</p>
-        <button onClick={openCreate}><Plus/> {t("Create my first journal")}</button>
-      </section> : <>
-        {books.map((book, index) => <article key={book.id} className="book-card">
-          <button className={`book-cover ${book.tone} ${book.cover ? "preset-cover" : ""} ${book.cover && JOURNAL_COVERS.find(choice => choice.id === book.cover)?.body ? "normalized-cover" : ""}`} style={{ "--tilt": `${index % 2 ? 2 : -2}deg` } as React.CSSProperties} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${showUserText(t, book.title)}`}>
-            {book.cover && <CoverArtwork cover={JOURNAL_COVERS.find(choice => choice.id === book.cover) ?? JOURNAL_COVERS[0]} className="book-cover-art" sizes="(max-width: 650px) 170px, 190px"/>}
-            <span className="book-band">{showUserText(t, book.label)}</span><i>✦</i><strong>{showUserText(t, book.title)}</strong><small>2026</small>
-          </button>
-          {libraryEditing && <div className="book-actions">
-            {editingId === book.id ? <>
-              <input autoFocus value={draft} maxLength={60} aria-label={t("Journal name")} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter") finishRename(); if (event.key === "Escape") setEditingId(null); }}/>
-              <button onClick={finishRename} aria-label={t("Save journal name")}><Check/></button><button onClick={() => setEditingId(null)} aria-label={t("Cancel rename")}><X/></button>
-            </> : <><button onClick={() => beginRename(book)} aria-label={`${t("Rename")} ${t(book.title)}`}><Pencil/></button><button className="appearance-action" onClick={() => { setPaletteId(paletteId === book.id ? null : book.id); setAppearanceTab("covers"); }} aria-label={`${t("Choose journal appearance for")} ${t(book.title)}`} aria-expanded={paletteId === book.id}><Palette/><span>{t("Appearance")}</span></button><button onClick={() => onDelete(book)} aria-label={`${t("Delete")} ${t(book.title)}`}><Trash2/></button></>}
-          </div>}
-        </article>)}
-        <button className="new-journal-card" onClick={openCreate} aria-label={t("New journal")} disabled={busy}><span className="new-journal-icon"><Plus/></span><strong>{t(busy ? "Please wait…" : "New journal")}</strong><span className="new-journal-caption">{t("make it yours")}</span></button>
-      </>}
+    {loadError ? <section className="lib-state lib-error" role="alert">
+      <h2>{t("Your journals could not be loaded")}</h2>
+      <p>{t("Check your connection and try again.")}</p>
+      {onRetryLoad && <button type="button" className="lib-outline" onClick={onRetryLoad}>{t("Try again")}</button>}
+    </section> : books.length === 0 && !busy ? <section className="lib-state lib-empty" role="status">
+      <Sparkles aria-hidden="true"/>
+      <h2>{t("Ready to write your first moment?")}</h2>
+      <p>{t("Make a private little home for thoughts, photographs and everyday magic.")}</p>
+      <button type="button" className="lib-primary" onClick={() => openCreate()}><Plus aria-hidden="true"/>{t("Create your first journal")}</button>
+    </section> : <section className="lib-shelf-section" aria-labelledby="lib-shelf-title">
+      <div className="lib-toolbar">
+        <h2 id="lib-shelf-title">{t("Your journals")} · {books.length}</h2>
+        <div className="lib-toolbar-tools">
+          <label className="lib-search"><Search aria-hidden="true"/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search journals")} aria-label={t("Search journals")}/></label>
+          <label className="lib-sort"><ArrowUpDown aria-hidden="true"/><select value={sort} onChange={event => setSort(event.target.value as LibrarySort)} aria-label={t("Sort journals")}>
+            <option value="updated">{t("Last updated")}</option><option value="created">{t("Date created")}</option><option value="alphabetical">{t("Alphabetical")}</option>
+          </select><ChevronDown aria-hidden="true"/></label>
+        </div>
       </div>
-      {shelfScroll.right && <button className="shelf-scroll-button shelf-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight/></button>}
-    </div><div className="wood-shelf"/></div><p className="library-hint">{t("Choose a journal to begin")}</p>
-    <footer className="library-footer">
-    {storageUsage && <section className="storage-usage" aria-label={t("Encrypted photo storage usage")}>
-      <div><strong>{t("Encrypted storage")}</strong><span>{formatStorage(storageUsage.usedBytes)} {t("of")} {formatStorage(storageUsage.quotaBytes)}</span></div>
-      <progress value={storageUsage.usedBytes} max={storageUsage.quotaBytes}/>
+      {searching && visible.length === 0 ? <div className="lib-state lib-no-results" role="status">
+        <p>{t("No results found for “{query}”", { query: query.trim() })}</p>
+        <button type="button" className="lib-link" onClick={() => setQuery("")}>{t("Clear search")}</button>
+      </div> : <div className="lib-track">
+        {shelfScroll.left && <button type="button" className="lib-scroll lib-scroll-left" onClick={() => scrollShelf(-1)} aria-label={t("Scroll journals left")}><ChevronLeft aria-hidden="true"/></button>}
+        {shelfScroll.right && <button type="button" className="lib-scroll lib-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight aria-hidden="true"/></button>}
+        <div className="lib-shelf" ref={shelfRef}>
+        <ul className="lib-books" aria-label={t("Your journals")}>
+          {busy && books.length === 0 ? [0, 1, 2, 3].map(i => <li key={i} className="lib-book lib-skeleton" aria-hidden="true"><span className="lib-cover"/><span className="lib-label"/><span className="lib-meta"/></li>) : visible.map(book => {
+            const choice = book.cover ? JOURNAL_COVERS.find(item => item.id === book.cover) ?? JOURNAL_COVERS[0] : undefined;
+            return <li key={book.id} className="lib-book">
+              <button type="button" className={`lib-cover ${choice ? "has-art" : `tone-${book.tone}`}`} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${showUserText(t, book.title)}`}>
+                {choice && <CoverArtwork cover={choice} className="book-cover-art" sizes="(max-width: 650px) 150px, 190px"/>}
+              </button>
+              <MenuButton label={`${t("Journal options")}: ${showUserText(t, book.title)}`} className="lib-card-menu" triggerClassName="lib-dots" trigger={<MoreHorizontal aria-hidden="true"/>} items={bookItems(book)}/>
+              <span className="lib-label">{showUserText(t, book.title)}</span>
+              <span className="lib-meta">{meta(book)}</span>
+            </li>;
+          })}
+          {!searching && !(busy && books.length === 0) && <li className="lib-book lib-new">
+            <div className="lib-new-card">
+              <button type="button" className="lib-new-main" onClick={() => openCreate()} aria-label={t("New journal")} disabled={busy}><Plus aria-hidden="true"/><strong>{t(busy ? "Please wait…" : "New journal")}</strong></button>
+              <div className="lib-swatches" role="group" aria-label={t("Pick a cover colour")}>
+                {QUICK_COVERS.map(swatch => <button key={swatch.id} type="button" className={`lib-swatch swatch-${swatch.id}`} aria-label={`${t("Start with")} ${t(swatch.label)}`} onClick={() => openCreate({ tone: swatch.tone, cover: swatch.cover })} disabled={busy}/>)}
+              </div>
+            </div>
+          </li>}
+        </ul>
+        </div>
+      </div>}
     </section>}
-    {onSignOut && <p className="library-account-links"><button type="button" onClick={() => setRecoveryPanelOpen(true)}>{t("Recovery code")}</button> · <Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
+
+    <footer className="lib-footer">
+      {storageUsage && <section className="lib-storage" ref={storageRef} tabIndex={-1} aria-label={t("Encrypted photo storage usage")}>
+        <div className="lib-storage-row">
+          <span><strong>{t("Secure encrypted storage")}:</strong> {formatStorage(storageUsage.usedBytes)} / {formatStorage(storageUsage.quotaBytes)} · %{percent}</span>
+          {onSignOut && <span className="lib-synced"><Cloud aria-hidden="true"/>{t("Synced with the cloud")}</span>}
+        </div>
+        <progress value={storageUsage.usedBytes} max={storageUsage.quotaBytes} aria-label={t("Encrypted storage")}/>
+      </section>}
+      <p className="lib-legal"><Link href="/privacy">{t("Privacy policy")}</Link></p>
     </footer>
     {createOpen && <div className="appearance-backdrop" onClick={() => setCreateOpen(false)}>
       <DialogSection className="appearance-picker new-journal-dialog" onClose={() => setCreateOpen(false)} aria-label={t("Set up your journal")} onClick={event => event.stopPropagation()}>
@@ -193,7 +241,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
         </form>
       </DialogSection>
     </div>}
-    {libraryEditing && selectedBook && <div className="appearance-backdrop" onClick={() => setPaletteId(null)}>
+    {selectedBook && <div className="appearance-backdrop" onClick={() => setPaletteId(null)}>
       <DialogSection className="appearance-picker" onClose={() => setPaletteId(null)} aria-label={`${t("Choose journal appearance for")} ${t(selectedBook.title)}`} onClick={event => event.stopPropagation()}>
         <div className="appearance-picker-heading"><div><span className="eyebrow">SCRAPLY</span><h2>{t("Choose journal appearance")}</h2><p>{t("Change only the cover; your pages stay as they are.")}</p></div><button className="appearance-close" onClick={() => setPaletteId(null)} aria-label={t("Close")}><X/></button></div>
         <div className="appearance-tabs" role="tablist" aria-label={t("Appearance type")}>{(["covers", "colours"] as const).map(tab => <button key={tab} role="tab" aria-selected={appearanceTab === tab} onClick={() => setAppearanceTab(tab)}>{tab === "covers" ? t("Ready-made journals") : t("Cover colours")}</button>)}</div>
@@ -203,5 +251,15 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
         </div> : <div className="appearance-colours">{BOOK_TONES.map(tone => <button key={tone.id} className={`appearance-colour-option ${tone.id} ${selectedBook.tone === tone.id && !selectedBook.cover ? "selected" : ""}`} onClick={() => { onToneChange(selectedBook.id, tone.id); setPaletteId(null); }} aria-label={t(tone.label)}><span>{selectedBook.tone === tone.id && !selectedBook.cover && <Check/>}</span>{t(tone.label)}</button>)}</div>}
       </DialogSection>
     </div>}
+    {renamingBook && <div className="appearance-backdrop" onClick={() => setRenamingId(null)}>
+      <DialogSection className="appearance-picker lib-rename" onClose={() => setRenamingId(null)} aria-label={t("Rename")} onClick={event => event.stopPropagation()}>
+        <form onSubmit={event => { event.preventDefault(); finishRename(); }}>
+          <div className="appearance-picker-heading"><div><h2>{t("Rename")}</h2></div><button type="button" className="appearance-close" onClick={() => setRenamingId(null)} aria-label={t("Close")}><X/></button></div>
+          <label className="new-journal-name" style={{ display: "grid", gap: 6, margin: "12px 0" }}><span>{t("Journal name")}</span><input autoFocus value={draft} maxLength={60} onChange={event => setDraft(event.target.value)}/></label>
+          <div className="new-journal-actions"><button type="button" className="new-journal-cancel" onClick={() => setRenamingId(null)}>{t("Cancel")}</button><button type="submit" className="new-journal-submit">{t("Save journal name")}</button></div>
+        </form>
+      </DialogSection>
+    </div>}
+
   </main>;
 }

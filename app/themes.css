@@ -34,18 +34,16 @@
   --rail-ink: #f4e9e1; --chrome-shadow: #00000050;
 }
 body { background: var(--background); color: var(--foreground); font-family: var(--brand-ui); }
-main, .library-screen, .auth-screen, .error-screen {
+main, .auth-screen, .error-screen {
   background-color: var(--background); color: var(--foreground);
   background-image: radial-gradient(var(--dot) .8px, transparent .8px);
   background-size: 16px 16px;
 }
 .desk-screen { background-color: var(--desk); }
-.library-copy h1, .auth-paper h1, .error-paper h1, .empty-library h2 {
+.auth-paper h1, .error-paper h1 {
   font-family: var(--brand-heading); color: var(--foreground); font-weight: 500;
 }
-.library-copy h1 { line-height: 1.08; letter-spacing: -.035em; }
-.library-copy p, .eyebrow, .library-hint, .hint, .auth-copy, .auth-kicker, .auth-security, .header-note { color: var(--muted-foreground); }
-.library-copy p { font-family: var(--brand-heading); }
+.eyebrow, .hint, .auth-copy, .auth-kicker, .auth-security, .header-note { color: var(--muted-foreground); }
 .eyebrow, .auth-mark { color: var(--primary); font-family: var(--brand-ui); }
 .auth-paper, .error-paper, .tool-drawer, .page-finder, .migration-card, .recovery-card {
   background: var(--card); color: var(--foreground); border-color: var(--border);
@@ -58,18 +56,14 @@ main, .library-screen, .auth-screen, .error-screen {
 }
 .auth-paper input:focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring), transparent 80%); }
 .auth-paper form .security-mode, .auth-link, .auth-switch, .toolbox p, .tool-drawer h2, .tool-drawer label, .drawer-close, .clear-button { color: var(--muted-foreground); }
-.auth-submit, .recovery-card button, .backup-actions button.active, .empty-library>button {
+.auth-submit, .recovery-card button {
   background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-family: var(--brand-ui);
 }
-.auth-message, .library-notice, .storage-usage, .migration-card { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.auth-message, .library-notice, .migration-card { background: var(--card); color: var(--foreground); border-color: var(--border); }
 .library-notice { font-family: var(--brand-heading); }
-.backup-actions button, .backup-actions label, .language-switcher, .appearance-action, .book-actions, .book-actions button, .shelf-scroll-button {
+.language-switcher {
   background: var(--card); color: var(--foreground); border-color: var(--border); font-family: var(--brand-ui);
 }
-.backup-action-text { font: 500 11px/1.25 var(--brand-ui); }
-.backup-actions button:hover, .backup-actions label:hover { border-color: var(--primary); }
-.new-journal-card { background: transparent; border-color: var(--border); color: var(--foreground); }
-.new-journal-card strong { font-family: var(--brand-heading); }
 .new-journal-icon { background: var(--card); color: var(--primary); border-color: var(--border); }
 .new-journal-caption { color: var(--muted-foreground); }
 .desk-screen .topbar { background: var(--card); color: var(--foreground); box-shadow: 0 4px 15px var(--chrome-shadow); }
@@ -99,7 +93,6 @@ main, .library-screen, .auth-screen, .error-screen {
 .page-label-popover time, .page-label-popover small, .tool-write .language-setting { color: var(--muted-foreground); }
 .tool-drawer .lock-selected-action { background: var(--secondary); color: var(--foreground); border-color: var(--border); }
 .tool-drawer .lock-selected-action span { color: var(--muted-foreground); }
-.new-journal-card:hover { background: color-mix(in srgb, var(--card), transparent 35%); border-color: var(--primary); }
 .language-switcher .theme-switcher button { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
 @media(pointer:coarse) {
   .language-switcher button { min-width: 40px; min-height: 44px; }
@@ -113,5 +106,5 @@ button:focus-visible, label:has(input:focus-visible) { outline: 2px solid var(--
 .journal-page, .companion-page { color-scheme: light; }
 .journal-page.paper-dark, .companion-page.paper-dark { color-scheme: dark; }
 @media(prefers-reduced-motion:no-preference) {
-  .library-screen, .auth-screen, .desk-screen, .topbar, .tool-rail, .tool-drawer { transition: background-color .18s ease, color .18s ease; }
+  .auth-screen, .desk-screen, .topbar, .tool-rail, .tool-drawer { transition: background-color .18s ease, color .18s ease; }
 }

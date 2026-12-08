@@ -33,6 +33,7 @@ import {
 import { gcLocalMedia, resolveLocalJournalText } from "@/lib/local-media-store";
 import { downloadBackupFile, importCloudBackup, makeCloudBackup } from "@/lib/cloud-backup";
 import { getEncryptedStorageUsage, type StorageUsage } from "@/lib/storage-usage";
+import { loadJournalStats, type JournalStat } from "@/lib/journal-stats";
 import { BOOKS_STORAGE_KEY, DEFAULT_BOOKS, storageKey } from "@/components/journal-editor/editor-defaults";
 
 type Translate = (source: string, values?: Record<string, string | number>) => string;
@@ -64,6 +65,9 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     [migrationBusy, setMigrationBusy] = useState(false),
     [migratedLocalIds, setMigratedLocalIds] = useState<string[]>([]);
   const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
+  const [journalStats, setJournalStats] = useState<Record<string, JournalStat>>({});
+  const [loadError, setLoadError] = useState(""),
+    [loadAttempt, setLoadAttempt] = useState(0);
   const [pendingAssetDeletions, setPendingAssetDeletions] = useState<PendingAssetDeletion[]>([]),
     [retryingDeletion, setRetryingDeletion] = useState<string | null>(null);
 
@@ -92,6 +96,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     let cancelled = false;
     const load = async () => {
       setLibraryBusy(true);
+      setLoadError("");
       try {
         const unlocked = hasAccountMasterKey() || (await restoreAccountMasterKey(cloudUserId));
         if (cancelled) return;
@@ -120,6 +125,13 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
               );
           });
         }
+        void loadJournalStats()
+          .then((stats) => {
+            if (!cancelled) setJournalStats(stats);
+          })
+          .catch(() => {
+            /* Cards simply omit the page count and date. */
+          });
         void getEncryptedStorageUsage()
           .then((usage) => {
             if (!cancelled) setStorageUsage(usage);
@@ -135,8 +147,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
             if (!cancelled) setPendingAssetDeletions([]);
           });
       } catch (error) {
-        if (!cancelled)
-          setLibraryMessage(error instanceof Error ? error.message : "Your encrypted journals could not be loaded.");
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : "Your encrypted journals could not be loaded.");
       } finally {
         if (!cancelled) setLibraryBusy(false);
       }
@@ -145,7 +156,7 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
     return () => {
       cancelled = true;
     };
-  }, [isCloud, cloudUserId, router]);
+  }, [isCloud, cloudUserId, router, loadAttempt]);
 
   const refreshStorageUsage = () => {
     void getEncryptedStorageUsage()
@@ -433,6 +444,9 @@ export function useJournalLibrary({ cloudUserId, t, openBook, setSaveError, wait
       busy: libraryBusy,
       message: libraryMessage,
       storageUsage,
+      journalStats,
+      loadError,
+      onRetryLoad: () => setLoadAttempt((attempt) => attempt + 1),
       pendingAssetDeletions,
       retryingDeletion,
       onRetryAssetDeletion: retryAssetDeletion,

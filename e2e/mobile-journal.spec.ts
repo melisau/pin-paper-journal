@@ -10,114 +10,99 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/preview");
 });
 
-test("library fits the viewport and supports renaming", async ({ page }) => {
-  await expect(page.getByRole("heading", { name: /Your little corner/ })).toBeVisible();
-  const shelfArt = await page.request.get("/library-shelf.webp");
-  expect(shelfArt.ok()).toBe(true);
-  await expect(page.locator(".wood-shelf")).toHaveCSS("background-image", /library-shelf\.webp/);
-  await expect(page.locator(".wood-shelf")).toHaveCSS("background-repeat", "no-repeat");
-  const shelfBounds = await page.locator(".wood-shelf").boundingBox();
-  expect(shelfBounds!.x).toBeGreaterThanOrEqual(-1);
-  expect(shelfBounds!.x).toBeLessThanOrEqual(1);
-  expect(shelfBounds!.width).toBeCloseTo(await page.evaluate(() => innerWidth), 0);
+const openCardMenu = async (page: import("@playwright/test").Page, title: string) => {
+  await page.getByRole("button", { name: `Journal options: ${title}` }).click();
+  return page.getByRole("menu", { name: `Journal options: ${title}` });
+};
+
+test("library fits the viewport and supports renaming from the card menu", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 1, name: /Your little corner/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create new journal" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  const shelf = page.locator(".books-row");
+  const plank = await page.locator(".lib-books").evaluate(element => getComputedStyle(element, "::before").backgroundImage);
+  expect(plank).toMatch(/hero-shelf\.webp/);
+  const shelf = page.locator(".lib-shelf");
   expect(await shelf.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
   await shelf.evaluate(element => element.scrollLeft = element.scrollWidth);
-  await expect.poll(async () => shelf.evaluate(element => element.lastElementChild!.getBoundingClientRect().right <= element.getBoundingClientRect().right)).toBe(true);
+  await expect.poll(async () => shelf.evaluate(element => document.querySelector(".lib-books")!.lastElementChild!.getBoundingClientRect().right <= element.getBoundingClientRect().right + 1)).toBe(true);
+  await shelf.evaluate(element => element.scrollLeft = 0);
 
-  await page.getByRole("button", { name: "Edit library" }).click();
-  await page.getByRole("button", { name: "Rename My August Journal" }).click();
+  await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Rename" }).click();
   const name = page.getByRole("textbox", { name: "Journal name" });
   await name.fill("Mobile Notes");
   await name.press("Enter");
   await expect(page.getByRole("button", { name: "Open Mobile Notes" })).toBeVisible();
+  await expect(page.locator(".lib-label", { hasText: "Mobile Notes" })).toBeVisible();
+});
+
+test("account menu holds the backup actions and every touch target is at least 44px", async ({ page }) => {
+  const account = page.getByRole("button", { name: "My account" });
+  const box = await account.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  await account.click();
+  const items = page.getByRole("menuitem");
+  await expect(items.first()).toBeFocused();
+  for (const item of await items.all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(account).toBeFocused();
+  for (const control of [page.getByRole("button", { name: "Create new journal" }), page.getByRole("searchbox", { name: "Search journals" }), page.getByRole("combobox", { name: "Sort journals" }), page.getByRole("button", { name: "Journal options: My August Journal" })]) {
+    const bounds = await control.boundingBox();
+    expect(bounds!.width).toBeGreaterThanOrEqual(44);
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("desktop shelf keeps the first journal reachable when many books overflow", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(page.locator(".wood-shelf")).toHaveCSS("background-repeat", "no-repeat");
-  const desktopShelf = await page.locator(".wood-shelf").boundingBox();
-  expect(desktopShelf!.x).toBeCloseTo(0, 0);
-  expect(desktopShelf!.width).toBeCloseTo(1280, 0);
   await page.evaluate(() => {
     const books = Array.from({ length: 10 }, (_, index) => ({ id: `many-${index}`, title: `Book ${index + 1}`, tone: "rose", label: "notes", cover: index === 0 ? "journal-2" : undefined }));
     localStorage.setItem("pin-paper-journal-books", JSON.stringify(books));
   });
   await page.reload();
-  const shelf = page.locator(".books-row");
-  const shelfScene = page.locator(".shelf-scene");
-  expect(await shelfScene.evaluate(element => element.getBoundingClientRect().width / window.innerWidth)).toBeGreaterThan(0.9);
+  const shelf = page.locator(".lib-shelf");
   const first = page.getByRole("button", { name: "Open Book 1", exact: true });
   const last = page.getByRole("button", { name: "Open Book 10", exact: true });
   await expect(first).toBeVisible();
   await expect(page.getByRole("button", { name: "Scroll journals right" })).toBeVisible();
-  const initial = await shelf.evaluate(element => ({ left: element.getBoundingClientRect().left, firstLeft: element.firstElementChild!.getBoundingClientRect().left, scrollLeft: element.scrollLeft, overflows: element.scrollWidth > element.clientWidth }));
+  const initial = await shelf.evaluate(element => ({ left: element.getBoundingClientRect().left, firstLeft: document.querySelector(".lib-books")!.firstElementChild!.getBoundingClientRect().left, scrollLeft: element.scrollLeft, overflows: element.scrollWidth > element.clientWidth }));
   expect(initial.overflows).toBe(true);
   expect(initial.scrollLeft).toBe(0);
   expect(initial.firstLeft).toBeGreaterThanOrEqual(initial.left);
   const restingTop = await first.evaluate(element => element.getBoundingClientRect().top);
   await first.hover();
-  await expect.poll(() => first.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(restingTop - 10);
+  await expect.poll(() => first.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(restingTop - 4);
   const hoverTop = await first.evaluate(element => element.getBoundingClientRect().top);
-  const trackTop = await shelf.evaluate(element => element.getBoundingClientRect().top);
-  expect(hoverTop).toBeGreaterThanOrEqual(trackTop + 4);
+  expect(hoverTop).toBeGreaterThanOrEqual(await shelf.evaluate(element => element.getBoundingClientRect().top));
   await page.getByRole("button", { name: "Scroll journals right" }).click();
   await expect.poll(() => shelf.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
   await shelf.evaluate(element => element.scrollLeft = element.scrollWidth);
-  await expect.poll(() => last.evaluate(element => element.getBoundingClientRect().right <= document.querySelector(".books-row")!.getBoundingClientRect().right + 1)).toBe(true);
+  await expect.poll(() => last.evaluate(element => element.getBoundingClientRect().right <= document.querySelector(".lib-shelf")!.getBoundingClientRect().right + 1)).toBe(true);
   await expect(page.getByRole("button", { name: "Scroll journals left" })).toBeVisible();
   await page.getByRole("button", { name: "Scroll journals left" }).click();
   await expect.poll(() => shelf.evaluate(element => element.scrollLeft < element.scrollWidth - element.clientWidth)).toBe(true);
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  const wideShelf = await page.locator(".wood-shelf").boundingBox();
-  expect(wideShelf!.x).toBeCloseTo(0, 0);
-  expect(wideShelf!.width).toBeCloseTo(1920, 0);
-  expect(wideShelf!.height).toBeLessThanOrEqual(80);
 });
 
-test("desktop shelf can be dragged from a book without opening it", async ({ page }) => {
+test("covers share one size, search filters and a journal still opens", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.evaluate(() => {
-    const books = Array.from({ length: 10 }, (_, index) => ({ id: `drag-${index}`, title: `Drag Book ${index + 1}`, tone: "rose", label: "notes" }));
-    localStorage.setItem("pin-paper-journal-books", JSON.stringify(books));
-  });
-  await page.reload();
-  const shelf = page.locator(".books-row");
-  const book = page.getByRole("button", { name: "Open Drag Book 3" });
-  await expect(page.getByRole("button", { name: "New journal" })).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(book).toHaveCSS("cursor", "grab");
-  const bounds = await book.boundingBox();
-  expect(bounds).not.toBeNull();
-  const x = bounds!.x + bounds!.width / 2;
-  const y = bounds!.y + bounds!.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - 200, y, { steps: 8 });
-  await page.mouse.up();
-  await expect.poll(() => shelf.evaluate(element => element.scrollLeft)).toBeGreaterThan(100);
-  await expect(page.locator(".library-screen")).toBeVisible();
-  const scrolledLeft = await shelf.evaluate(element => element.scrollLeft);
-  const shifted = await book.boundingBox();
-  await page.mouse.move(shifted!.x + shifted!.width / 2, y);
-  await page.mouse.down();
-  await page.mouse.move(shifted!.x + shifted!.width / 2 + 150, y, { steps: 8 });
-  await page.mouse.up();
-  await expect.poll(() => shelf.evaluate(element => element.scrollLeft)).toBeLessThan(scrolledLeft - 50);
-  await shelf.evaluate(element => element.scrollLeft = 0);
-  await page.getByRole("button", { name: "Edit library" }).click();
-  await page.getByRole("button", { name: "Rename Drag Book 1", exact: true }).click();
+  const sizes = await page.locator(".lib-books .lib-cover").evaluateAll(elements => elements.map(element => `${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`));
+  expect(sizes.length).toBeGreaterThan(1);
+  expect(new Set(sizes).size).toBe(1);
+  const newCard = await page.locator(".lib-new-card").boundingBox();
+  expect(`${Math.round(newCard!.width)}x${Math.round(newCard!.height)}`).toBe(sizes[0]);
+  await page.getByRole("searchbox", { name: "Search journals" }).fill("zzz-nothing");
+  await expect(page.getByText("No results found for “zzz-nothing”")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Rename" }).click();
   await expect(page.getByRole("textbox", { name: "Journal name" })).toBeVisible();
-  await page.getByRole("button", { name: "Cancel rename" }).click();
-  await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: "Open Drag Book 1", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Open My August Journal", exact: true }).click();
   await expect(page.locator(".desk-screen")).toBeVisible();
 });
 
 test("ready-made cover choices keep the same book frame and survive reload", async ({ page }) => {
-  await page.getByRole("button", { name: "Edit library" }).click();
-  await page.getByRole("button", { name: "Choose journal appearance for My August Journal" }).click();
+  await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Change cover and colour" }).click();
   const options = page.locator(".appearance-cover-option");
   await expect(options).toHaveCount(13);
   // Images are lazy: scroll each option into view so WebKit (smaller lazy-load margin) loads them all.
@@ -136,13 +121,11 @@ test("ready-made cover choices keep the same book frame and survive reload", asy
   await page.getByRole("button", { name: "Pastel pink linen" }).click();
   const cover = page.getByRole("button", { name: "Open My August Journal" });
   await expect(cover.locator("img.book-cover-art")).toHaveAttribute("src", /journal-10/);
-  await page.getByRole("button", { name: "Done" }).click();
-  const shelfGap = await cover.evaluate(element => document.querySelector(".wood-shelf")!.getBoundingClientRect().top - element.getBoundingClientRect().bottom);
-  expect(shelfGap).toBeLessThanOrEqual(20);
+  // The name is written once, on the label under the shelf, never on the cover itself.
+  await expect(cover).toHaveText("");
   await page.reload();
   await expect(page.getByRole("button", { name: "Open My August Journal" }).locator("img.book-cover-art")).toHaveAttribute("src", /journal-10/);
-  await page.getByRole("button", { name: "Edit library" }).click();
-  await page.getByRole("button", { name: "Choose journal appearance for My August Journal" }).click();
+  await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Change cover and colour" }).click();
   await page.getByRole("tab", { name: "Cover colours" }).click();
   await page.getByRole("button", { name: "Powder blue" }).click();
   await expect(page.getByRole("button", { name: "Open My August Journal" }).locator("img.book-cover-art")).toHaveCount(0);
@@ -151,11 +134,8 @@ test("ready-made cover choices keep the same book frame and survive reload", asy
 test("Turkish language selection follows the user into the journal and survives reload", async ({ page }) => {
   await page.getByRole("button", { name: "TR" }).click();
   await expect(page.getByRole("heading", { name: /Küçük köşen/ })).toBeVisible();
-  const actionLabels = await page.locator(".backup-action-text").evaluateAll(elements => elements.slice(0, 3).map(element => {
-    const box = element.getBoundingClientRect(), outer = element.closest("button, label")!.getBoundingClientRect();
-    return { oneLine: box.height < 20, inside: box.left >= outer.left && box.right <= outer.right + 0.5, fitsViewport: outer.right <= window.innerWidth };
-  }));
-  expect(actionLabels.every(label => label.oneLine && label.inside && label.fitsViewport)).toBe(true);
+  await expect(page.getByRole("button", { name: "Yeni defter oluştur" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Aç Ağustos Defterim" }).click();
   await expect(page.getByRole("button", { name: "Yeni sayfa" })).toBeVisible();
   const turkishPageLabel = await page.locator(".page-label-details summary span").evaluate(element => ({ text: element.textContent, fits: element.scrollWidth <= element.clientWidth }));
@@ -629,7 +609,8 @@ test("mobile page ordering and deletion work without desktop history controls", 
 test("local backup exports and imports validated journal data", async ({ page }) => {
   const downloadPromise = page.waitForEvent("download");
   page.once("dialog", dialog => dialog.accept("mobile-test-password"));
-  await page.getByRole("button", { name: "Export backup" }).click();
+  await page.getByRole("button", { name: "My account" }).click();
+  await page.getByRole("menuitem", { name: "Export backup" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^pin-paper-backup-\d{4}-\d{2}-\d{2}\.json$/);
 

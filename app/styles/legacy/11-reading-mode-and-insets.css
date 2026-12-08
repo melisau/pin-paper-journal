@@ -62,7 +62,6 @@
   .book-spread .journal-title,.book-spread .saved-title{height:17cqw;min-height:17cqw;max-height:17cqw;font-size:clamp(18px,5.2cqw,24px)}
 }
 /* Keep the generated shelf as one full-bleed, transparent image. */
-.library-screen .wood-shelf{ position:relative; left:50%; width:100vw; height:clamp(24px,4.17vw,80px); margin-top:0; border-radius:0; background-color:transparent; background-image:url("/library-shelf.webp"); background-position:center calc(100% + clamp(40px,10.25vw,197px)); background-size:100vw auto; background-repeat:no-repeat; box-shadow:none; filter:none; pointer-events:none; transform:translateX(-50%); }
 .pending-cleanup-job{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding-top:8px;border-top:1px solid #d7c9b8;font:12px/1.4 Arial;color:#716258}
 .pending-cleanup-job button{white-space:nowrap}
 .pending-cleanup-card{margin-top:14px}
