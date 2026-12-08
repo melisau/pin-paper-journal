@@ -132,7 +132,7 @@
 }
 .book-spread{display:grid;grid-template-columns:1fr 1fr;min-height:730px;perspective:1800px;filter:drop-shadow(12px 18px 22px #49382d45)}
 .book-spread .journal-page,.companion-page{grid-row:1;width:100%;min-width:0;min-height:730px;margin:0!important;border:0;background-color:#fffdf7;color:#5b4d43;text-align:left;position:relative;overflow:hidden}
-.book-spread .journal-page{padding:42px 36px 35px 52px!important;box-shadow:inset -12px 0 20px #57423014!important;border-radius:5px 0 0 7px!important;transform:none!important}
+.book-spread .journal-page{padding:42px 36px 35px 52px!important;box-shadow:inset -12px 0 20px #57423014!important;border-radius:5px 0 0 7px!important;transform:none}
 .book-spread .journal-page.side-right{grid-column:2;border-radius:0 7px 7px 0!important;box-shadow:inset 12px 0 20px #57423014!important}
 .book-spread .journal-page.side-left{grid-column:1}
 .book-spread .companion-page.side-left{grid-column:1;box-shadow:inset -12px 0 20px #57423014;border-radius:5px 0 0 7px}
@@ -179,17 +179,20 @@
 }
 /* A desktop spread behaves like a real bound notebook: the resting leaf stays in place while only the leaf being turned crosses the centre fold. */
 .book-spread.spread-turn-next,.book-spread.spread-turn-prev{animation:none;pointer-events:none}
-.book-spread.spread-turn-next .side-right{z-index:20;transform-origin:left center!important;animation:leaf-close-left .36s cubic-bezier(.58,.02,.42,.98)!important;backface-visibility:hidden}
-.book-spread.spread-turn-prev .side-left{z-index:20;transform-origin:right center!important;animation:leaf-close-right .36s cubic-bezier(.58,.02,.42,.98)!important;backface-visibility:hidden}
+.book-spread.spread-turn-next .side-right{z-index:20;transform-origin:left center!important;animation:leaf-close-left .36s cubic-bezier(.45,.05,.4,1)!important;backface-visibility:visible}
+.book-spread.spread-turn-prev .side-left{z-index:20;transform-origin:right center!important;animation:leaf-close-right .36s cubic-bezier(.45,.05,.4,1)!important;backface-visibility:visible}
+/* The leaf swings fully over the fold (next: right to left, previous: left to right); its writing fades as it passes upright so its back reads as blank paper. */
+.book-spread.spread-turn-next .side-right>*,.book-spread.spread-turn-prev .side-left>*{animation:leaf-content-fade .36s linear forwards}
+@keyframes leaf-content-fade{0%,40%{opacity:1}55%,100%{opacity:0}}
 @keyframes leaf-close-left{
-  0%{transform:perspective(1800px) rotateY(0);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);filter:brightness(1)}
-  48%{clip-path:polygon(0 0,54% 5%,54% 95%,0 100%);filter:brightness(.9);box-shadow:-28px 12px 34px #49382d45}
-  100%{transform:perspective(1800px) rotateY(-178deg);clip-path:polygon(0 0,1% 9%,1% 91%,0 100%);filter:brightness(.72)}
+  0%{transform:perspective(1800px) rotateY(0);filter:brightness(1)}
+  50%{filter:brightness(.88);box-shadow:-28px 12px 34px #49382d45}
+  100%{transform:perspective(1800px) rotateY(-180deg);filter:brightness(.97)}
 }
 @keyframes leaf-close-right{
-  0%{transform:perspective(1800px) rotateY(0);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);filter:brightness(1)}
-  48%{clip-path:polygon(46% 5%,100% 0,100% 100%,46% 95%);filter:brightness(.9);box-shadow:28px 12px 34px #49382d45}
-  100%{transform:perspective(1800px) rotateY(178deg);clip-path:polygon(99% 9%,100% 0,100% 100%,99% 91%);filter:brightness(.72)}
+  0%{transform:perspective(1800px) rotateY(0);filter:brightness(1)}
+  50%{filter:brightness(.88);box-shadow:28px 12px 34px #49382d45}
+  100%{transform:perspective(1800px) rotateY(180deg);filter:brightness(.97)}
 }
 @media(min-width:1051px){
   .desk-screen .workspace{width:min(1800px,99vw);grid-template-columns:minmax(0,1fr) 248px;gap:16px;padding:22px 12px 48px 136px}
@@ -204,7 +207,7 @@
   .book-spread .journal-page{padding:46px 42px 38px 56px!important}
 }
 @media(max-width:650px){
-  .book-spread.spread-turn-next .side-right,.book-spread.spread-turn-prev .side-left{animation:none!important}
+  .book-spread.spread-turn-next .side-right,.book-spread.spread-turn-prev .side-left,.book-spread.spread-turn-next .side-right>*,.book-spread.spread-turn-prev .side-left>*{animation:none!important}
 }
 /* Saved leaves use the same geometry and typography as the editable leaf. */
 .companion-page{padding:42px 36px 35px 52px;text-transform:none}
@@ -227,4 +230,7 @@
 .companion-page>img.saved-drawing{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;box-shadow:none;pointer-events:none;z-index:8}
 @media(min-width:1051px){
   .companion-page{padding:46px 42px 38px 56px}
+}
+@media(prefers-reduced-motion:reduce){
+  .book-spread.spread-turn-next .side-right,.book-spread.spread-turn-prev .side-left,.book-spread.spread-turn-next .side-right>*,.book-spread.spread-turn-prev .side-left>*{animation:none!important}
 }

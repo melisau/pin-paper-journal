@@ -528,6 +528,11 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     if (turning || i === pageIndex || i < 0 || i >= Math.max(1, pages.length)) return;
     const next = pagesWithCurrent();
     setPages(next);
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      loadPage(next[i], i);
+      return;
+    }
     setTurning(i > pageIndex ? "next" : "prev");
     window.setTimeout(() => {
       loadPage(next[i], i);

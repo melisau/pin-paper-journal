@@ -20,6 +20,7 @@ import '../drawing/drawing_session.dart';
 import 'object_sheet.dart';
 import 'page_edit_sheet.dart';
 import 'page_order_sheet.dart';
+import 'page_turn.dart';
 import 'paper_page.dart';
 import 'sticker_sheet.dart';
 
@@ -447,7 +448,11 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                           _index = i;
                           _writing = false;
                         }),
-                        itemBuilder: (context, i) => Center(
+                        itemBuilder: (context, i) => PageTurn(
+                          pager: _pager,
+                          index: i,
+                          current: _index,
+                          child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
                             child: RepaintBoundary(
@@ -462,6 +467,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                               ),
                             ),
                           ),
+                        ),
                         ),
                       ),
               ),
