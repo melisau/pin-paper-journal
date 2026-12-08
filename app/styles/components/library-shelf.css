@@ -8,7 +8,7 @@
 .lib-brand .brand-mark { width: 44px; height: 44px; color: var(--color-rose-strong); flex: none; }
 .lib-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }
 .lib-nav-tools { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.lib-nav-create { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--color-rose-strong); color: var(--color-on-rose); font: 600 15px/1 var(--font-body); cursor: pointer; white-space: nowrap; }
+.lib-nav-create { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--color-rose-strong); color: var(--color-on-rose); font: 500 15px/1 var(--font-body); cursor: pointer; white-space: nowrap; }
 .lib-nav-create svg { width: 18px; height: 18px; }
 .lib-nav-create:disabled { opacity: .6; cursor: default; }
 .lib-account-icon span, .lib-account-icon > svg:last-child { display: none; } .lib-account-icon svg:first-child { width: 20px; height: 20px; } .lib-account-icon { padding: 0; width: 44px; justify-content: center; }
