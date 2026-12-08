@@ -36,3 +36,11 @@
 .library-screen .storage-usage progress::-webkit-progress-bar{background:var(--secondary)}
 .library-screen .storage-usage progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
 .library-screen .storage-usage progress::-moz-progress-bar{background:var(--primary);border-radius:999px}
+
+/* New journal dialog actions (8px grid) */
+.new-journal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px;margin-top:24px;padding-bottom:8px}
+.new-journal-actions button{min-height:48px;padding:12px 24px;border-radius:12px;font:600 15px/24px var(--brand-ui,inherit);cursor:pointer;white-space:nowrap}
+.new-journal-cancel{border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+.new-journal-submit{border:1px solid var(--primary);background:var(--primary);color:var(--primary-foreground)}
+.new-journal-submit:disabled{opacity:.6;cursor:default}
+@media(max-width:480px){.new-journal-actions{gap:12px}.new-journal-actions button{flex:1 1 0;padding:12px 16px}}
