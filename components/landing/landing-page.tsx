@@ -1,7 +1,7 @@
 import Image from "next/image";
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { ChevronDown, Images, KeyRound, LockKeyhole, Palette } from "lucide-react";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 import { LANDING, type LandingLang } from "@/lib/landing-content";
 import { SITE_URL } from "@/lib/site";
 import "@/app/styles/components/landing.css";
@@ -35,13 +35,8 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
   return <div className="landing">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <header className="landing-nav">
-      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><Image src="/brand/app-icon.webp" alt="" width={40} height={40} priority/><span>Scraply</span></Link>
+      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><BrandMark/><span>Scraply</span></Link>
       <nav className="landing-nav-tools" aria-label={c.nav.label}>
-        <div className="landing-pill landing-pill-header" role="group" aria-label={c.nav.language}>
-          <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
-          <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
-          <ThemeSwitcher language={lang}/>
-        </div>
         <Link className="landing-btn landing-btn-ghost" href="/login">{c.nav.signIn}</Link>
       </nav>
     </header>
@@ -132,11 +127,6 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
         <Link href="/privacy">{c.footer.security}</Link>
         <Link href={other.path} hrefLang={other.lang} lang={other.lang}>{other.lang === "tr" ? "Türkçe" : "English"}</Link>
       </nav>
-      <div className="landing-pill landing-pill-footer" role="group" aria-label={c.nav.language}>
-        <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
-        <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
-        <ThemeSwitcher language={lang}/>
-      </div>
       <p>© {new Date().getFullYear()} Scraply. {c.footer.rights}</p>
     </footer>
   </div>;
