@@ -91,6 +91,15 @@ class JournalRepository {
         return Book.fromMetadata(id, metadata);
       });
 
+  /// The standalone vision board: a journal that holds one vision page and is
+  /// kept off the shelf. No schema change: only a `kind` field in its
+  /// encrypted metadata (SHARED_CONTRACT §4).
+  Future<Book> createBoard(String userId, JournalKey master) => create(
+        userId,
+        master,
+        const Book(id: '', title: 'Vision board', tone: 'sage', label: '', cover: null, extra: {'kind': Book.boardKind}),
+      );
+
   Future<void> update(JournalKey master, Book book) => _guard(() async {
         final key = await journalKey(master, book.id);
         await _client.from('journals').update({

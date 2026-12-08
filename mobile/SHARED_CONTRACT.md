@@ -153,6 +153,13 @@ when a field is missing) are:
   when it saves the page. Mobile edits a copy of the decrypted JSON map and
   never rebuilds a page from its own model.
 - Page ids are UUID v4. Positions are 0…n-1 with no gaps.
+- Standalone vision board (mobile): a normal journal row whose encrypted
+  metadata also has `kind: "board"` and that holds one `vision` page. Mobile
+  hides it from the shelf and opens it from the "Vision board" button; there
+  is one per account. No migration. Web has no such field yet and lists it as
+  an ordinary journal called "Vision board" (web should hide `kind: board`
+  from the library when it adds a board entry point). Unknown metadata keys
+  round-trip on rename.
 - Journal `Book` = `{ title, tone, label, cover? }`; `cover` is one of
   `journal-1`…`journal-13` (images in `public/covers`, scaled copies in
   `mobile/assets/covers`).

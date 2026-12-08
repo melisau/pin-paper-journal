@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
@@ -360,44 +361,64 @@ class _MovableObject extends StatefulWidget {
   State<_MovableObject> createState() => _MovableObjectState();
 }
 
-/// One finger drags; two fingers also twist (rotate) and pinch (resize).
+/// Press and hold, then drag to move; two fingers twist (rotate) and pinch
+/// (resize). A quick one-finger swipe does not move anything, so it can still
+/// turn the page.
 class _MovableObjectState extends State<_MovableObject> {
   Offset _start = Offset.zero;
   Offset _drag = Offset.zero;
   double _turn = 0; // radians
   double _factor = 1;
+  bool _lifted = false;
+
+  void _finish() {
+    final drag = _drag, turn = _turn * 180 / math.pi, factor = _factor;
+    setState(() {
+      _drag = Offset.zero;
+      _turn = 0;
+      _factor = 1;
+      _lifted = false;
+    });
+    if (drag != Offset.zero || turn != 0 || factor != 1) widget.onTransformed(drag.dx, drag.dy, turn, factor);
+  }
 
   @override
   Widget build(BuildContext context) {
     Widget child = Transform.rotate(angle: widget.rotation * math.pi / 180 + _turn, child: widget.child);
-    if (_factor != 1) child = Transform.scale(scale: _factor, child: child);
+    if (_factor != 1 || _lifted) child = Transform.scale(scale: _factor * (_lifted ? 1.05 : 1), child: child);
+    if (_lifted) {
+      child = DecoratedBox(
+        decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x40000000), blurRadius: 14, offset: Offset(0, 6))]),
+        child: child,
+      );
+    }
     return Positioned(
       left: widget.x + _drag.dx,
       top: widget.y + _drag.dy,
       width: widget.width,
       child: GestureDetector(
         onTap: widget.onTap,
-        onScaleStart: widget.movable ? (d) => _start = d.focalPoint : null,
-        onScaleUpdate: widget.movable
-            ? (d) => setState(() {
-                  _drag = d.focalPoint - _start;
-                  if (d.pointerCount > 1) {
-                    _turn = d.rotation;
-                    _factor = d.scale.clamp(.3, 4).toDouble();
-                  }
-                })
-            : null,
-        onScaleEnd: widget.movable
+        onLongPressStart: widget.movable
             ? (_) {
-                final drag = _drag, turn = _turn * 180 / math.pi, factor = _factor;
-                setState(() {
-                  _drag = Offset.zero;
-                  _turn = 0;
-                  _factor = 1;
-                });
-                if (drag != Offset.zero || turn != 0 || factor != 1) widget.onTransformed(drag.dx, drag.dy, turn, factor);
+                HapticFeedback.selectionClick();
+                setState(() => _lifted = true);
               }
             : null,
+        onLongPressMoveUpdate: widget.movable ? (d) => setState(() => _drag = d.offsetFromOrigin) : null,
+        onLongPressEnd: widget.movable ? (_) => _finish() : null,
+        onLongPressCancel: widget.movable ? () => setState(() => _lifted = false) : null,
+        onScaleStart: widget.movable ? (d) => _start = d.focalPoint : null,
+        onScaleUpdate: widget.movable
+            ? (d) {
+                if (d.pointerCount < 2) return;
+                setState(() {
+                  _drag = d.focalPoint - _start;
+                  _turn = d.rotation;
+                  _factor = d.scale.clamp(.3, 4).toDouble();
+                });
+              }
+            : null,
+        onScaleEnd: widget.movable ? (_) => _finish() : null,
         child: child,
       ),
     );
