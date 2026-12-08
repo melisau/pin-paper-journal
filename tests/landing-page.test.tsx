@@ -40,8 +40,9 @@ describe("landing page", () => {
 
   it("links the two languages and marks the current one", () => {
     render(<LandingPage lang="tr" />);
-    expect(screen.getByRole("link", { name: "TR" })).toHaveAttribute("aria-current", "true");
-    expect(screen.getByRole("link", { name: "EN" })).toHaveAttribute("href", "/");
+    // The switcher appears in the header (desktop) and in the footer (phones).
+    for (const link of screen.getAllByRole("link", { name: "TR" })) expect(link).toHaveAttribute("aria-current", "true");
+    for (const link of screen.getAllByRole("link", { name: "EN" })) expect(link).toHaveAttribute("href", "/");
   });
 
   it("embeds SoftwareApplication, Organization and FAQPage JSON-LD", () => {

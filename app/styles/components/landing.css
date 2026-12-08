@@ -14,6 +14,7 @@
 .landing-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }
 .landing-nav-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .landing-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--color-beige); border-radius: 999px; background: var(--color-paper); }
+.landing-pill-footer { display: none; }
 .landing-pill > a { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 4px; border-radius: 999px; color: var(--color-espresso); font: 500 13px/1 var(--font-body); text-decoration: none; }
 .landing-pill > a[aria-current="true"] { background: var(--color-rose-strong); color: var(--color-on-rose); }
 .landing-pill > a:not([aria-current="true"]):hover { background: color-mix(in srgb, var(--color-beige) 45%, transparent); }
@@ -89,11 +90,9 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 }
 @media (max-width: 650px) {
   .landing-nav { padding: 8px 16px; }
+  .landing-nav { flex-wrap: nowrap; gap: 8px; }
   .landing-nav-tools { display: contents; }
-  .landing-nav .landing-btn-primary { order: 1; }
-  .landing-pill, .landing-nav .landing-btn-ghost { order: 2; }
-  .landing-pill { margin-right: auto; }
-  .landing-nav { gap: 8px; }
+  .landing-pill-header, .landing-nav-start { display: none; }
   .landing-nav .landing-btn-ghost { padding: 0 8px; }
   .landing-btn { padding: 0 16px; }
   .landing-hero, .landing-section { padding-left: 16px; padding-right: 16px; }
@@ -119,14 +118,25 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 @keyframes landing-float-left { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(32vh) rotate(10deg); } }
 @keyframes landing-float-right { from { transform: translateY(0) rotate(7deg); } to { transform: translateY(-26vh) rotate(-11deg); } }
 
-/* Phones and tablets: charms peek in from the edges near the top and fade away on scroll (needs scroll-driven animation; otherwise hidden). */
+/* Phones and tablets: one charm journal at a time between sections, sliding in and out as it scrolls through view. */
+.landing-interlude { display: none; }
+@media (max-width: 1499px) {
+  .landing-interlude { display: block; position: relative; height: 120px; overflow-x: clip; pointer-events: none; }
+  .landing-interlude img { position: absolute; top: 16px; height: 88px; width: auto; filter: drop-shadow(0 8px 10px #2b212040); }
+  .landing-interlude-left img { left: 16px; transform: rotate(-8deg); }
+  .landing-interlude-right img { right: 16px; transform: rotate(8deg); }
+}
 @media (max-width: 1499px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .landing-decor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .landing-decor-item { position: absolute; height: auto; filter: drop-shadow(0 8px 10px #2b212040); animation: landing-peek linear both; animation-timeline: scroll(root block); animation-range: 0 70vh; }
-    .landing-decor-left { left: -30px; top: 69vh; width: 66px; --tilt: -10deg; --dx: -60px; }
-    .landing-decor-right { right: -24px; top: 56vh; width: 62px; --tilt: 9deg; --dx: 60px; }
-    .landing > :not(.landing-decor) { position: relative; z-index: 1; }
+  @supports (animation-timeline: view()) {
+    .landing-interlude img { animation: landing-interlude linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    .landing-interlude-left img { --dx: -90px; --tilt: -8deg; }
+    .landing-interlude-right img { --dx: 90px; --tilt: 8deg; }
   }
 }
-@keyframes landing-peek { from { opacity: .95; transform: translateX(0) rotate(var(--tilt)); } to { opacity: 0; transform: translateX(var(--dx)) rotate(var(--tilt)); } }
+@keyframes landing-interlude {
+  0% { opacity: 0; transform: translateX(var(--dx)) rotate(calc(var(--tilt) * 3)) scale(.8); }
+  40%, 60% { opacity: 1; transform: translateX(0) rotate(var(--tilt)) scale(1); }
+  100% { opacity: 0; transform: translateX(var(--dx)) rotate(calc(var(--tilt) * -2)) scale(.8); }
+}
+
+@media (max-width: 650px) { .landing-pill-footer { display: inline-flex; } }

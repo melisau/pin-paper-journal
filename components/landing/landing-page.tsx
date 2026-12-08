@@ -37,13 +37,13 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
     <header className="landing-nav">
       <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><Image src="/brand/app-icon.webp" alt="" width={40} height={40} priority/><span>Scraply</span></Link>
       <nav className="landing-nav-tools" aria-label={c.nav.label}>
-        <div className="landing-pill" role="group" aria-label={c.nav.language}>
+        <div className="landing-pill landing-pill-header" role="group" aria-label={c.nav.language}>
           <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
           <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
           <ThemeSwitcher language={lang}/>
         </div>
         <Link className="landing-btn landing-btn-ghost" href="/login">{c.nav.signIn}</Link>
-        <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{c.nav.start}</Link>
+        <Link className="landing-btn landing-btn-primary landing-nav-start" href="/login?mode=signup">{c.nav.start}</Link>
       </nav>
     </header>
 
@@ -71,6 +71,11 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
         </div>
       </section>
 
+      <div className="landing-interlude landing-interlude-left" aria-hidden="true">
+        <Image src="/brand/decor-2.webp" alt="" width={582} height={640} sizes="110px" loading="lazy"/>
+      </div>
+
+
       <section className="landing-section" aria-labelledby="features-title">
         <h2 id="features-title">{c.features.title}</h2>
         <ul className="landing-grid">
@@ -88,6 +93,11 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
           {c.how.steps.map((step, i) => <li key={step.title}><span className="landing-step-number" aria-hidden="true">{i + 1}</span><h3>{step.title}</h3><p>{step.body}</p></li>)}
         </ol>
       </section>
+
+      <div className="landing-interlude landing-interlude-right" aria-hidden="true">
+        <Image src="/brand/decor-1.webp" alt="" width={394} height={640} sizes="110px" loading="lazy"/>
+      </div>
+
 
       <section className="landing-section landing-security" id="security" aria-labelledby="security-title">
         <KeyRound className="landing-icon landing-security-icon" aria-hidden="true"/>
@@ -123,6 +133,11 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
         <Link href="/privacy">{c.footer.security}</Link>
         <Link href={other.path} hrefLang={other.lang} lang={other.lang}>{other.lang === "tr" ? "Türkçe" : "English"}</Link>
       </nav>
+      <div className="landing-pill landing-pill-footer" role="group" aria-label={c.nav.language}>
+        <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
+        <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
+        <ThemeSwitcher language={lang}/>
+      </div>
       <p>© {new Date().getFullYear()} Scraply. {c.footer.rights}</p>
     </footer>
   </div>;
