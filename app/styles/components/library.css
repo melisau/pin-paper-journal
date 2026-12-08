@@ -60,8 +60,9 @@
 .library-screen .library-hint { margin-top: 18px; }
 .library-screen .library-notice { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; margin: 0; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
 @media (min-width: 1051px) {
-  .library-screen { padding-top: clamp(16px, 3vh, 32px); }
-  .library-screen .shelf-scene { margin-top: clamp(16px, 3vh, 32px); }
+  .library-screen { display: flex; flex-direction: column; justify-content: center; padding-top: clamp(16px, 3vh, 32px); padding-bottom: clamp(16px, 3vh, 32px); }
+  .library-screen .library-bar { width: 100%; }
+  .library-screen .shelf-scene { margin-top: clamp(20px, 4vh, 44px); }
 }
 @media (max-width: 420px) {
   .library-screen .backup-actions { gap: 4px; }
