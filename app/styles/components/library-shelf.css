@@ -3,7 +3,7 @@
 .lib { min-height: 100vh; color: var(--color-espresso); background: var(--color-ivory); background-image: none; font: 400 16px/1.5 var(--font-body); padding-bottom: 24px; }
 .lib a:focus-visible, .lib button:focus-visible, .lib input:focus-visible, .lib select:focus-visible, .lib summary:focus-visible { outline: 2px solid var(--color-rose-strong); outline-offset: 3px; }
 
-.lib-nav { display: flex; align-items: center; gap: 24px; max-width: 1120px; margin: 0 auto; padding: 12px 24px; border-bottom: 1px solid var(--color-beige); }
+.lib-nav { display: flex; align-items: center; gap: 24px; padding: 12px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--color-beige); }
 .lib-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-espresso); text-decoration: none; }
 .lib-brand .brand-mark { width: 44px; height: 44px; color: var(--color-rose-strong); flex: none; }
 .lib-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }
@@ -41,15 +41,11 @@
 .lib-toolbar { display: flex; justify-content: center; margin-bottom: 8px; }
 .lib-toolbar h2 { margin: 0; font: 500 28px/1.2 var(--font-section); color: var(--color-espresso); }
 
-/* The shelf: covers stand on a plank that scrolls with them; the label sits on its front face. */
+/* The shelf: covers stand on a plank, wrapping onto a new plank per row; the label sits on its front face. */
 .lib-shelf { --cover-w: 176px; --cover-h: 250px; --lift: 24px; --plank-h: 44px; position: relative; margin-top: 8px; }
-.lib-books { list-style: none; margin: 0; padding: var(--lift) 24px 0; display: flex; align-items: flex-start; gap: 28px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; position: relative; scrollbar-width: thin; width: max-content; min-width: 100%; box-sizing: border-box; justify-content: center; }
-.lib-shelf { overflow-x: auto; scrollbar-width: none; } .lib-shelf::-webkit-scrollbar { display: none; }
-.lib-track { position: relative; }
-.lib-scroll { position: absolute; top: 40%; z-index: 5; display: grid; place-items: center; width: 44px; height: 56px; padding: 0; border: 1px solid var(--color-beige); border-radius: 12px; background: var(--color-paper); color: var(--color-espresso); box-shadow: 0 3px 12px #49372f26; cursor: pointer; transform: translateY(-50%); }
-.lib-scroll svg { width: 20px; height: 20px; } .lib-scroll-left { left: 0; } .lib-scroll-right { right: 0; }
-.lib-books::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--lift) + var(--cover-h) - 8px); height: var(--plank-h); background: url("/brand/hero-shelf.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 12px 12px #2b212033); pointer-events: none; }
-.lib-book { position: relative; flex: none; width: var(--cover-w); display: flex; flex-direction: column; align-items: center; scroll-snap-align: start; }
+.lib-books { list-style: none; margin: 0; padding: var(--lift) 24px 0; display: flex; flex-wrap: wrap; row-gap: var(--lift); align-items: flex-start; justify-content: center; gap: var(--lift) 28px; position: relative; box-sizing: border-box; background: url("/brand/shelf-rows.webp") 0 var(--lift) / 100% calc(var(--cover-h) + 108px) repeat-y; }
+.lib-shelf { overflow-x: clip; }
+.lib-book { position: relative; flex: none; width: var(--cover-w); display: flex; flex-direction: column; align-items: center; }
 .lib-cover { position: relative; display: block; width: var(--cover-w); height: var(--cover-h); padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform 250ms ease; z-index: 1; border-radius: 4px 8px 8px 4px; }
 .lib-cover:hover { transform: translateY(-6px) rotate(-1.5deg); }
 .lib-cover:focus-visible { outline: 3px solid var(--color-rose-strong); outline-offset: 4px; }
@@ -94,7 +90,6 @@
 
 @media (prefers-reduced-motion: reduce) { .lib-cover, .lib-primary { transition: none; } .lib-cover:hover { transform: none; } .lib-primary:hover:not(:disabled) { transform: none; } .lib-skeleton * { animation: none !important; } }
 
-@media (max-width: 1050px) { .lib-books { justify-content: flex-start; } }
 @media (max-width: 650px) {
   .lib-nav { gap: 0 8px; padding: 8px 16px; flex-wrap: wrap; }
   .lib-nav-tools { display: contents; }
@@ -103,6 +98,6 @@
   .lib-hero { padding: 32px 16px 16px; }
   .lib-shelf-section { padding: 0 16px; }
   .lib-shelf { --cover-w: 150px; --cover-h: 214px; --plank-h: 34px; margin-inline: -16px; }
-  .lib-books { gap: 20px; padding-inline: 16px; scroll-padding-inline: 16px; scroll-snap-type: x mandatory; }
+  .lib-books { gap: var(--lift) 20px; padding-inline: 16px; background-image: url("/brand/shelf-rows-phone.webp"); }
   .lib-new-card { gap: 4px; }
 }

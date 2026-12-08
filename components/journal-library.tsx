@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, Cloud, CloudUpload, Download, FolderLock, KeyRound, LogOut, MoreHorizontal, Palette, Pencil, Plus, ShieldCheck, Sparkles, Trash2, Upload, UserRound, X, ChevronDown } from "lucide-react";
+import { Check, Cloud, CloudUpload, Download, FolderLock, KeyRound, LogOut, MoreHorizontal, Palette, Pencil, Plus, ShieldCheck, Sparkles, Trash2, Upload, UserRound, X, ChevronDown } from "lucide-react";
 import type { Book, JournalCover } from "@/lib/journal-model";
 import { coverBodyStyle, JOURNAL_COVERS, type CoverChoice } from "@/lib/journal-covers";
 import { formatStorage, type StorageUsage } from "@/lib/storage-usage";
@@ -15,6 +15,7 @@ import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 import type { PendingAssetDeletion } from "@/lib/journal-repository";
 import { DialogSection } from "@/components/dialog-section";
 import { MenuButton, type MenuItem } from "@/components/library/menu-button";
+import { LibraryHero } from "@/components/library/library-hero";
 import { RecoveryReminder } from "@/components/recovery-reminder";
 import { RecoveryCodeSettings } from "@/components/recovery-code-settings";
 
@@ -76,8 +77,6 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [newCover, setNewCover] = useState<JournalCover | undefined>(DEFAULT_NEW_COVER);
   const [newTab, setNewTab] = useState<"covers" | "colours">("covers");
   const importInput = useRef<HTMLInputElement>(null);
-  const shelfRef = useRef<HTMLDivElement>(null);
-  const [shelfScroll, setShelfScroll] = useState({ left: false, right: false });
   const storageRef = useRef<HTMLElement>(null);
   const openCreate = (preset?: { tone: string; cover?: JournalCover }) => { setNewTitle(""); setNewTone(preset?.tone ?? "kraft"); setNewCover(preset ? preset.cover : DEFAULT_NEW_COVER); setNewTab(preset && !preset.cover ? "colours" : "covers"); setCreateOpen(true); };
   const submitCreate = () => { setCreateOpen(false); onCreate({ title: newTitle.trim() || "Untitled Journal", tone: newTone, cover: newCover }); };
@@ -87,22 +86,6 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const renamingBook = books.find(book => book.id === renamingId);
   const visible = books;
   const percent = storageUsage && storageUsage.quotaBytes > 0 ? Math.min(100, Math.round(storageUsage.usedBytes / storageUsage.quotaBytes * 100)) : 0;
-
-  useEffect(() => {
-    const shelf = shelfRef.current;
-    if (!shelf) return;
-    const update = () => {
-      const next = { left: shelf.scrollLeft > 2, right: shelf.scrollLeft + shelf.clientWidth < shelf.scrollWidth - 2 };
-      setShelfScroll(current => current.left === next.left && current.right === next.right ? current : next);
-    };
-    update();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(shelf);
-    shelf.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => { observer?.disconnect(); shelf.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
-  }, [books.length, loadError]);
-  const scrollShelf = (direction: -1 | 1) => shelfRef.current?.scrollBy({ left: direction * Math.max(230, shelfRef.current.clientWidth * 0.7), behavior: "smooth" });
 
   const accountItems: MenuItem[] = [
     { key: "import", label: t("Import backup"), icon: <Upload/>, onSelect: () => importInput.current?.click() },
@@ -128,6 +111,28 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     return `${formatPageCount(language, stat.pageCount)} · ${formatUpdated(language, stat.updatedAt)}`;
   };
 
+  const shelfItems = [
+          ...(busy && books.length === 0 ? [0, 1, 2, 3].map(i => <li key={i} className="lib-book lib-skeleton" aria-hidden="true"><span className="lib-cover"/><span className="lib-label"/><span className="lib-meta"/></li>) : visible.map(book => {
+            const choice = book.cover ? JOURNAL_COVERS.find(item => item.id === book.cover) ?? JOURNAL_COVERS[0] : undefined;
+            return <li key={book.id} className="lib-book">
+              <button type="button" className={`lib-cover ${choice ? "has-art" : `tone-${book.tone}`}`} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${showUserText(t, book.title)}`}>
+                {choice && <CoverArtwork cover={choice} className="book-cover-art" sizes="(max-width: 650px) 150px, 190px"/>}
+              </button>
+              <MenuButton label={`${t("Journal options")}: ${showUserText(t, book.title)}`} className="lib-card-menu" triggerClassName="lib-dots" trigger={<MoreHorizontal aria-hidden="true"/>} items={bookItems(book)}/>
+              <span className="lib-label">{showUserText(t, book.title)}</span>
+              <span className="lib-meta">{meta(book)}</span>
+            </li>;
+          })),
+          ...(!(busy && books.length === 0) ? [<li key="new" className="lib-book lib-new">
+            <div className="lib-new-card">
+              <button type="button" className="lib-new-main" onClick={() => openCreate()} aria-label={t("New journal")} disabled={busy}><Plus aria-hidden="true"/><strong>{t(busy ? "Please wait…" : "New journal")}</strong></button>
+              <div className="lib-swatches" role="group" aria-label={t("Pick a cover colour")}>
+                {QUICK_COVERS.map(swatch => <button key={swatch.id} type="button" className={`lib-swatch swatch-${swatch.id}`} aria-label={`${t("Start with")} ${t(swatch.label)}`} onClick={() => openCreate({ tone: swatch.tone, cover: swatch.cover })} disabled={busy}/>)}
+              </div>
+            </div>
+          </li>] : []),
+  ];
+
   return <main className="lib" aria-busy={busy}>
     <header className="lib-nav">
       <Link className="lib-brand" href="/journal" aria-label="Scraply"><BrandMark/><span>Scraply</span></Link>
@@ -138,12 +143,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       </div>
     </header>
 
-    <section className="lib-hero" aria-labelledby="lib-title">
-      <p className="lib-badge"><Sparkles aria-hidden="true"/>{t("Personal digital memory journal")}</p>
-      <h1 id="lib-title">{t("Your little corner")}<br/>{t("of memories")}</h1>
-      <p className="lib-lead">{t("Thoughts, photos and little joys — all in one place.")}</p>
-      {(books.length > 0 || busy || loadError) && <button type="button" className="lib-primary" onClick={() => openCreate()} disabled={busy || Boolean(loadError)}><Plus aria-hidden="true"/>{t("Create new journal")}</button>}
-    </section>
+    <LibraryHero showCreate={books.length > 0 || busy || Boolean(loadError)} createDisabled={busy || Boolean(loadError)} onCreate={() => openCreate()}/>
 
     {onSignOut && <RecoveryReminder key={String(recoveryPanelOpen)} onCreate={() => setRecoveryPanelOpen(true)}/>}
     {onSignOut && recoveryPanelOpen && <RecoveryCodeSettings signedIn onClose={() => { setRecoveryPanelOpen(false); history.replaceState(null, "", location.pathname); }}/>}
@@ -176,32 +176,8 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       <div className="lib-toolbar">
         <h2 id="lib-shelf-title">{t("Your journals")} · {books.length}</h2>
       </div>
-      <div className="lib-track">
-        {shelfScroll.left && <button type="button" className="lib-scroll lib-scroll-left" onClick={() => scrollShelf(-1)} aria-label={t("Scroll journals left")}><ChevronLeft aria-hidden="true"/></button>}
-        {shelfScroll.right && <button type="button" className="lib-scroll lib-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight aria-hidden="true"/></button>}
-        <div className="lib-shelf" ref={shelfRef}>
-        <ul className="lib-books" aria-label={t("Your journals")}>
-          {busy && books.length === 0 ? [0, 1, 2, 3].map(i => <li key={i} className="lib-book lib-skeleton" aria-hidden="true"><span className="lib-cover"/><span className="lib-label"/><span className="lib-meta"/></li>) : visible.map(book => {
-            const choice = book.cover ? JOURNAL_COVERS.find(item => item.id === book.cover) ?? JOURNAL_COVERS[0] : undefined;
-            return <li key={book.id} className="lib-book">
-              <button type="button" className={`lib-cover ${choice ? "has-art" : `tone-${book.tone}`}`} onClick={() => onOpen(book.id)} aria-label={`${t("Open")} ${showUserText(t, book.title)}`}>
-                {choice && <CoverArtwork cover={choice} className="book-cover-art" sizes="(max-width: 650px) 150px, 190px"/>}
-              </button>
-              <MenuButton label={`${t("Journal options")}: ${showUserText(t, book.title)}`} className="lib-card-menu" triggerClassName="lib-dots" trigger={<MoreHorizontal aria-hidden="true"/>} items={bookItems(book)}/>
-              <span className="lib-label">{showUserText(t, book.title)}</span>
-              <span className="lib-meta">{meta(book)}</span>
-            </li>;
-          })}
-          {!(busy && books.length === 0) && <li className="lib-book lib-new">
-            <div className="lib-new-card">
-              <button type="button" className="lib-new-main" onClick={() => openCreate()} aria-label={t("New journal")} disabled={busy}><Plus aria-hidden="true"/><strong>{t(busy ? "Please wait…" : "New journal")}</strong></button>
-              <div className="lib-swatches" role="group" aria-label={t("Pick a cover colour")}>
-                {QUICK_COVERS.map(swatch => <button key={swatch.id} type="button" className={`lib-swatch swatch-${swatch.id}`} aria-label={`${t("Start with")} ${t(swatch.label)}`} onClick={() => openCreate({ tone: swatch.tone, cover: swatch.cover })} disabled={busy}/>)}
-              </div>
-            </div>
-          </li>}
-        </ul>
-        </div>
+      <div className="lib-shelf">
+        <ul className="lib-books" aria-label={t("Your journals")}>{shelfItems}</ul>
       </div>
     </section>}
 

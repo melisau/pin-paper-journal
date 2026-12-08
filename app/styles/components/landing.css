@@ -8,7 +8,7 @@
 .landing p { margin: 0; }
 .landing a:focus-visible, .landing summary:focus-visible, .landing button:focus-visible { outline: 2px solid var(--color-rose-strong); outline-offset: 3px; border-radius: 8px; }
 
-.landing-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 1120px; margin: 0 auto; padding: 16px 24px; }
+.landing-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 16px clamp(16px, 4vw, 48px); }
 .landing-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-espresso); text-decoration: none; }
 .landing-brand .brand-mark { width: 44px; height: 44px; color: var(--color-rose-strong); flex: none; }
 .landing-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }

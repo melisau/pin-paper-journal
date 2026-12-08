@@ -6,7 +6,7 @@
 const DEFAULT_CONTENT = new Set([
   "Today", "Today, I want to remember…", "A fresh page…", "little joys", "notes",
   "slow mornings", "good music", "something sweet",
-  "My August Journal", "Wedding Memories", "Little Things", "summer notes", "our story", "everyday magic",
+  "Untitled Journal", "My August Journal", "Wedding Memories", "Little Things", "summer notes", "our story", "everyday magic",
 ]);
 
 export function isDefaultContent(value: string) {

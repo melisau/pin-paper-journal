@@ -20,13 +20,10 @@ test("library fits the viewport and supports renaming from the card menu", async
   await expect(page.getByRole("button", { name: "Create new journal" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  const plank = await page.locator(".lib-books").evaluate(element => getComputedStyle(element, "::before").backgroundImage);
-  expect(plank).toMatch(/hero-shelf\.webp/);
-  const shelf = page.locator(".lib-shelf");
-  expect(await shelf.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
-  await shelf.evaluate(element => element.scrollLeft = element.scrollWidth);
-  await expect.poll(async () => shelf.evaluate(element => document.querySelector(".lib-books")!.lastElementChild!.getBoundingClientRect().right <= element.getBoundingClientRect().right + 1)).toBe(true);
-  await shelf.evaluate(element => element.scrollLeft = 0);
+  const plank = await page.locator(".lib-books").first().evaluate(element => getComputedStyle(element).backgroundImage);
+  expect(plank).toMatch(/shelf-rows/);
+  const inside = await page.evaluate(() => { const shelf = document.querySelector(".lib-shelf")!.getBoundingClientRect(); return [...document.querySelectorAll(".lib-books .lib-cover")].every(element => { const rect = element.getBoundingClientRect(); return rect.left >= shelf.left - 1 && rect.right <= shelf.right + 1; }); });
+  expect(inside).toBe(true);
 
   await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Rename" }).click();
   const name = page.getByRole("textbox", { name: "Journal name" });
@@ -54,34 +51,29 @@ test("account menu holds the backup actions and every touch target is at least 4
   }
 });
 
-test("desktop shelf keeps the first journal reachable when many books overflow", async ({ page }) => {
+test("desktop shelf wraps onto whole planks instead of clipping when many books exist", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.evaluate(() => {
     const books = Array.from({ length: 10 }, (_, index) => ({ id: `many-${index}`, title: `Book ${index + 1}`, tone: "rose", label: "notes", cover: index === 0 ? "journal-2" : undefined }));
     localStorage.setItem("pin-paper-journal-books", JSON.stringify(books));
   });
   await page.reload();
-  const shelf = page.locator(".lib-shelf");
   const first = page.getByRole("button", { name: "Open Book 1", exact: true });
   const last = page.getByRole("button", { name: "Open Book 10", exact: true });
   await expect(first).toBeVisible();
-  await expect(page.getByRole("button", { name: "Scroll journals right" })).toBeVisible();
-  const initial = await shelf.evaluate(element => ({ left: element.getBoundingClientRect().left, firstLeft: document.querySelector(".lib-books")!.firstElementChild!.getBoundingClientRect().left, scrollLeft: element.scrollLeft, overflows: element.scrollWidth > element.clientWidth }));
-  expect(initial.overflows).toBe(true);
-  expect(initial.scrollLeft).toBe(0);
-  expect(initial.firstLeft).toBeGreaterThanOrEqual(initial.left);
+  await expect(last).toBeVisible();
+  const rows = await page.locator(".lib-books .lib-cover").evaluateAll(elements => new Set(elements.map(element => Math.round(element.getBoundingClientRect().top))).size);
+  expect(rows).toBeGreaterThan(1);
+  const geometry = await page.evaluate(() => {
+    const shelf = document.querySelector(".lib-shelf")!.getBoundingClientRect();
+    const covers = [...document.querySelectorAll(".lib-books .lib-cover")].map(element => element.getBoundingClientRect());
+    return { scrolls: document.documentElement.scrollWidth > innerWidth || document.querySelector(".lib-shelf")!.scrollWidth > document.querySelector(".lib-shelf")!.clientWidth, inside: covers.every(rect => rect.left >= shelf.left && rect.right <= shelf.right) };
+  });
+  expect(geometry.scrolls).toBe(false);
+  expect(geometry.inside).toBe(true);
   const restingTop = await first.evaluate(element => element.getBoundingClientRect().top);
   await first.hover();
   await expect.poll(() => first.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(restingTop - 4);
-  const hoverTop = await first.evaluate(element => element.getBoundingClientRect().top);
-  expect(hoverTop).toBeGreaterThanOrEqual(await shelf.evaluate(element => element.getBoundingClientRect().top));
-  await page.getByRole("button", { name: "Scroll journals right" }).click();
-  await expect.poll(() => shelf.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
-  await shelf.evaluate(element => element.scrollLeft = element.scrollWidth);
-  await expect.poll(() => last.evaluate(element => element.getBoundingClientRect().right <= document.querySelector(".lib-shelf")!.getBoundingClientRect().right + 1)).toBe(true);
-  await expect(page.getByRole("button", { name: "Scroll journals left" })).toBeVisible();
-  await page.getByRole("button", { name: "Scroll journals left" }).click();
-  await expect.poll(() => shelf.evaluate(element => element.scrollLeft < element.scrollWidth - element.clientWidth)).toBe(true);
 });
 
 test("covers share one size and a journal still opens", async ({ page }) => {
