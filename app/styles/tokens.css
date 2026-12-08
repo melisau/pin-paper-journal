@@ -89,3 +89,38 @@
     --motion-panel: 0ms;
   }
 }
+
+/*
+ * Scraply brand tokens (landing page and library). Light values here, dark values below.
+ * Contrast (WCAG AA): --color-rose #A86C75 is only 3.7:1 on ivory, so it is for icons, borders
+ * and large display text. Text and filled buttons use --color-rose-strong (5.2:1 on ivory,
+ * 5.7:1 with --color-on-rose).
+ */
+:root {
+  --color-ivory: #f7f1e9;      /* page background */
+  --color-espresso: #49372f;   /* main text, headings */
+  --color-rose: #a86c75;       /* accent, icons (not small text) */
+  --color-rose-strong: #8f5560; /* primary button fill, accent text */
+  --color-on-rose: #fffdf9;    /* text on rose-strong */
+  --color-beige: #d9c9ae;      /* borders, shelf, dividers */
+  --color-sage: #a5aa91;       /* secondary accent, cover option */
+  --color-paper: #fffdf9;      /* card surfaces, labels */
+  --color-muted: #6e5c58;      /* small notes: 5.6:1 on ivory */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-section: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-meta: var(--font-dm-sans), system-ui, sans-serif;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+}
+:root[data-theme="dark"] {
+  --color-ivory: #2b2120;
+  --color-espresso: #f4e9e1;
+  --color-rose: #d9a3ab;
+  --color-rose-strong: #e8c8c7;
+  --color-on-rose: #2b2120;
+  --color-beige: #55443f;
+  --color-sage: #a5aa91;
+  --color-paper: #382c2a;
+  --color-muted: #c9b3ac;
+}
