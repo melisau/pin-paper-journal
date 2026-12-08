@@ -27,6 +27,9 @@
 .landing-btn-primary { background: var(--color-rose-strong); color: var(--color-on-rose); box-shadow: 0 1px 2px #49372f26; }
 .landing-btn-primary:hover { box-shadow: 0 6px 16px #49372f33; transform: translateY(-1px); }
 .landing-btn-ghost { background: transparent; color: var(--color-espresso); }
+.landing-nav .landing-btn-ghost { border-color: var(--color-rose-strong); color: var(--color-rose-strong); background: var(--color-paper); }
+.landing-nav .landing-btn-ghost:hover { background: var(--color-rose-strong); color: var(--color-on-rose); }
+.landing-nav .landing-btn-ghost:focus-visible { outline: 2px solid var(--color-rose-strong); outline-offset: 2px; }
 .landing-btn-ghost:hover { background: color-mix(in srgb, var(--color-beige) 45%, transparent); }
 .landing-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-rose-strong); font-weight: 500; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .landing-btn { transition: none; } .landing-btn-primary:hover { transform: none; } }
@@ -92,14 +95,13 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
   .landing-nav { padding: 8px 16px; }
   .landing-nav { flex-wrap: nowrap; gap: 8px; }
   .landing-nav-tools { display: contents; }
-  .landing-pill-header, .landing-nav-start { display: none; }
-  .landing-nav .landing-btn-ghost { padding: 0 8px; }
+  .landing-pill-header { display: none; }
+  .landing-nav .landing-btn-ghost { padding: 0 20px; }
   .landing-btn { padding: 0 16px; }
   .landing-hero, .landing-section { padding-left: 16px; padding-right: 16px; }
   .landing-final { margin: 0 16px 48px; }
 }
 
-/* Decorative charm journals in the side margins: wide screens only, scroll-linked, motion-safe. */
 .landing-decor { display: none; }
 @media (min-width: 1500px) {
   .landing-decor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
@@ -110,7 +112,7 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 }
 @media (min-width: 1500px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .landing-decor-item { animation: landing-float linear both; animation-timeline: scroll(root block); }
+    .landing-decor-item { animation: linear both; animation-timeline: scroll(root block); }
     .landing-decor-left { animation-name: landing-float-left; }
     .landing-decor-right { animation-name: landing-float-right; }
   }
@@ -118,7 +120,6 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 @keyframes landing-float-left { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(32vh) rotate(10deg); } }
 @keyframes landing-float-right { from { transform: translateY(0) rotate(7deg); } to { transform: translateY(-26vh) rotate(-11deg); } }
 
-/* Phones and tablets: one charm journal at a time between sections, sliding in and out as it scrolls through view. */
 .landing-interlude { display: none; }
 @media (max-width: 1499px) {
   .landing-interlude { display: block; position: relative; height: 120px; overflow-x: clip; pointer-events: none; }

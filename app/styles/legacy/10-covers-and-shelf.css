@@ -36,9 +36,6 @@
   .appearance-cover-frame{height:135px}
 }
 /* Reserve room inside the scroll container for the cover's hover lift. The negative margin keeps the books and shelf at their existing resting position. */
-.new-journal-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid #baa997;border-radius:50%;background:#fffaf4b8;color:#6f5846}
-.new-journal-icon svg{width:24px;height:24px;stroke-width:1.5}
-.new-journal-caption{max-width:135px;color:#847466;font:11px/1.35 Arial}
 @keyframes library-loading-shimmer{
   from{background-position:0 0;opacity:.65}
   to{background-position:100% 0;opacity:.92}

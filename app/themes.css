@@ -64,8 +64,6 @@ main, .auth-screen, .error-screen {
 .language-switcher {
   background: var(--card); color: var(--foreground); border-color: var(--border); font-family: var(--brand-ui);
 }
-.new-journal-icon { background: var(--card); color: var(--primary); border-color: var(--border); }
-.new-journal-caption { color: var(--muted-foreground); }
 .desk-screen .topbar { background: var(--card); color: var(--foreground); box-shadow: 0 4px 15px var(--chrome-shadow); }
 .back-library, .page-nav, .page-nav button, .page-label-button, .desktop-reading-toggle, .topbar>.page-nav>.mobile-reading-toggle {
   color: var(--foreground); font-family: var(--brand-ui);
