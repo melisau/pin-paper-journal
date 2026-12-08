@@ -8,9 +8,9 @@ import "@/app/styles/components/landing.css";
 
 const featureIcons = [LockKeyhole, Images, Palette];
 const heroBooks = [
-  { src: "/brand/hero-cover-2.webp", width: 582, height: 640 },
-  { src: "/brand/hero-cover-1.webp", width: 394, height: 640 },
-  { src: "/brand/hero-cover-pink.webp", width: 481, height: 640 },
+  { src: "/brand/hero-agenda-blue.webp", width: 482, height: 640 },
+  { src: "/brand/hero-agenda-burgundy.webp", width: 446, height: 640 },
+  { src: "/brand/hero-agenda-yellow.webp", width: 453, height: 640 },
 ] as const;
 
 /** Server-rendered landing page. Copy is static per language (`/` English, `/tr` Turkish). */
@@ -48,6 +48,10 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
     </header>
 
     <main>
+      <div className="landing-decor" aria-hidden="true">
+        <Image className="landing-decor-item landing-decor-left" src="/brand/decor-2.webp" alt="" width={582} height={640} sizes="200px" loading="lazy"/>
+        <Image className="landing-decor-item landing-decor-right" src="/brand/decor-1.webp" alt="" width={394} height={640} sizes="160px" loading="lazy"/>
+      </div>
       <section className="landing-hero" aria-labelledby="hero-title">
         <div className="landing-hero-copy">
           <p className="landing-eyebrow">{c.hero.eyebrow}</p>
