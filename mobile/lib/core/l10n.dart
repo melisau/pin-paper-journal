@@ -126,12 +126,7 @@ const _turkish = <String, String>{
       'Giriş tamamlanamadı. Bağlantını kontrol edip yeniden dene.',
   // Library
   'Your journals': 'Defterlerin',
-  'Last written': 'Son yazdığın',
   'Continue writing': 'Yazmaya devam et',
-  'Photo': 'Fotoğraf',
-  'Sticker': 'Çıkartma',
-  'pages': 'sayfa',
-  'Nothing written yet': 'Henüz bir şey yazılmadı',
   'Create your first journal': 'İlk defterini oluştur',
   'New journal': 'Yeni defter',
   'Grid view': 'Izgara görünümü',

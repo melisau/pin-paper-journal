@@ -31,12 +31,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool _cleaning = false;
   bool _shelf = true;
 
-  /// Journal centred on the shelf (new-journal slot: none) and the last page
-  /// found in each journal, loaded one journal at a time.
+  /// Journal centred on the shelf (new-journal slot: none).
   String? _selectedId;
   bool _onNewSlot = false;
-  final Map<String, LastPage?> _last = {};
-  final Set<String> _lastLoading = {};
 
   @override
   void initState() {
@@ -53,7 +50,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     try {
       final books = await session.journals.list(session.masterKey);
       if (!mounted) return;
-      _last.clear();
       setState(() => _books = books);
       final usage = await session.journals.storageUsage();
       if (mounted) setState(() => _usage = usage);
@@ -106,21 +102,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Book? _selectedBook(List<Book> books) {
     if (_onNewSlot || books.isEmpty) return null;
     return books.firstWhere((b) => b.id == _selectedId, orElse: () => books.first);
-  }
-
-  Future<void> _loadLast(Book book) async {
-    if (_last.containsKey(book.id) || !_lastLoading.add(book.id)) return;
-    final session = SessionScope.read(context);
-    LastPage? last;
-    try {
-      final key = await session.journals.journalKey(session.masterKey, book.id);
-      last = LastPage.from((await session.pages.load(book.id, key)).pages);
-    } catch (_) {
-      // Offline or locked: the card stays empty, the actions still work.
-    }
-    _lastLoading.remove(book.id);
-    if (!mounted) return;
-    setState(() => _last[book.id] = last);
   }
 
   Future<void> _manage(Book book) async {
@@ -180,11 +161,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Widget _shelfWithDeck(List<Book> books) {
     final selected = _selectedBook(books);
-    if (selected != null && !_last.containsKey(selected.id)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _loadLast(selected);
-      });
-    }
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s8 + Space.s4),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.max, children: [
@@ -200,11 +176,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ),
         const SizedBox(height: Space.s2),
         if (selected != null)
-          LibraryDeck(
-            last: _last[selected.id],
-            loading: _lastLoading.contains(selected.id) || !_last.containsKey(selected.id),
-            onStart: (start, {pageId}) => _open(selected, start: start, pageId: pageId),
-          ),
+          LibraryDeck(onStart: (start) => _open(selected, start: start)),
       ]),
     );
   }
