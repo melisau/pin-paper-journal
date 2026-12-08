@@ -3,7 +3,7 @@
 .lib { min-height: 100vh; color: var(--color-espresso); background: var(--color-ivory); background-image: none; font: 400 16px/1.5 var(--font-body); padding-bottom: 24px; }
 .lib a:focus-visible, .lib button:focus-visible, .lib input:focus-visible, .lib select:focus-visible, .lib summary:focus-visible { outline: 2px solid var(--color-rose-strong); outline-offset: 3px; }
 
-.lib-nav { display: flex; align-items: center; gap: 24px; padding: 12px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--color-beige); }
+.lib-nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--color-ivory) 92%, transparent); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 24px; padding: 12px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--color-beige); }
 .lib-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-espresso); text-decoration: none; }
 .lib-brand .brand-mark { width: 44px; height: 44px; color: var(--color-rose-strong); flex: none; }
 .lib-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }

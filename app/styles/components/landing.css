@@ -154,3 +154,6 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
   100% { opacity: 0; transform: translate(var(--dx), -16px) rotate(calc(var(--tilt) * -2)) scale(.75); }
 }
 
+
+/* Header stays visible while scrolling. */
+.landing > header.landing-nav { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--color-ivory) 90%, transparent); backdrop-filter: blur(10px); }
