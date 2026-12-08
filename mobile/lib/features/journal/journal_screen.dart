@@ -749,12 +749,6 @@ class _WritingPanel extends StatelessWidget {
                     icon: const Icon(Icons.check, size: Sizes.iconMd),
                     label: Text(context.t('Done')),
                   ),
-                  TextButton.icon(
-                    key: const ValueKey('writing-settings'),
-                    onPressed: onSettings,
-                    icon: const Icon(Icons.tune, size: Sizes.iconMd),
-                    label: Text(context.t('More')),
-                  ),
                 ],
               )),
             ],
@@ -821,6 +815,17 @@ class _WritingPanel extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: Space.s1),
+          // Own full-width area so the extra options are easy to find.
+          OutlinedButton.icon(
+            key: const ValueKey('writing-settings'),
+            onPressed: onSettings,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(Sizes.controlLg),
+            ),
+            icon: const Icon(Icons.tune, size: Sizes.iconMd),
+            label: Text(context.t('Page settings: title, paper, design')),
           ),
         ],
       ),

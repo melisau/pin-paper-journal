@@ -502,7 +502,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('write-note')));
     await tester.pumpAndSettle();
-    expect(find.text('More'), findsOneWidget);
+    expect(find.byKey(const ValueKey('writing-settings')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('quick-font-serif')));
     await tester.tap(find.byKey(const ValueKey('quick-size-up')));
     await tester.pump();
