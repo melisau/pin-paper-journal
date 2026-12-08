@@ -17,6 +17,7 @@ import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
 import '../drawing/drawing_overlay.dart';
 import '../drawing/drawing_session.dart';
+import 'add_area_sheet.dart';
 import 'object_sheet.dart';
 import 'page_edit_sheet.dart';
 import 'page_order_sheet.dart';
@@ -60,6 +61,8 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   bool _drawing = false;
   bool _reading = false;
   bool _writing = false;
+  // Height of the page area before the keyboard opened; the page keeps it while writing.
+  double? _pageAreaHeight;
   final _noteField = TextEditingController();
   final _captureKey = GlobalKey();
   late final DrawingSession _pen;
@@ -456,7 +459,10 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               Expanded(
                 child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : PageView.builder(
+                    : LayoutBuilder(builder: (context, area) {
+                        if (!_writing) _pageAreaHeight = area.maxHeight;
+                        final fixed = _writing && _pageAreaHeight != null && _pageAreaHeight! > area.maxHeight ? _pageAreaHeight : null;
+                        final pager = PageView.builder(
                         controller: _pager,
                         physics: _drawing ? const NeverScrollableScrollPhysics() : null,
                         itemCount: pages.length,
@@ -485,7 +491,15 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                           ),
                         ),
                         ),
-                      ),
+                      );
+                        // While writing the keyboard shrinks the area: keep the page at its
+                        // normal size and let the area scroll instead.
+                        return SingleChildScrollView(
+                          key: const ValueKey('page-fixed-scroll'),
+                          physics: fixed == null ? const NeverScrollableScrollPhysics() : null,
+                          child: SizedBox(height: fixed ?? area.maxHeight, child: pager),
+                        );
+                      }),
               ),
               if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
               if (!loading && _reading)
@@ -509,6 +523,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   onSticker: _addSticker,
                   onText: _addFreeText,
                   onDraw: () => _toggleDrawing(true),
+                  onArea: () => showAddAreaSheet(context, _journal, _index),
                 ),
             ]),
           ),
@@ -615,7 +630,7 @@ class _PageIndicator extends StatelessWidget {
 }
 
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker, required this.onText, required this.onDraw});
+  const _Toolbar({required this.enabled, required this.onWrite, required this.onPhoto, required this.onSticker, required this.onText, required this.onDraw, required this.onArea});
 
   final bool enabled;
   final VoidCallback onWrite;
@@ -623,6 +638,7 @@ class _Toolbar extends StatelessWidget {
   final VoidCallback onSticker;
   final VoidCallback onText;
   final VoidCallback onDraw;
+  final VoidCallback onArea;
 
   @override
   Widget build(BuildContext context) {
@@ -639,7 +655,7 @@ class _Toolbar extends StatelessWidget {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(icon, size: Sizes.iconLg, color: theme.colorScheme.primary),
                   const SizedBox(height: Space.half),
-                  Text(label, style: theme.textTheme.labelMedium),
+                  FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: theme.textTheme.labelMedium)),
                 ]),
               ),
             ),
@@ -659,6 +675,7 @@ class _Toolbar extends StatelessWidget {
         item(Icons.emoji_emotions_outlined, context.t('Add sticker'), onSticker, key: const ValueKey('add-sticker')),
         item(Icons.text_fields, context.t('Add text'), onText, key: const ValueKey('add-free-text')),
         item(Icons.draw_outlined, context.t('Draw'), onDraw, key: const ValueKey('start-drawing')),
+        item(Icons.dashboard_customize_outlined, context.t('Add area'), onArea, key: const ValueKey('add-area')),
       ]),
     );
   }
@@ -739,42 +756,56 @@ class _WritingPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Space.half),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('page-writing'),
-                  controller: controller,
-                  autofocus: true,
-                  minLines: 3,
-                  maxLines: 5,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: context.t('Write on the page…'),
-                    border: InputBorder.none,
-                    isDense: true,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest.withValues(alpha: .5),
+                      borderRadius: BorderRadius.circular(Radii.control),
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: TextField(
+                      key: const ValueKey('page-writing'),
+                      controller: controller,
+                      autofocus: true,
+                      minLines: 3,
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText: context.t('Write on the page…'),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        isDense: true,
+                      ),
+                      onChanged: onChanged,
+                    ),
                   ),
-                  onChanged: onChanged,
                 ),
-              ),
-              const SizedBox(width: Space.s1),
-              SizedBox(
-                width: 120,
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton.icon(
+                const SizedBox(width: Space.s1),
+                SizedBox(
+                  width: 96,
+                  child: FilledButton.icon(
                     key: const ValueKey('writing-done'),
                     onPressed: onDone,
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+                    ),
                     icon: const Icon(Icons.check, size: Sizes.iconMd),
                     label: Text(context.t('Done')),
                   ),
-                ],
-              )),
-            ],
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: Space.s1),
           Row(
             children: [
               sizeButton(

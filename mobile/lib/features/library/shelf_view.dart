@@ -16,6 +16,7 @@ class ShelfView extends StatefulWidget {
     required this.books,
     required this.onOpen,
     required this.onManage,
+    required this.onRename,
     required this.onCreate,
     this.onSelected,
   });
@@ -23,6 +24,7 @@ class ShelfView extends StatefulWidget {
   final List<Book> books;
   final void Function(Book book) onOpen;
   final void Function(Book book) onManage;
+  final void Function(Book book) onRename;
   final VoidCallback onCreate;
 
   /// The centred journal, or null on the new-journal slot.
@@ -131,7 +133,13 @@ class _ShelfViewState extends State<ShelfView> {
                 children: [
                   if (selected != null) ...[
                     Flexible(
-                      child: Column(
+                      child: InkWell(
+                        key: const ValueKey('shelf-rename'),
+                        borderRadius: BorderRadius.circular(Radii.control),
+                        onTap: () => widget.onRename(selected),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+                          child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
@@ -141,14 +149,16 @@ class _ShelfViewState extends State<ShelfView> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          if (selected.label.isNotEmpty)
+                          if (selected.shownLabel.isNotEmpty)
                             Text(
-                              selected.label,
+                              selected.shownLabel,
                               style: theme.textTheme.bodySmall,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                         ],
+                      ),
+                        ),
                       ),
                     ),
                     IconButton(

@@ -259,11 +259,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
-    await openPageSheet(tester);
+    await tester.tap(find.byKey(const ValueKey('add-area')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('template-$template')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     return {};
   }
@@ -287,11 +285,9 @@ void main() {
     expect((saved['trackerChecks'] as List)[2], isTrue);
     expect(saved['visionBoard'], {'web-only': true});
 
-    await openPageSheet(tester);
+    await tester.tap(find.byKey(const ValueKey('add-area')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-mood')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('mood-marker-1')));
     await tester.tap(find.byKey(const ValueKey('mood-day-4')));
@@ -300,11 +296,9 @@ void main() {
     expect((saved['moodEntries'] as List)[4], {'marker': '😌', 'color': '#9fc7ad'});
     expect((saved['moodEntries'] as List).take(4), everyElement(isNull));
 
-    await openPageSheet(tester);
+    await tester.tap(find.byKey(const ValueKey('add-area')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-weekly')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('weekly-1')));
     await tester.pumpAndSettle();
@@ -526,12 +520,14 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
+    final pageHeight = tester.getSize(find.byType(PaperPage)).height;
     await tester.tap(find.byKey(const ValueKey('write-note')));
     await tester.pumpAndSettle();
-    // The page is still on screen above the writing field.
+    // The page keeps its size (it scrolls instead of shrinking) above the writing field.
     expect(find.byType(PaperPage), findsOneWidget);
-    final pageBottom = tester.getBottomLeft(find.byType(PaperPage)).dy;
-    expect(tester.getTopLeft(find.byKey(const ValueKey('page-writing'))).dy, greaterThanOrEqualTo(pageBottom - 1));
+    expect(tester.getSize(find.byType(PaperPage)).height, pageHeight);
+    final viewportBottom = tester.getBottomLeft(find.byKey(const ValueKey('page-fixed-scroll'))).dy;
+    expect(tester.getTopLeft(find.byKey(const ValueKey('page-writing'))).dy, greaterThanOrEqualTo(viewportBottom - 1));
     expect(find.text('Waves and lemonade.'), findsWidgets);
 
     await tester.enterText(find.byKey(const ValueKey('page-writing')), 'Salt on my lips');

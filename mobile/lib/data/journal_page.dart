@@ -198,6 +198,9 @@ class Book {
   final String label;
   final String? cover;
 
+  /// The label to show: the old default "new memories" is just noise, so it is hidden.
+  String get shownLabel => label.trim().toLowerCase() == 'new memories' ? '' : label;
+
   /// Metadata fields unknown to this app, kept on rename.
   final Map<String, dynamic> extra;
 

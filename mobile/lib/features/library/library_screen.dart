@@ -126,6 +126,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return books.firstWhere((b) => b.id == _selectedId, orElse: () => books.first);
   }
 
+  Future<void> _rename(Book book) async {
+    final session = SessionScope.read(context);
+    try {
+      final edited = await showJournalForm(context, existing: book);
+      if (edited == null) return;
+      await session.journals.update(session.masterKey, edited);
+      if (mounted) setState(() => _books = [for (final b in _books!) b.id == book.id ? edited : b]);
+    } catch (error) {
+      if (mounted) _snack(friendlyError(context, error));
+    }
+  }
+
   Future<void> _manage(Book book) async {
     final session = SessionScope.read(context);
     final action = await showModalBottomSheet<String>(
@@ -144,10 +156,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (!mounted || action == null) return;
     try {
       if (action == 'rename') {
-        final edited = await showJournalForm(context, existing: book);
-        if (edited == null) return;
-        await session.journals.update(session.masterKey, edited);
-        if (mounted) setState(() => _books = [for (final b in _books!) b.id == book.id ? edited : b]);
+        await _rename(book);
       } else if (action == 'delete' && await _confirmDelete(book)) {
         await session.journals.delete(book.id);
         await session.local.deleteDraft(session.userId!, book.id);
@@ -190,6 +199,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           books: books,
           onOpen: _open,
           onManage: _manage,
+          onRename: _rename,
           onCreate: _create,
           onSelected: (book) => setState(() {
             _onNewSlot = book == null;
@@ -351,7 +361,8 @@ class _JournalTile extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(book.title, style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(book.label, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  if (book.shownLabel.isNotEmpty)
+                    Text(book.shownLabel, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
               ),
               IconButton(
