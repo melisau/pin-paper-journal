@@ -130,7 +130,6 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   return <main className="lib" aria-busy={busy}>
     <header className="lib-nav">
       <Link className="lib-brand" href="/journal" aria-label="Scraply"><Image src="/brand/app-icon.webp" alt="" width={40} height={40}/><span>Scraply</span></Link>
-      <nav className="lib-tabs" aria-label={t("Main")}><span className="lib-tab" aria-current="page">{t("My journals")}</span></nav>
       <div className="lib-nav-tools">
         <LanguageSwitcher/>
         <MenuButton label={t("My account")} className="lib-account" triggerClassName="lib-pill" trigger={<><UserRound aria-hidden="true"/><span>{t("My account")}</span><ChevronDown aria-hidden="true"/></>} items={accountItems}/>
