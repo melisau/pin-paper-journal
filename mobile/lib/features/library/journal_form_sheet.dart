@@ -26,7 +26,7 @@ class _JournalForm extends StatefulWidget {
 
 class _JournalFormState extends State<_JournalForm> {
   late final _title = TextEditingController(text: widget.existing?.title ?? '');
-  late final _label = TextEditingController(text: widget.existing?.label ?? '');
+  late final _label = TextEditingController(text: widget.existing?.shownLabel ?? '');
   late String? _cover = widget.existing?.cover ?? widget.initialCover;
   // Start the cover strip scrolled to the selected cover (ice blue for new journals).
   late final _coverScroll = ScrollController(
@@ -50,7 +50,7 @@ class _JournalFormState extends State<_JournalForm> {
       context,
       existing != null
           ? existing.copyWith(title: title, label: _label.text.trim(), cover: _cover)
-          : Book(id: '', title: title, tone: 'rose', label: 'new memories', cover: _cover),
+          : Book(id: '', title: title, tone: 'rose', label: '', cover: _cover),
     );
   }
 

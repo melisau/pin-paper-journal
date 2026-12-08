@@ -124,19 +124,17 @@ class _PageEditorState extends State<_PageEditor> {
             SizedBox(width: 40, child: Text('${p.fontSize.round()}')),
           ]),
           const SizedBox(height: Space.s3),
-          Text(context.t('Page design'), style: theme.textTheme.titleMedium),
-          const SizedBox(height: Space.s1),
-          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
-            for (final id in templateIds)
-              ChoiceChip(
-                key: ValueKey('template-$id'),
-                label: Text(context.t(templateLabels[id]!)),
-                selected: p.template == id,
-                onSelected: (_) => _edit((d) => applyTemplate(d, id)),
-              ),
-          ]),
           if (p.template != 'free') ...[
-            const SizedBox(height: Space.s2),
+            Row(children: [
+              Expanded(child: Text(context.t(templateLabels[p.template] ?? 'Free writing'), style: theme.textTheme.titleMedium)),
+              TextButton.icon(
+                key: const ValueKey('remove-area'),
+                onPressed: locked ? null : () => _edit((d) => applyTemplate(d, 'free')),
+                icon: const Icon(Icons.delete_outline, size: Sizes.iconMd),
+                label: Text(context.t('Remove area')),
+              ),
+            ]),
+            const SizedBox(height: Space.s1),
             TextFormField(
               key: ValueKey('template-title-${p.template}'),
               initialValue: p.templateTitle,
@@ -177,14 +175,17 @@ class _PageEditorState extends State<_PageEditor> {
             ..._itemList('todoItems', p.todoItems),
             _addRow(_newTask, context.t('Add a task'), () => _addItem('todoItems', _newTask)),
           ],
-          const SizedBox(height: Space.s3),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.t('Show little joys')),
-            value: p.joysVisible,
-            onChanged: (v) => _edit((d) => d['joysVisible'] = v),
-          ),
           if (p.joysVisible) ...[
+            const SizedBox(height: Space.s3),
+            Row(children: [
+              Expanded(child: Text(context.t('Little notes'), style: theme.textTheme.titleMedium)),
+              TextButton.icon(
+                key: const ValueKey('remove-joys'),
+                onPressed: () => _edit((d) => d['joysVisible'] = false),
+                icon: const Icon(Icons.delete_outline, size: Sizes.iconMd),
+                label: Text(context.t('Remove area')),
+              ),
+            ]),
             ..._itemList('joys', p.joys),
             _addRow(_newJoy, context.t('Add a joy'), () => _addItem('joys', _newJoy)),
           ],
