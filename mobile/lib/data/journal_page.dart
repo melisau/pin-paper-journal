@@ -58,6 +58,7 @@ class JournalPage {
       'joyColor': '#eee2a9',
       'joyTextColor': '#66564b',
       'pattern': style['pattern'] ?? 'lined',
+      if (style['hideBorders'] == true) 'hideBorders': true,
       'paperColor': style['paperColor'] ?? '#fffdf7',
       'font': style['font'] ?? 'hand',
       'fontSize': style['fontSize'] ?? 18,
@@ -86,6 +87,7 @@ class JournalPage {
   String get template => _string('template', 'free');
   String get templateTitle => _string('templateTitle', defaultTemplateTitles[template] ?? '');
   String get pattern => _string('pattern', 'lined');
+  bool get hideBorders => data['hideBorders'] == true;
   String get paperColor => _string('paperColor', '#fffdf7');
   String get textColor => _string('textColor', '#66564b');
   String get font => _string('font', 'hand');

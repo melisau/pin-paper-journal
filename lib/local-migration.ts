@@ -61,6 +61,7 @@ function normalizePage(value: Partial<PageData>, index: number): PageData {
     visionGoals: value.visionGoals === undefined ? undefined : normalizeVisionGoals(value.visionGoals),
     freeTexts: Array.isArray(value.freeTexts) ? value.freeTexts : [],
     pattern: value.pattern || "lined",
+    ...(value.hideBorders === true ? { hideBorders: true } : {}),
     paperColor: value.paperColor || "#fffdf7",
     font: value.font || "hand",
     fontSize: value.fontSize || 18,

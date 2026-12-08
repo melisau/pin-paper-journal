@@ -168,6 +168,8 @@ export const PaperTools = memo(function PaperTools({
   onPaperScopeChange,
   onPaperColor,
   onPaperPattern,
+  hideBorders,
+  onHideBorders,
 }: {
   template: JournalTemplate;
   templateLayout: { x: number; y: number; width: number; height: number };
@@ -188,6 +190,8 @@ export const PaperTools = memo(function PaperTools({
   onPaperScopeChange: (scope: "page" | "journal") => void;
   onPaperColor: (color: string) => void;
   onPaperPattern: (pattern: string) => void;
+  hideBorders: boolean;
+  onHideBorders: (hide: boolean) => void;
 }) {
   const { t } = useLanguage();
   const { setTemplateLayout, setTemplateBorderColor, setTemplateBackground, setTemplateLocked } = setters;
@@ -347,6 +351,10 @@ export const PaperTools = memo(function PaperTools({
           <option value="retro">{t("Aged parchment")}</option>
           <option value={CORK_PAPER.pattern}>{t("Cork board")}</option>
         </select>
+        <label className="check-row">
+          <input type="checkbox" checked={hideBorders} onChange={(e) => onHideBorders(e.target.checked)} />{" "}
+          {t("Hide page borders")}
+        </label>
       </div>
     </section>
   );

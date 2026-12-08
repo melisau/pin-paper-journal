@@ -51,6 +51,7 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
         (page.pattern || "lined") +
         " " +
         (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
+        (page.hideBorders ? "borderless " : "") +
         side
       }
       style={

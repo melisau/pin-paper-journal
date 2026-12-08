@@ -77,3 +77,26 @@
   padding: 0;
   line-height: 1;
 }
+
+/* "Hide page borders": no margin line and no rule under the date header. */
+.journal-page.borderless,
+.companion-page.borderless {
+  --margin-line: -10%;
+}
+.book-spread .journal-page.borderless.paper-lined.side-left,
+.book-spread .journal-page.borderless.paper-lined.side-right,
+.book-spread .companion-page.borderless.paper-lined {
+  background-image: repeating-linear-gradient(transparent 0, transparent 31px, #cfdde0 32px) !important;
+}
+.book-spread .journal-page.borderless.paper-dark.paper-lined,
+.book-spread .companion-page.borderless.paper-dark.paper-lined {
+  background-image: repeating-linear-gradient(transparent 0, transparent 31px, #f4eee52e 32px) !important;
+}
+.journal-page.borderless .date-row,
+.companion-page.borderless .date-row {
+  border-bottom-color: transparent !important;
+}
+.journal-page.borderless.paper-lined,
+.companion-page.borderless.paper-lined {
+  background-image: repeating-linear-gradient(transparent 0, transparent 31px, #cfdde0 32px) !important;
+}

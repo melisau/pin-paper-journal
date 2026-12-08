@@ -204,6 +204,18 @@ class _PageEditorState extends State<_PageEditor> {
               ),
           ]),
           const SizedBox(height: Space.s2),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t('Hide page borders')),
+            value: p.hideBorders,
+            onChanged: (v) => _edit((d) {
+              if (v) {
+                d['hideBorders'] = true;
+              } else {
+                d.remove('hideBorders');
+              }
+            }),
+          ),
           Text(context.t('Ink'), style: theme.textTheme.titleMedium),
           const SizedBox(height: Space.s1),
           Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [

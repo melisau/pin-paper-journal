@@ -101,7 +101,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   const pageState = usePageState(initialEditablePage);
   const { page, setPage, setters } = pageState;
   const { setPlaced, setPhotos, setFreeTexts, setDrawingData, setDrawingAssetId, setJoys, setJoysVisible } = setters;
-  const { setPaperColor, setTextColor, setPattern, setTemplate, setTemplateTitle, setTemplateLayout } = setters;
+  const { setPaperColor, setTextColor, setPattern, setHideBorders, setTemplate, setTemplateTitle, setTemplateLayout } = setters;
   const { setJoyPosition, setPageName, setPageDate, setTitle, setNote, setTemplateTitle: setTemplateHeading } = setters;
   const { placed, photos, freeTexts, joyLocked } = page;
 
@@ -333,6 +333,10 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
           textColor: dark ? "#fffaf0" : item.paperColor === DARK_PAPER ? "#66564b" : item.textColor,
         })),
       );
+  };
+  const applyHideBorders = (hide: boolean) => {
+    setHideBorders(hide);
+    if (paperScope === "journal") setPages(pagesWithCurrent().map((item) => ({ ...item, hideBorders: hide })));
   };
   const applyPaperPattern = (next: string) => {
     // Parchment and cork are textured surfaces with their own base colour and a darker ink.
@@ -858,6 +862,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   });
   const onPaperColor = useStableCallback(applyPaperColor);
   const onPaperPattern = useStableCallback(applyPaperPattern);
+  const onHideBorders = useStableCallback(applyHideBorders);
   const clearDecorations = () => {
     photos.filter((photo) => !photo.locked).forEach((photo) => revokeEncryptedAssetUrl(photo.src));
     setPlaced((items) => items.filter((item) => item.locked));
@@ -1199,6 +1204,8 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               onPaperScopeChange={setPaperScope}
               onPaperColor={onPaperColor}
               onPaperPattern={onPaperPattern}
+              hideBorders={page.hideBorders}
+              onHideBorders={onHideBorders}
             />
             <WriteTools
               font={page.font}
@@ -1272,6 +1279,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 page.pattern +
                 " " +
                 (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
+                (page.hideBorders ? "borderless " : "") +
                 (drawing && !readingMode ? "drawing-mode " : "") +
                 (turning ? "turn-" + turning : "")
               }

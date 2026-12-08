@@ -80,6 +80,7 @@ function basePage(): EditablePage {
     templateLayout: DEFAULT_TEMPLATE_LAYOUT,
     freeTexts: [],
     pattern: "lined",
+    hideBorders: false,
     paperColor: "#fffdf7",
     font: "hand",
     fontSize: 18,
@@ -139,6 +140,7 @@ export function editablePageFromStored(first: any): EditablePage {
     joyColor: first.joyColor || "#eee2a9",
     joyTextColor: first.joyTextColor || "#66564b",
     pattern: first.pattern || "lined",
+    hideBorders: first.hideBorders === true,
     paperColor: first.paperColor || "#fffdf7",
     font: first.font || "hand",
     fontSize: first.fontSize || 18,
@@ -177,6 +179,7 @@ export function editablePageFromPage(p: PageData, index: number): EditablePage {
     joyColor: p.joyColor || "#eee2a9",
     joyTextColor: p.joyTextColor || "#66564b",
     pattern: p.pattern,
+    hideBorders: p.hideBorders === true,
     paperColor: p.paperColor,
     font: p.font,
     fontSize: p.fontSize,
@@ -187,7 +190,7 @@ export function editablePageFromPage(p: PageData, index: number): EditablePage {
 /** A fresh page that keeps the current paper and writing style. */
 export function blankPage(
   pageNumber: number,
-  style: Pick<PageData, "pattern" | "paperColor" | "font" | "fontSize" | "textColor">,
+  style: Pick<PageData, "pattern" | "hideBorders" | "paperColor" | "font" | "fontSize" | "textColor">,
 ): PageData {
   return {
     id: crypto.randomUUID(),
@@ -221,6 +224,7 @@ export function blankPage(
     ...(style.pattern === CORK_PAPER.pattern
       ? { pattern: "lined", paperColor: "#fffdf7", textColor: "#66564b" }
       : { pattern: style.pattern, paperColor: style.paperColor, textColor: style.textColor }),
+    hideBorders: style.hideBorders === true,
     font: style.font,
     fontSize: style.fontSize,
   };

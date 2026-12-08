@@ -11,7 +11,7 @@ const FIELDS = [
   "pageName", "pageDate", "title", "note", "placed", "photos", "drawingData", "drawingAssetId", "joys", "joysVisible",
   "joyLocked", "joyPosition", "joyTitle", "joyColor", "joyTextColor", "template", "templateTitle", "templateBackground", "templateLocked",
   "templateBorderColor", "trackerChecks", "todoItems", "moodEntries", "weeklyNotes", "visionGoals", "templateLayout", "freeTexts",
-  "pattern", "paperColor", "font", "fontSize", "textColor",
+  "pattern", "hideBorders", "paperColor", "font", "fontSize", "textColor",
 ] as const satisfies ReadonlyArray<keyof EditablePage>;
 
 /**
