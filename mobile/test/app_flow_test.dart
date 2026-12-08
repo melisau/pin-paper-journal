@@ -136,7 +136,7 @@ void main() {
     expect(find.byType(JournalScreen), findsOneWidget);
   });
 
-  testWidgets('under the shelf: last written page of the selected journal and quick actions', (tester) async {
+  testWidgets('under the shelf: only generic actions, nothing from the journal', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -145,19 +145,15 @@ void main() {
       await tester.pumpWidget(host(session, const LibraryScreen(), language: AppLanguage.tr));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
-    for (var i = 0; i < 3; i++) {
-      await tester.pump();
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-    }
     await tester.pump();
-    expect(find.text('Son yazdığın'), findsOneWidget);
-    expect(find.text('Waves and lemonade.'), findsOneWidget);
     expect(find.text('Yazmaya devam et'), findsOneWidget);
-    expect(find.text('Fotoğraf'), findsOneWidget);
-    expect(find.text('Çıkartma'), findsOneWidget);
     expect(find.text('Hayal panosu'), findsOneWidget);
+    expect(find.text('Çıkartma'), findsNothing);
+    // No page content, title or date leaks onto the library.
+    expect(find.text('Waves and lemonade.'), findsNothing);
+    expect(find.text('Son yazdığın'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('deck-last-page')));
+    await tester.tap(find.byKey(const ValueKey('deck-continue')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     expect(find.byType(JournalScreen), findsOneWidget);
