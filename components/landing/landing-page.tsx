@@ -8,9 +8,9 @@ import "@/app/styles/components/landing.css";
 
 const featureIcons = [LockKeyhole, Images, Palette];
 const heroBooks = [
-  { src: "/brand/hero-agenda-blue.webp", width: 482, height: 640 },
-  { src: "/brand/hero-agenda-burgundy.webp", width: 446, height: 640 },
-  { src: "/brand/hero-agenda-yellow.webp", width: 453, height: 640 },
+  { src: "/brand/hero-agenda-blue.webp", width: 482, height: 640, date: "12.08" },
+  { src: "/brand/hero-agenda-burgundy.webp", width: 446, height: 640, date: "24.12" },
+  { src: "/brand/hero-agenda-yellow.webp", width: 453, height: 640, date: "03.06" },
 ] as const;
 
 /** Server-rendered landing page. Copy is static per language (`/` English, `/tr` Turkish). */
@@ -59,7 +59,10 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
         </div>
         <div className="landing-art" role="group" aria-label={c.hero.art}>
           <div className="landing-books">
-            {heroBooks.map((book, i) => <Image key={book.src} className={`landing-book landing-book-${i + 1}`} src={book.src} alt={c.hero.alts[i]} width={book.width} height={book.height} sizes="(max-width: 650px) 30vw, 180px" priority/>)}
+            {heroBooks.map((book, i) => <div key={book.src} className={`landing-book landing-book-${i + 1}`} tabIndex={-1}>
+              <div className="lb-inside" aria-hidden="true"><div className="lb-card"><i/><b>{book.date} ♡</b></div></div>
+              <Image className="lb-cover" src={book.src} alt={c.hero.alts[i]} width={book.width} height={book.height} sizes="(max-width: 650px) 30vw, 180px" priority/>
+            </div>)}
           </div>
           <Image className="landing-shelf" src="/brand/hero-shelf.webp" alt="" width={1100} height={69} sizes="(max-width: 650px) 90vw, 520px" priority/>
         </div>
