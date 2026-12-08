@@ -38,11 +38,11 @@ describe("landing page", () => {
     expect(screen.getByText("Verilerimi kim okuyabilir?")).toBeInTheDocument();
   });
 
-  it("links the two languages and marks the current one", () => {
-    render(<LandingPage lang="tr" />);
-    // The switcher appears in the header (desktop) and in the footer (phones).
-    for (const link of screen.getAllByRole("link", { name: "TR" })) expect(link).toHaveAttribute("aria-current", "true");
-    for (const link of screen.getAllByRole("link", { name: "EN" })) expect(link).toHaveAttribute("href", "/");
+  it("has no language or theme switcher and links the other language from the footer", () => {
+    render(<LandingPage lang="tr"/>);
+    expect(screen.queryByRole("group", { name: /dil|language/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /tema|theme|dark|karanlık/i })).toBeNull();
+    expect(screen.getByRole("link", { name: "English" })).toHaveAttribute("href", "/");
   });
 
   it("embeds SoftwareApplication, Organization and FAQPage JSON-LD", () => {
