@@ -43,10 +43,10 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 .landing-books { display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding: 0 6%; position: relative; z-index: 1; margin-bottom: -2.5%; }
 .landing-book { display: block; height: auto; filter: drop-shadow(0 10px 14px #2b212040); }
 .landing-books { align-items: flex-end; gap: 3%; }
-/* Symmetric: the pink centre book is larger; the two side books share one size. */
-.landing-book-1, .landing-book-3 { width: 26%; aspect-ratio: .62; object-fit: cover; }
-.landing-book-3 { object-position: left center; }
-.landing-book-2 { width: 39%; }
+/* Symmetric: the feather-leather centre book is larger; the moon and pink side books share one size. */
+.landing-book-1, .landing-book-3 { width: 30%; aspect-ratio: .82; object-fit: cover; }
+.landing-book-1 { object-position: 70% center; }
+.landing-book-2 { width: 32%; }
 .landing-shelf { display: block; width: 100%; height: auto; position: relative; z-index: 2; filter: drop-shadow(0 18px 18px #2b212033); }
 
 .landing-section { max-width: 1120px; margin: 0 auto; padding: 64px 24px; }

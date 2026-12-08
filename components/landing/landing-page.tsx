@@ -8,9 +8,9 @@ import "@/app/styles/components/landing.css";
 
 const featureIcons = [LockKeyhole, Images, Palette];
 const heroBooks = [
+  { src: "/brand/hero-cover-2.webp", width: 582, height: 640 },
   { src: "/brand/hero-cover-1.webp", width: 394, height: 640 },
   { src: "/brand/hero-cover-pink.webp", width: 481, height: 640 },
-  { src: "/brand/hero-cover-3.webp", width: 456, height: 640 },
 ] as const;
 
 /** Server-rendered landing page. Copy is static per language (`/` English, `/tr` Turkish). */
