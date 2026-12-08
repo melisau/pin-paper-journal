@@ -55,7 +55,7 @@ jobs:
     # Safari engine (iPhone viewports). Runs in parallel with mobile-e2e.
     # Non-blocking until its hang is understood (see YAPILACAKLAR / PR notes).
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     continue-on-error: true
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
@@ -68,8 +68,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # apt can take 3+ minutes on a slow runner; the old 4 minute limit killed the install before the browser downloaded.
       - run: npx playwright install --with-deps webkit
-        timeout-minutes: 4
+        timeout-minutes: 10
       - name: WebKit smoke (one test, shows whether the browser starts at all)
         run: npm run test:e2e -- --project=webkit-390 --trace off --retries=0 --timeout=30000 --global-timeout=240000 --reporter=github,list -g "dragging a sticker"
         timeout-minutes: 6

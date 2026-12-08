@@ -2,17 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { buildContentSecurityPolicy } from "@/lib/content-security-policy";
 
 export function proxy(request: NextRequest) {
-  // First-time visitors whose browser prefers Turkish land on /tr. Crawlers send no Accept-Language and links
-  // from our own pages (Sec-Fetch-Site: same-origin) are never redirected, so both URLs stay indexable.
-  if (request.nextUrl.pathname === "/" && request.method === "GET" && request.headers.get("sec-fetch-site") !== "same-origin") {
-    const first = (request.headers.get("accept-language") ?? "").split(",")[0]?.trim().toLowerCase() ?? "";
-    if (first === "tr" || first.startsWith("tr-")) {
-      const target = request.nextUrl.clone();
-      target.pathname = "/tr";
-      const redirect = NextResponse.redirect(target, 307);
-      redirect.headers.set("Vary", "Accept-Language, Sec-Fetch-Site");
-      return redirect;
-    }
+  // Visitors located in Turkey (Vercel geo header) land on /tr, everyone else stays on the English /.
+  // Crawlers are served from elsewhere and links from our own pages (Sec-Fetch-Site: same-origin) are never
+  // redirected, so both URLs stay indexable.
+  if (request.nextUrl.pathname === "/" && request.method === "GET" && request.headers.get("sec-fetch-site") !== "same-origin"
+    && request.headers.get("x-vercel-ip-country")?.toUpperCase() === "TR") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/tr";
+    const redirect = NextResponse.redirect(target, 307);
+    redirect.headers.set("Vary", "x-vercel-ip-country, Sec-Fetch-Site");
+    return redirect;
   }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const policy = buildContentSecurityPolicy(
