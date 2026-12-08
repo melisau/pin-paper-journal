@@ -48,6 +48,10 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
     </header>
 
     <main>
+      <div className="landing-decor" aria-hidden="true">
+        <Image className="landing-decor-item landing-decor-left" src="/brand/decor-2.webp" alt="" width={582} height={640} sizes="200px" loading="lazy"/>
+        <Image className="landing-decor-item landing-decor-right" src="/brand/decor-1.webp" alt="" width={394} height={640} sizes="160px" loading="lazy"/>
+      </div>
       <section className="landing-hero" aria-labelledby="hero-title">
         <div className="landing-hero-copy">
           <p className="landing-eyebrow">{c.hero.eyebrow}</p>

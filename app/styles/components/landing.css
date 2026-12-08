@@ -99,3 +99,22 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
   .landing-hero, .landing-section { padding-left: 16px; padding-right: 16px; }
   .landing-final { margin: 0 16px 48px; }
 }
+
+/* Decorative charm journals in the side margins: wide screens only, scroll-linked, motion-safe. */
+.landing-decor { display: none; }
+@media (min-width: 1500px) {
+  .landing-decor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .landing-decor-item { position: absolute; height: auto; filter: drop-shadow(0 14px 18px #2b212048); opacity: .95; }
+  .landing-decor-left { left: 3vw; top: 22vh; width: 190px; transform: rotate(-8deg); }
+  .landing-decor-right { right: 4vw; top: 48vh; width: 140px; transform: rotate(7deg); }
+  .landing > :not(.landing-decor) { position: relative; z-index: 1; }
+}
+@media (min-width: 1500px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .landing-decor-item { animation: landing-float linear both; animation-timeline: scroll(root block); }
+    .landing-decor-left { animation-name: landing-float-left; }
+    .landing-decor-right { animation-name: landing-float-right; }
+  }
+}
+@keyframes landing-float-left { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(32vh) rotate(10deg); } }
+@keyframes landing-float-right { from { transform: translateY(0) rotate(7deg); } to { transform: translateY(-26vh) rotate(-11deg); } }
