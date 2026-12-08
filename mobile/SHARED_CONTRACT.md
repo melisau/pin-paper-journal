@@ -130,7 +130,7 @@ when a field is missing) are:
 | trackerChecks, todoItems `{id,text,done}`, moodEntries `{marker,color}`, weeklyNotes | template data | `[]` |
 | freeTexts `{id,text,x,y,rotation,size,z,locked?}` | | `[]` |
 | pattern, paperColor, font, fontSize, textColor | paper | `lined`, `#fffdf7`, `hand`, 18, `#66564b` |
-| hideBorders | optional boolean; true hides the margin line (and on web the rule under the date header). Absent = false; clients write it only when true and keep it on copy/new pages | absent |
+| hideBorders | optional boolean; true hides the rule under the date header on web. Mobile has no such rule and only keeps the field. Lined paper has no margin line on either client. Absent = false | absent |
 
 - Templates: habit (`trackerChecks`, 35 booleans), mood (`moodEntries`, 31
   `{marker,color}`, never-set days are `null`), weekly (`weeklyNotes`, 7 strings

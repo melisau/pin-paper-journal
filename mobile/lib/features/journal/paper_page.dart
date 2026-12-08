@@ -73,7 +73,7 @@ class PaperPage extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Radii.control),
             child: Stack(children: [
-              Positioned.fill(child: CustomPaint(painter: PaperPatternPainter(page.pattern, scale, dark: dark, hideBorders: page.hideBorders))),
+              Positioned.fill(child: CustomPaint(painter: PaperPatternPainter(page.pattern, scale, dark: dark))),
               if (page.drawingData != null) Positioned.fill(child: IgnorePointer(child: _drawing(page.drawingData!))),
               Positioned(
                 left: w * .09,
@@ -474,14 +474,11 @@ class _PhotoBytesState extends State<_PhotoBytes> {
 
 /// Lined, dotted and grid paper, scaled from the web's 32 px rhythm.
 class PaperPatternPainter extends CustomPainter {
-  PaperPatternPainter(this.pattern, this.scale, {required this.dark, this.hideBorders = false});
+  PaperPatternPainter(this.pattern, this.scale, {required this.dark});
 
   final String pattern;
   final double scale;
   final bool dark;
-
-  /// Skips the margin line (web: "Hide page borders").
-  final bool hideBorders;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -494,11 +491,6 @@ class PaperPatternPainter extends CustomPainter {
         for (var y = step * 5; y < size.height; y += step) {
           canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
         }
-        if (hideBorders) break;
-        final margin = Paint()
-          ..color = const Color(0xFFE3B7B7)
-          ..strokeWidth = math.max(.6, scale);
-        canvas.drawLine(Offset(48 * scale, 0), Offset(48 * scale, size.height), margin);
       case 'dots':
         final dot = Paint()..color = line.color;
         for (var y = step; y < size.height; y += step) {
@@ -529,5 +521,5 @@ class PaperPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PaperPatternPainter old) => old.pattern != pattern || old.scale != scale || old.dark != dark || old.hideBorders != hideBorders;
+  bool shouldRepaint(PaperPatternPainter old) => old.pattern != pattern || old.scale != scale || old.dark != dark;
 }
