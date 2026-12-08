@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
+import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
 import '../../data/page_templates.dart';
@@ -472,6 +473,8 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               else if (!loading && _writing)
                 _WritingPanel(
                   controller: _noteField,
+                  page: pages[_index],
+                  onStyle: (k, v) => _journal.updatePage(_index, (d) => d[k] = v),
                   onChanged: (v) => _journal.updatePage(_index, (d) => d['note'] = v),
                   onSettings: () => showPageEditSheet(context, _journal, _index),
                   onDone: _stopWriting,
@@ -639,45 +642,188 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
-/// The note field docked under the page while writing.
+/// The note field docked under the page while writing, with the style
+/// options (font, size, ink) in plain view and a labelled "more" button.
 class _WritingPanel extends StatelessWidget {
-  const _WritingPanel({required this.controller, required this.onChanged, required this.onSettings, required this.onDone});
+  const _WritingPanel({
+    required this.controller,
+    required this.page,
+    required this.onChanged,
+    required this.onStyle,
+    required this.onSettings,
+    required this.onDone,
+  });
 
   final TextEditingController controller;
+  final JournalPage page;
   final ValueChanged<String> onChanged;
+  final void Function(String key, Object value) onStyle;
   final VoidCallback onSettings;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final size = page.fontSize.round().clamp(12, 34);
+    final ink = parseHexColor(page.textColor, PaperColors.defaultInk);
+    Widget sizeButton(String key, IconData icon, String tip, int next) =>
+        IconButton.outlined(
+          key: ValueKey(key),
+          tooltip: tip,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(icon, size: Sizes.iconMd),
+          onPressed: next < 12 || next > 34
+              ? null
+              : () => onStyle('fontSize', next),
+        );
     return Container(
       margin: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
-      padding: const EdgeInsets.fromLTRB(Space.s2, Space.s1, Space.s1, Space.s1),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(Radii.sheet),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+      padding: const EdgeInsets.fromLTRB(
+        Space.s2,
+        Space.s1,
+        Space.s1,
+        Space.s1,
       ),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: TextField(
-            key: const ValueKey('page-writing'),
-            controller: controller,
-            autofocus: true,
-            minLines: 2,
-            maxLines: 4,
-            keyboardType: TextInputType.multiline,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: context.t('Write on the page…'), border: InputBorder.none, isDense: true),
-            onChanged: onChanged,
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 40,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final f in pageFonts)
+                  Padding(
+                    padding: const EdgeInsets.only(right: Space.s1),
+                    child: ChoiceChip(
+                      key: ValueKey('quick-font-$f'),
+                      label: Text(
+                        context.t(pageFontLabels[f]!),
+                        style: inkStyle(f, 16, scheme.onSurface, height: 1.2),
+                      ),
+                      selected:
+                          page.font == f ||
+                          (!pageFonts.contains(page.font) && f == 'hand'),
+                      onSelected: (_) => onStyle('font', f),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-        Column(children: [
-          IconButton.filled(key: const ValueKey('writing-done'), tooltip: context.t('Done'), icon: const Icon(Icons.check), onPressed: onDone),
-          IconButton(key: const ValueKey('writing-settings'), tooltip: context.t('Edit page'), icon: const Icon(Icons.tune), onPressed: onSettings),
-        ]),
-      ]),
+          const SizedBox(height: Space.half),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('page-writing'),
+                  controller: controller,
+                  autofocus: true,
+                  minLines: 3,
+                  maxLines: 5,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: context.t('Write on the page…'),
+                    border: InputBorder.none,
+                    isDense: true,
+                  ),
+                  onChanged: onChanged,
+                ),
+              ),
+              const SizedBox(width: Space.s1),
+              SizedBox(
+                width: 120,
+                child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton.icon(
+                    key: const ValueKey('writing-done'),
+                    onPressed: onDone,
+                    icon: const Icon(Icons.check, size: Sizes.iconMd),
+                    label: Text(context.t('Done')),
+                  ),
+                  TextButton.icon(
+                    key: const ValueKey('writing-settings'),
+                    onPressed: onSettings,
+                    icon: const Icon(Icons.tune, size: Sizes.iconMd),
+                    label: Text(context.t('More')),
+                  ),
+                ],
+              )),
+            ],
+          ),
+          Row(
+            children: [
+              sizeButton(
+                'quick-size-down',
+                Icons.remove,
+                context.t('Smaller'),
+                size - 2,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+                child: Text(
+                  '$size',
+                  key: const ValueKey('quick-size'),
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+              sizeButton(
+                'quick-size-up',
+                Icons.add,
+                context.t('Larger'),
+                size + 2,
+              ),
+              const SizedBox(width: Space.s1),
+              Expanded(
+                child: SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final c in PaperColors.inks)
+                        Semantics(
+                          label: colorToHex(c),
+                          button: true,
+                          child: GestureDetector(
+                            key: ValueKey('quick-ink-${colorToHex(c)}'),
+                            onTap: () => onStyle('textColor', colorToHex(c)),
+                            child: Container(
+                              width: 40,
+                              alignment: Alignment.center,
+                              color: Colors.transparent,
+                              child: Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: c,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: ink == c
+                                        ? scheme.primary
+                                        : scheme.outlineVariant,
+                                    width: ink == c ? 3 : 1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
