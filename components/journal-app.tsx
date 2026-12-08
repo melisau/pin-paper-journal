@@ -34,7 +34,7 @@ import {
 import { revokeAllEncryptedAssetUrls, revokeEncryptedAssetUrl } from "@/lib/asset-repository";
 import { recordOperationalEvent } from "@/lib/error-monitoring";
 import { moveItem, removeItem } from "@/lib/page-order";
-import { isOfflineSyncError, OFFLINE_DRAFT_MESSAGE } from "@/lib/sync-errors";
+import { isOfflineSyncError, isServerUnreachableError, OFFLINE_DRAFT_MESSAGE, SERVER_UNREACHABLE_MESSAGE } from "@/lib/sync-errors";
 import { exportJournalPage } from "@/lib/page-export";
 import { clampJournalPosition, pageScaledPixels } from "@/lib/journal-layout";
 import { useDebouncedEffect } from "@/lib/use-debounced-effect";
@@ -439,6 +439,10 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
             setSaveState("offline");
             setSaveError(OFFLINE_DRAFT_MESSAGE);
             recordOperationalEvent("sync", "offline", error);
+          } else if (isServerUnreachableError(error)) {
+            setSaveState("error");
+            setSaveError(SERVER_UNREACHABLE_MESSAGE);
+            recordOperationalEvent("sync", "failure", error);
           } else {
             setSaveState("error");
             setSaveError("Cloud sync could not finish. Your local draft is safe.");
