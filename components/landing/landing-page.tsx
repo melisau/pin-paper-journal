@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { ChevronDown, Images, KeyRound, LockKeyhole, Palette } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
@@ -35,7 +36,7 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
   return <div className="landing">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <header className="landing-nav">
-      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><Image src="/brand/app-icon.webp" alt="" width={40} height={40} priority/><span>Scraply</span></Link>
+      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><BrandMark/><span>Scraply</span></Link>
       <nav className="landing-nav-tools" aria-label={c.nav.label}>
         <div className="landing-pill landing-pill-header" role="group" aria-label={c.nav.language}>
           <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>

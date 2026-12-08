@@ -1,6 +1,7 @@
 "use client";
 
 import { showUserText } from "@/lib/default-content";
+import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -129,7 +130,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
 
   return <main className="lib" aria-busy={busy}>
     <header className="lib-nav">
-      <Link className="lib-brand" href="/journal" aria-label="Scraply"><Image src="/brand/app-icon.webp" alt="" width={40} height={40}/><span>Scraply</span></Link>
+      <Link className="lib-brand" href="/journal" aria-label="Scraply"><BrandMark/><span>Scraply</span></Link>
       <div className="lib-nav-tools">
         <LanguageSwitcher/>
         <MenuButton label={t("My account")} className="lib-account" triggerClassName="lib-pill" trigger={<><UserRound aria-hidden="true"/><span>{t("My account")}</span><ChevronDown aria-hidden="true"/></>} items={accountItems}/>

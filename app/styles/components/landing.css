@@ -10,7 +10,7 @@
 
 .landing-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: 1120px; margin: 0 auto; padding: 16px 24px; }
 .landing-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-espresso); text-decoration: none; }
-.landing-brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 6px #49372f33; }
+.landing-brand .brand-mark { width: 32px; height: 32px; color: var(--color-rose-strong); flex: none; }
 .landing-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }
 .landing-nav-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .landing-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--color-beige); border-radius: 999px; background: var(--color-paper); }
