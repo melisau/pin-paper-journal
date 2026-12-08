@@ -8,9 +8,9 @@ import "@/app/styles/components/landing.css";
 
 const featureIcons = [LockKeyhole, Images, Palette];
 const heroBooks = [
-  { src: "/brand/hero-cover-1.webp", width: 394, height: 640 },
   { src: "/brand/hero-cover-2.webp", width: 582, height: 640 },
-  { src: "/brand/hero-cover-3.webp", width: 456, height: 640 },
+  { src: "/brand/hero-cover-1.webp", width: 394, height: 640 },
+  { src: "/brand/hero-cover-pink.webp", width: 481, height: 640 },
 ] as const;
 
 /** Server-rendered landing page. Copy is static per language (`/` English, `/tr` Turkish). */
@@ -35,14 +35,13 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
   return <div className="landing">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <header className="landing-nav">
-      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}>Scraply</Link>
+      <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><Image src="/brand/app-icon.webp" alt="" width={40} height={40} priority/><span>Scraply</span></Link>
       <nav className="landing-nav-tools" aria-label={c.nav.label}>
-        <span className="landing-lang" role="group" aria-label={c.nav.language}>
-          <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
-          <span aria-hidden="true">·</span>
+        <div className="landing-pill" role="group" aria-label={c.nav.language}>
           <Link href="/" hrefLang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
-        </span>
-        <ThemeSwitcher language={lang}/>
+          <Link href="/tr" hrefLang="tr" lang="tr" aria-current={lang === "tr" ? "true" : undefined}>TR</Link>
+          <ThemeSwitcher language={lang}/>
+        </div>
         <Link className="landing-btn landing-btn-ghost" href="/login">{c.nav.signIn}</Link>
         <Link className="landing-btn landing-btn-primary" href="/login?mode=signup">{c.nav.start}</Link>
       </nav>

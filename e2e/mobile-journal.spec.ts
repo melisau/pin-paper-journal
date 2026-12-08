@@ -47,7 +47,7 @@ test("account menu holds the backup actions and every touch target is at least 4
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(account).toBeFocused();
-  for (const control of [page.getByRole("button", { name: "Create new journal" }), page.getByRole("searchbox", { name: "Search journals" }), page.getByRole("combobox", { name: "Sort journals" }), page.getByRole("button", { name: "Journal options: My August Journal" })]) {
+  for (const control of [page.getByRole("button", { name: "Create new journal" }), page.getByRole("button", { name: "Journal options: My August Journal" })]) {
     const bounds = await control.boundingBox();
     expect(bounds!.width).toBeGreaterThanOrEqual(44);
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
@@ -84,16 +84,13 @@ test("desktop shelf keeps the first journal reachable when many books overflow",
   await expect.poll(() => shelf.evaluate(element => element.scrollLeft < element.scrollWidth - element.clientWidth)).toBe(true);
 });
 
-test("covers share one size, search filters and a journal still opens", async ({ page }) => {
+test("covers share one size and a journal still opens", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const sizes = await page.locator(".lib-books .lib-cover").evaluateAll(elements => elements.map(element => `${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`));
   expect(sizes.length).toBeGreaterThan(1);
   expect(new Set(sizes).size).toBe(1);
   const newCard = await page.locator(".lib-new-card").boundingBox();
   expect(`${Math.round(newCard!.width)}x${Math.round(newCard!.height)}`).toBe(sizes[0]);
-  await page.getByRole("searchbox", { name: "Search journals" }).fill("zzz-nothing");
-  await expect(page.getByText("No results found for “zzz-nothing”")).toBeVisible();
-  await page.getByRole("button", { name: "Clear search" }).click();
   await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Rename" }).click();
   await expect(page.getByRole("textbox", { name: "Journal name" })).toBeVisible();
   await page.keyboard.press("Escape");

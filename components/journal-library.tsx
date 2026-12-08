@@ -4,12 +4,12 @@ import { showUserText } from "@/lib/default-content";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, Cloud, CloudUpload, Download, FolderLock, KeyRound, LogOut, MoreHorizontal, Palette, Pencil, Plus, Search, ShieldCheck, Sparkles, Trash2, Upload, UserRound, X, ChevronDown, ArrowUpDown } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Cloud, CloudUpload, Download, FolderLock, KeyRound, LogOut, MoreHorizontal, Palette, Pencil, Plus, ShieldCheck, Sparkles, Trash2, Upload, UserRound, X, ChevronDown } from "lucide-react";
 import type { Book, JournalCover } from "@/lib/journal-model";
 import { coverBodyStyle, JOURNAL_COVERS, type CoverChoice } from "@/lib/journal-covers";
 import { formatStorage, type StorageUsage } from "@/lib/storage-usage";
 import type { JournalStat } from "@/lib/journal-stats";
-import { formatPageCount, formatUpdated, sortBooks, type LibrarySort } from "@/lib/library-format";
+import { formatPageCount, formatUpdated } from "@/lib/library-format";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 import type { PendingAssetDeletion } from "@/lib/journal-repository";
 import { DialogSection } from "@/components/dialog-section";
@@ -74,8 +74,6 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const [newTone, setNewTone] = useState("kraft");
   const [newCover, setNewCover] = useState<JournalCover | undefined>(DEFAULT_NEW_COVER);
   const [newTab, setNewTab] = useState<"covers" | "colours">("covers");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<LibrarySort>("updated");
   const importInput = useRef<HTMLInputElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
   const [shelfScroll, setShelfScroll] = useState({ left: false, right: false });
@@ -86,9 +84,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const finishRename = () => { if (renamingId && draft.trim()) onRename(renamingId, draft.trim()); setRenamingId(null); };
   const selectedBook = books.find(book => book.id === paletteId);
   const renamingBook = books.find(book => book.id === renamingId);
-  const needle = query.trim().toLocaleLowerCase(language);
-  const visible = sortBooks(books, sort, journalStats, language).filter(book => !needle || showUserText(t, book.title).toLocaleLowerCase(language).includes(needle));
-  const searching = needle.length > 0;
+  const visible = books;
   const percent = storageUsage && storageUsage.quotaBytes > 0 ? Math.min(100, Math.round(storageUsage.usedBytes / storageUsage.quotaBytes * 100)) : 0;
 
   useEffect(() => {
@@ -104,7 +100,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     shelf.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => { observer?.disconnect(); shelf.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
-  }, [books.length, query, sort, loadError]);
+  }, [books.length, loadError]);
   const scrollShelf = (direction: -1 | 1) => shelfRef.current?.scrollBy({ left: direction * Math.max(230, shelfRef.current.clientWidth * 0.7), behavior: "smooth" });
 
   const accountItems: MenuItem[] = [
@@ -133,7 +129,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
 
   return <main className="lib" aria-busy={busy}>
     <header className="lib-nav">
-      <Link className="lib-brand" href="/journal" aria-label="Scraply">Scraply</Link>
+      <Link className="lib-brand" href="/journal" aria-label="Scraply"><Image src="/brand/app-icon.webp" alt="" width={40} height={40}/><span>Scraply</span></Link>
       <nav className="lib-tabs" aria-label={t("Main")}><span className="lib-tab" aria-current="page">{t("My journals")}</span></nav>
       <div className="lib-nav-tools">
         <LanguageSwitcher/>
@@ -179,17 +175,8 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
     </section> : <section className="lib-shelf-section" aria-labelledby="lib-shelf-title">
       <div className="lib-toolbar">
         <h2 id="lib-shelf-title">{t("Your journals")} · {books.length}</h2>
-        <div className="lib-toolbar-tools">
-          <label className="lib-search"><Search aria-hidden="true"/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search journals")} aria-label={t("Search journals")}/></label>
-          <label className="lib-sort"><ArrowUpDown aria-hidden="true"/><select value={sort} onChange={event => setSort(event.target.value as LibrarySort)} aria-label={t("Sort journals")}>
-            <option value="updated">{t("Last updated")}</option><option value="created">{t("Date created")}</option><option value="alphabetical">{t("Alphabetical")}</option>
-          </select><ChevronDown aria-hidden="true"/></label>
-        </div>
       </div>
-      {searching && visible.length === 0 ? <div className="lib-state lib-no-results" role="status">
-        <p>{t("No results found for “{query}”", { query: query.trim() })}</p>
-        <button type="button" className="lib-link" onClick={() => setQuery("")}>{t("Clear search")}</button>
-      </div> : <div className="lib-track">
+      <div className="lib-track">
         {shelfScroll.left && <button type="button" className="lib-scroll lib-scroll-left" onClick={() => scrollShelf(-1)} aria-label={t("Scroll journals left")}><ChevronLeft aria-hidden="true"/></button>}
         {shelfScroll.right && <button type="button" className="lib-scroll lib-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight aria-hidden="true"/></button>}
         <div className="lib-shelf" ref={shelfRef}>
@@ -205,7 +192,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
               <span className="lib-meta">{meta(book)}</span>
             </li>;
           })}
-          {!searching && !(busy && books.length === 0) && <li className="lib-book lib-new">
+          {!(busy && books.length === 0) && <li className="lib-book lib-new">
             <div className="lib-new-card">
               <button type="button" className="lib-new-main" onClick={() => openCreate()} aria-label={t("New journal")} disabled={busy}><Plus aria-hidden="true"/><strong>{t(busy ? "Please wait…" : "New journal")}</strong></button>
               <div className="lib-swatches" role="group" aria-label={t("Pick a cover colour")}>
@@ -215,7 +202,7 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
           </li>}
         </ul>
         </div>
-      </div>}
+      </div>
     </section>}
 
     <footer className="lib-footer">

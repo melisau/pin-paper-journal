@@ -88,22 +88,6 @@ describe("JournalLibrary menus and states", () => {
     expect(screen.getByText("142 pages · today")).toBeInTheDocument();
   });
 
-  it("filters by name and offers a way out of an empty search", () => {
-    renderLibrary();
-    const search = screen.getByRole("searchbox", { name: "Search journals" });
-    fireEvent.change(search, { target: { value: "zzz" } });
-    expect(screen.getByText("No results found for “zzz”")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "New journal" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-    expect(screen.getByRole("button", { name: "Open My Journal" })).toBeInTheDocument();
-  });
-
-  it("sorts alphabetically", () => {
-    renderLibrary({ books: [{ id: "b", title: "Zebra", tone: "rose", label: "" }, { id: "a", title: "Apple", tone: "rose", label: "" }] });
-    fireEvent.change(screen.getByRole("combobox", { name: "Sort journals" }), { target: { value: "alphabetical" } });
-    expect(screen.getAllByRole("button", { name: /^Open / }).map(b => b.getAttribute("aria-label"))).toEqual(["Open Apple", "Open Zebra"]);
-  });
-
   it("shows an inspiration card on an empty shelf", () => {
     const props = renderLibrary({ books: [] });
     expect(screen.getByRole("heading", { name: "Ready to write your first moment?" })).toBeInTheDocument();

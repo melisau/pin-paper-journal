@@ -4,7 +4,9 @@
 .lib a:focus-visible, .lib button:focus-visible, .lib input:focus-visible, .lib select:focus-visible, .lib summary:focus-visible { outline: 2px solid var(--color-rose-strong); outline-offset: 3px; }
 
 .lib-nav { display: flex; align-items: center; gap: 24px; max-width: 1120px; margin: 0 auto; padding: 12px 24px; border-bottom: 1px solid var(--color-beige); }
-.lib-brand { font: 500 28px/1 var(--font-display); color: var(--color-espresso); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.lib-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-espresso); text-decoration: none; }
+.lib-brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 6px #49372f33; }
+.lib-brand span { font: 600 28px/1 var(--font-display); letter-spacing: .02em; }
 .lib-tabs { display: flex; flex: 1; }
 .lib-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 500; border-bottom: 2px solid var(--color-rose); }
 .lib-nav-tools { display: flex; align-items: center; gap: 12px; }
@@ -39,16 +41,8 @@
 .lib .migration-card { margin-top: 16px; }
 
 .lib-shelf-section { max-width: 1120px; margin: 32px auto 0; padding: 0 24px; }
-.lib-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.lib-toolbar { display: flex; justify-content: center; margin-bottom: 8px; }
 .lib-toolbar h2 { margin: 0; font: 500 28px/1.2 var(--font-section); color: var(--color-espresso); }
-.lib-toolbar-tools { display: flex; flex-wrap: wrap; gap: 12px; }
-.lib-search, .lib-sort { position: relative; display: inline-flex; align-items: center; }
-.lib-search > svg, .lib-sort > svg:first-child { position: absolute; left: 14px; width: 18px; height: 18px; color: var(--color-rose); pointer-events: none; }
-.lib-sort > svg:last-child { position: absolute; right: 14px; width: 16px; height: 16px; color: var(--color-muted); pointer-events: none; }
-.lib-search input, .lib-sort select { min-height: 44px; border: 1px solid var(--color-beige); border-radius: 999px; background: var(--color-paper); color: var(--color-espresso); font: 400 15px/1 var(--font-body); box-sizing: border-box; }
-.lib-search input { width: min(300px, 100%); padding: 0 16px 0 42px; }
-.lib-sort select { appearance: none; padding: 0 40px 0 42px; cursor: pointer; }
-.lib-search input::placeholder { color: var(--color-muted); opacity: 1; }
 
 /* The shelf: covers stand on a plank that scrolls with them; the label sits on its front face. */
 .lib-shelf { --cover-w: 176px; --cover-h: 250px; --lift: 24px; --plank-h: 44px; position: relative; margin-top: 8px; }
@@ -114,7 +108,6 @@
   .lib-pill span { display: none; } .lib-pill { padding: 0 12px; }
   .lib-hero { padding: 32px 16px 16px; }
   .lib-shelf-section { padding: 0 16px; }
-  .lib-toolbar-tools { width: 100%; } .lib-search { flex: 1 1 100%; } .lib-search input { width: 100%; } .lib-sort { flex: 1 1 100%; } .lib-sort select { width: 100%; }
   .lib-shelf { --cover-w: 150px; --cover-h: 214px; --plank-h: 34px; margin-inline: -16px; }
   .lib-books { gap: 20px; padding-inline: 16px; scroll-padding-inline: 16px; scroll-snap-type: x mandatory; }
   .lib-new-card { gap: 16px; }
