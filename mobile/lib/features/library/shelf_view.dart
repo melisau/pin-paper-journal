@@ -141,9 +141,9 @@ class _ShelfViewState extends State<ShelfView> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          if (selected.label.isNotEmpty)
+                          if (selected.shownLabel.isNotEmpty)
                             Text(
-                              selected.label,
+                              selected.shownLabel,
                               style: theme.textTheme.bodySmall,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
