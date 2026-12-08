@@ -42,6 +42,8 @@ export type PageData = {
   visionGoals?: VisionGoal[];
   templateLayout?: { x: number; y: number; width: number; height: number };
   freeTexts?: FreeText[];
+  /** Hides the margin line and the header rule. Missing = false. */
+  hideBorders?: boolean;
   pattern: string;
   paperColor: string;
   font: string;

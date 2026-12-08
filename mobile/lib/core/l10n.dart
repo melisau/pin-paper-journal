@@ -179,6 +179,7 @@ const _turkish = <String, String>{
   'To-do list': 'Yapılacaklar listesi',
   'Add a task': 'Görev ekle',
   'Show little joys': 'Küçük mutlulukları göster',
+  'Hide page borders': 'Sayfa kenarlıklarını gizle',
   'Paper': 'Kağıt',
   'Ink': 'Mürekkep',
   'Sun day': 'Paz',

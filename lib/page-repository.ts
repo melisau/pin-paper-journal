@@ -164,6 +164,7 @@ export async function syncEncryptedPages(options: {
       templateLayout: runtimePage.templateLayout,
       freeTexts: runtimePage.freeTexts,
       pattern: runtimePage.pattern,
+      ...(runtimePage.hideBorders ? { hideBorders: true } : {}),
       paperColor: runtimePage.paperColor,
       font: runtimePage.font,
       fontSize: runtimePage.fontSize,
