@@ -27,6 +27,9 @@
 .landing-btn-primary { background: var(--color-rose-strong); color: var(--color-on-rose); box-shadow: 0 1px 2px #49372f26; }
 .landing-btn-primary:hover { box-shadow: 0 6px 16px #49372f33; transform: translateY(-1px); }
 .landing-btn-ghost { background: transparent; color: var(--color-espresso); }
+.landing-nav .landing-btn-ghost { border-color: var(--color-rose-strong); color: var(--color-rose-strong); background: var(--color-paper); }
+.landing-nav .landing-btn-ghost:hover { background: var(--color-rose-strong); color: var(--color-on-rose); }
+.landing-nav .landing-btn-ghost:focus-visible { outline: 2px solid var(--color-rose-strong); outline-offset: 2px; }
 .landing-btn-ghost:hover { background: color-mix(in srgb, var(--color-beige) 45%, transparent); }
 .landing-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-rose-strong); font-weight: 500; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .landing-btn { transition: none; } .landing-btn-primary:hover { transform: none; } }
@@ -93,7 +96,7 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
   .landing-nav { flex-wrap: nowrap; gap: 8px; }
   .landing-nav-tools { display: contents; }
   .landing-pill-header, .landing-nav-start { display: none; }
-  .landing-nav .landing-btn-ghost { padding: 0 8px; }
+  .landing-nav .landing-btn-ghost { padding: 0 20px; }
   .landing-btn { padding: 0 16px; }
   .landing-hero, .landing-section { padding-left: 16px; padding-right: 16px; }
   .landing-final { margin: 0 16px 48px; }
