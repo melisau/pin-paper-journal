@@ -32,20 +32,20 @@
 @media(max-width:480px){.new-journal-actions{gap:12px}.new-journal-actions button{flex:1 1 0;padding:12px 16px}}
 
 /* Compact library header: shelf stays above the fold; actions form one calm toolbar. */
-.library-screen .library-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 16px); flex-wrap: wrap; text-align: left; max-width: 1200px; margin: 0 auto; }
+.library-screen .library-bar { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 1200px; margin: 0 auto; }
+.library-screen .library-bar > .language-switcher { margin: 0 0 6px; }
 .library-screen .library-title { min-width: 0; }
 .library-screen .library-title .eyebrow { display: block; font-size: var(--text-xs); letter-spacing: .14em; }
-.library-screen .library-bar h1 { margin: 2px 0 2px; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.1; letter-spacing: -.02em; }
+.library-screen .library-bar h1 { margin: 2px 0 2px; font-size: clamp(34px, 4vw, 52px); line-height: 1.05; letter-spacing: -.02em; }
 .library-screen .library-bar p { margin: 0; font-size: 15px; }
-.library-screen .library-toolbar { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; justify-content: flex-end; }
+.library-screen .library-toolbar { display: flex; justify-content: center; margin-top: 6px; }
 .library-screen .library-toolbar > .language-switcher { margin: 0; }
 .library-screen .backup-actions { margin: 0; display: flex; flex-wrap: nowrap; gap: 6px; max-width: none; width: auto; }
 .library-screen .backup-actions button,
 .library-screen .backup-actions label { flex-direction: row; width: auto; min-width: 0; min-height: 40px; height: 40px; padding: 0 14px; gap: 8px; white-space: nowrap; border-radius: var(--radius-pill); box-sizing: border-box; }
 .library-screen .backup-action-text { font-size: 14px; line-height: 1; font-weight: 600; }
-.library-screen .backup-signout { border-color: transparent; background: transparent; }
+.library-screen .backup-signout { }
 @media (max-width: 650px) {
-  .library-screen .library-bar { flex-direction: column; align-items: center; text-align: center; gap: 10px; }
   .library-screen .library-toolbar { justify-content: center; }
   .library-screen .backup-actions { display: flex; width: auto; gap: 6px; }
   .library-screen .backup-actions button,
@@ -58,7 +58,7 @@
 .library-screen .library-footer .storage-usage { margin: 0; }
 .library-screen .library-footer .library-account-links { margin: 0; }
 .library-screen .library-hint { margin-top: 18px; }
-.library-screen .library-notice { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; margin: 0; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.library-screen .library-notice { position: fixed; top: 16px; right: 16px; left: auto; transform: none; width: max-content; z-index: 40; margin: 0; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
 @media (min-width: 1051px) {
   .library-screen { display: flex; flex-direction: column; justify-content: center; padding-top: clamp(16px, 3vh, 32px); padding-bottom: clamp(16px, 3vh, 32px); }
   .library-screen .library-bar { width: 100%; }
@@ -70,3 +70,4 @@
   .library-screen .backup-actions label { padding: 0 10px; gap: 5px; }
   .library-screen .backup-action-text { font-size: 12.5px; }
 }
+@media (max-width: 650px) { .library-screen .library-notice { top: auto; bottom: 14px; right: auto; left: 50%; transform: translateX(-50%); } }
