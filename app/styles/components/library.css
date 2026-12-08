@@ -1,20 +1,6 @@
 /* Library chrome: one control height, readable labels, no orphaned button on phones. */
-.library-screen .backup-actions { gap: var(--space-1); }
-.library-screen .backup-actions button,
-.library-screen .backup-actions label {
-  min-height: var(--control-lg);
-  border-radius: var(--radius-pill);
-  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
-}
-.library-screen .backup-action-text { font-size: var(--text-xs); line-height: 14px; }
 .library-screen .backup-actions button:focus-visible,
 .library-screen .backup-actions label:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
-@media (max-width: 650px) {
-  .library-screen .backup-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(360px, 100%); }
-  .library-screen .backup-actions button,
-  .library-screen .backup-actions label { flex-direction: column; gap: 2px; padding: var(--space-1) var(--space-0-5); border-radius: var(--radius-card); }
-  .library-screen .backup-action-text { font-size: 11px; }
-}
 
 .library-account-links { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
 .library-account-links a { color: inherit; text-decoration: underline; }
