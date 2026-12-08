@@ -123,19 +123,15 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 /* Several waypoints over one page scroll: the charm notebooks sway, tilt and drift, so every few screens they visibly move. */
 @keyframes landing-float-left {
   0% { transform: translate(0, 0) rotate(-8deg); }
-  20% { transform: translate(60px, 14vh) rotate(8deg); }
-  40% { transform: translate(-20px, 30vh) rotate(-14deg); }
-  60% { transform: translate(70px, 46vh) rotate(12deg); }
-  80% { transform: translate(-10px, 58vh) rotate(-10deg); }
-  100% { transform: translate(40px, 66vh) rotate(16deg); }
+  35% { transform: translate(24px, 18vh) rotate(2deg); }
+  70% { transform: translate(-6px, 36vh) rotate(-10deg); }
+  100% { transform: translate(14px, 48vh) rotate(8deg); }
 }
 @keyframes landing-float-right {
   0% { transform: translate(0, 0) rotate(7deg); }
-  20% { transform: translate(-60px, -10vh) rotate(-10deg); }
-  40% { transform: translate(20px, -22vh) rotate(14deg); }
-  60% { transform: translate(-70px, -34vh) rotate(-14deg); }
-  80% { transform: translate(10px, -40vh) rotate(12deg); }
-  100% { transform: translate(-40px, -46vh) rotate(-18deg); }
+  35% { transform: translate(14px, -14vh) rotate(-3deg); }
+  70% { transform: translate(4px, -26vh) rotate(9deg); }
+  100% { transform: translate(0, -34vh) rotate(-12deg); }
 }
 
 .landing-interlude { display: none; }
@@ -148,13 +144,16 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 @media (max-width: 1499px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .landing-interlude img { animation: landing-interlude linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-    .landing-interlude-left img { --dx: -160px; --tilt: -12deg; }
-    .landing-interlude-right img { --dx: 160px; --tilt: 12deg; }
+    .landing-interlude-left img { --dx: -120px; --tilt: -10deg; }
+    .landing-interlude-right img { --dx: 120px; --tilt: 10deg; }
   }
 }
 @keyframes landing-interlude {
-  0% { opacity: 0; transform: translate(var(--dx), 40px) rotate(calc(var(--tilt) * 4)) scale(.6); }
-  35%, 65% { opacity: 1; transform: translate(0, 0) rotate(var(--tilt)) scale(1.12); }
-  100% { opacity: 0; transform: translate(var(--dx), -40px) rotate(calc(var(--tilt) * -3)) scale(.6); }
+  0% { opacity: 0; transform: translate(var(--dx), 16px) rotate(calc(var(--tilt) * 3)) scale(.75); }
+  40%, 60% { opacity: 1; transform: translate(0, 0) rotate(var(--tilt)) scale(1.04); }
+  100% { opacity: 0; transform: translate(var(--dx), -16px) rotate(calc(var(--tilt) * -2)) scale(.75); }
 }
 
+
+/* Header stays visible while scrolling. */
+.landing > header.landing-nav { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--color-ivory) 90%, transparent); backdrop-filter: blur(10px); }
