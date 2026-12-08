@@ -12,6 +12,8 @@ export function proxy(request: NextRequest) {
   );
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  // The root layout needs the path to give the Turkish landing page lang="tr" and to skip the language bootstrap there.
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
   requestHeaders.set("Content-Security-Policy", policy);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });

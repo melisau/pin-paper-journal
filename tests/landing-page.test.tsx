@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LandingPage from "@/components/landing/landing-page";
 import AuthForm from "@/components/auth-form";
-import { loadDictionary, translate } from "@/lib/i18n";
+import { LANDING } from "@/lib/landing-content";
+import { landingMetadata } from "@/lib/landing-metadata";
 
 const mocks = vi.hoisted(() => ({
   claims: vi.fn(),
@@ -18,69 +19,88 @@ vi.mock("@/lib/key-vault", () => ({
 beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); });
 
 describe("landing page", () => {
-  it("introduces the product and links to sign up and sign in", () => {
+  it("has one h1, section headings, and links to sign up and sign in", () => {
     render(<LandingPage />);
-    expect(screen.getByRole("heading", { level: 1, name: "Your journal, on paper again" })).toBeInTheDocument();
-    for (const link of screen.getAllByRole("link", { name: "Sign up free" })) expect(link).toHaveAttribute("href", "/login?mode=signup");
-    for (const link of screen.getAllByRole("link", { name: "Sign in" })) expect(link).toHaveAttribute("href", "/login");
-    expect(screen.getAllByRole("heading", { level: 3 }).length).toBeGreaterThanOrEqual(6);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your little corner, full of memories");
+    expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThanOrEqual(5);
+    for (const link of screen.getAllByRole("link", { name: "Start for free" })) expect(link).toHaveAttribute("href", "/login?mode=signup");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+    expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(3);
+    for (const img of screen.getAllByRole("img")) expect(img).toHaveAttribute("alt", expect.stringMatching(/\S/));
   });
 
-  it("shows Google Play as coming soon until a store URL is configured", () => {
+  it("renders the Turkish copy on /tr without any client dictionary", () => {
+    render(<LandingPage lang="tr" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Küçük köşen, anılarınla dolu");
+    expect(screen.getAllByRole("link", { name: "Ücretsiz başla" }).length).toBeGreaterThan(1);
+    expect(screen.getByRole("link", { name: "Giriş yap" })).toBeInTheDocument();
+    expect(screen.getByText("Verilerimi kim okuyabilir?")).toBeInTheDocument();
+  });
+
+  it("links the two languages and marks the current one", () => {
+    render(<LandingPage lang="tr" />);
+    expect(screen.getByRole("link", { name: "TR" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "EN" })).toHaveAttribute("href", "/");
+  });
+
+  it("embeds SoftwareApplication, Organization and FAQPage JSON-LD", () => {
+    const { container } = render(<LandingPage />);
+    const data = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(data.map((d: { "@type": string }) => d["@type"]).sort()).toEqual(["FAQPage", "Organization", "SoftwareApplication"]);
+    expect(data.find((d: { "@type": string }) => d["@type"] === "FAQPage").mainEntity).toHaveLength(LANDING.en.faq.items.length);
+  });
+
+  it("shows Google Play as coming soon until a secure store URL is configured", () => {
     const { unmount } = render(<LandingPage />);
-    expect(screen.getAllByText("Coming soon on Google Play").length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: "Get it on Google Play" })).toBeNull();
+    expect(screen.getByText("Coming soon on Google Play")).toBeInTheDocument();
     unmount();
-    render(<LandingPage playStoreUrl="https://play.google.com/store/apps/details?id=com.scraply.app" />);
-    expect(screen.getAllByRole("link", { name: "Get it on Google Play" })[0]).toHaveAttribute("href", expect.stringContaining("com.scraply.app"));
-  });
-
-  it("never links an insecure or script store URL", () => {
-    render(<LandingPage playStoreUrl="javascript:alert(1)" />);
+    const { unmount: again } = render(<LandingPage playStoreUrl="javascript:alert(1)" />);
     expect(screen.queryByRole("link", { name: "Get it on Google Play" })).toBeNull();
-  });
-
-  it("switches to Turkish", async () => {
-    render(<LandingPage />);
-    act(() => { fireEvent.click(screen.getByRole("button", { name: "TR" })); });
-    expect(await screen.findByRole("heading", { level: 1, name: "Defterin yeniden kâğıtta" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Ücretsiz kaydol" }).length).toBeGreaterThan(0);
-  });
-
-  it("has Turkish copy for every landing string", async () => {
-    const source = (await import("node:fs")).readFileSync("components/landing/landing-page.tsx", "utf8");
-    const strings = [...source.matchAll(/(?:title|body): "([^"]+)"/g)].map(m => m[1]);
-    expect(strings.length).toBeGreaterThanOrEqual(18);
-    await loadDictionary("tr");
-    for (const s of strings) expect(translate("tr", s), s).not.toBe(s);
+    again();
+    render(<LandingPage playStoreUrl="https://play.google.com/store/apps/details?id=com.scraply.app" />);
+    expect(screen.getByRole("link", { name: "Get it on Google Play" })).toHaveAttribute("href", expect.stringContaining("com.scraply.app"));
   });
 });
 
-describe("home route", () => {
+describe("landing metadata", () => {
+  it.each(["en", "tr"] as const)("keeps %s title and description within search limits and links both languages", lang => {
+    const meta = landingMetadata(lang);
+    const title = (meta.title as { absolute: string }).absolute;
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(String(meta.description).length).toBeLessThanOrEqual(155);
+    expect(meta.alternates?.canonical).toBe(lang === "tr" ? "/tr" : "/");
+    expect(meta.alternates?.languages).toEqual({ en: "/", tr: "/tr", "x-default": "/" });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
+  });
+});
+
+describe("home routes", () => {
+  async function renderRoute(lang: "en" | "tr", params: Record<string, string> = {}) {
+    const { default: LandingRoute } = await import("@/components/landing/landing-route");
+    render(await LandingRoute({ lang, searchParams: Promise.resolve(params) }));
+  }
+
   it("shows the landing page to a signed-out visitor", async () => {
     mocks.claims.mockResolvedValue({ data: null, error: { name: "AuthSessionMissingError" } });
-    const { default: HomePage } = await import("@/app/page");
-    render(await HomePage({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your journal, on paper again");
+    await renderRoute("en");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your little corner, full of memories");
   });
 
   it("sends a signed-in visitor to the journal", async () => {
     mocks.claims.mockResolvedValue({ data: { claims: { sub: "user-1" } }, error: null });
-    const { default: HomePage } = await import("@/app/page");
-    await expect(HomePage({ searchParams: Promise.resolve({}) })).rejects.toMatchObject({ digest: "NEXT_REDIRECT;/journal" });
+    await expect(renderRoute("tr")).rejects.toMatchObject({ digest: "NEXT_REDIRECT;/journal" });
   });
 
   it("keeps the sign-in form for redirects from protected routes", async () => {
-    const { default: HomePage } = await import("@/app/page");
-    render(await HomePage({ searchParams: Promise.resolve({ auth: "session" }) }));
+    await renderRoute("en", { auth: "session" });
     expect(screen.getByText(/couldn't verify your sign-in/i)).toBeInTheDocument();
     expect(mocks.claims).not.toHaveBeenCalled();
   });
 
   it("falls back to the landing page when the session check fails", async () => {
     mocks.claims.mockRejectedValue(new Error("network"));
-    const { default: HomePage } = await import("@/app/page");
-    render(await HomePage({ searchParams: Promise.resolve({}) }));
+    await renderRoute("en");
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 
