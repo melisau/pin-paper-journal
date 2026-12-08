@@ -8,7 +8,7 @@ export function LibraryHero({ showCreate, createDisabled, onCreate }: { showCrea
   const { t } = useLanguage();
   return <section className="lib-hero" aria-labelledby="lib-title">
     <p className="lib-badge"><Sparkles aria-hidden="true"/>{t("Personal digital memory journal")}</p>
-    <h1 id="lib-title">{t("Your little corner")}<br/>{t("of memories")}</h1>
+    <h1 id="lib-title">{t("Your little corner")} {t("of memories")}</h1>
     <p className="lib-lead">{t("Thoughts, photos and little joys — all in one place.")}</p>
     {showCreate && <button type="button" className="lib-primary" onClick={onCreate} disabled={createDisabled}><Plus aria-hidden="true"/>{t("Create new journal")}</button>}
   </section>;

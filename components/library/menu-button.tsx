@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 
 export type MenuItem = { key: string; label: string; icon?: ReactNode; href?: string; danger?: boolean; separatorBefore?: boolean; onSelect?: () => void };
@@ -16,7 +16,18 @@ export function MenuButton({ label, trigger, items, className = "", align = "rig
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  const list = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState(align);
+  const flipped = useRef(false);
   const close = (restoreFocus: boolean) => { setOpen(false); if (restoreFocus) button.current?.focus(); };
+
+  // Keep the menu on screen: if it spills over one viewport edge, open it towards the other side once.
+  useLayoutEffect(() => {
+    if (!open || flipped.current || !list.current) return;
+    const rect = list.current.getBoundingClientRect();
+    if (rect.left < 8 && side === "right") { flipped.current = true; setSide("left"); }
+    else if (rect.right > window.innerWidth - 8 && side === "left") { flipped.current = true; setSide("right"); }
+  }, [open, side]);
 
   useEffect(() => {
     if (!open) return;
@@ -39,8 +50,8 @@ export function MenuButton({ label, trigger, items, className = "", align = "rig
   };
 
   return <div className={`lib-menu ${className}`} ref={root} onKeyDown={onKeyDown}>
-    <button ref={button} type="button" className={triggerClassName} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => setOpen(current => !current)}>{trigger}</button>
-    {open && <div id={menuId} role="menu" aria-label={label} className={`lib-menu-list lib-menu-${align}`}>
+    <button ref={button} type="button" className={triggerClassName} aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => { flipped.current = false; setSide(align); setOpen(current => !current); }}>{trigger}</button>
+    {open && <div id={menuId} ref={list} role="menu" aria-label={label} className={`lib-menu-list lib-menu-${side}`}>
       {items.map(item => {
         const body = <>{item.icon}<span>{item.label}</span></>;
         const common = { role: "menuitem", tabIndex: -1, className: `lib-menu-item${item.danger ? " is-danger" : ""}${item.separatorBefore ? " has-separator" : ""}` };

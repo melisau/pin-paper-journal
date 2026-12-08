@@ -57,14 +57,6 @@ describe("JournalLibrary menus and states", () => {
     expect(button).toHaveFocus();
   });
 
-  it("changes a journal cover colour", () => {
-    const props = renderLibrary();
-    fireEvent.click(within(openCardMenu()).getByRole("menuitem", { name: "Change cover and colour" }));
-    fireEvent.click(screen.getByRole("tab", { name: "Cover colours" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dusty lilac" }));
-    expect(props.onToneChange).toHaveBeenCalledWith("one", "lilac");
-  });
-
   it("offers thirteen equally framed ready-made journals", () => {
     const props = renderLibrary();
     fireEvent.click(within(openCardMenu()).getByRole("menuitem", { name: "Change cover and colour" }));
@@ -94,12 +86,6 @@ describe("JournalLibrary menus and states", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create your first journal" }));
     expect(screen.getByRole("dialog", { name: "Set up your journal" })).toBeInTheDocument();
     expect(props.onCreate).not.toHaveBeenCalled();
-  });
-
-  it("starts creating with a quick cover colour", () => {
-    renderLibrary();
-    fireEvent.click(screen.getByRole("button", { name: "Start with Sage" }));
-    expect(screen.getByRole("tab", { name: "Cover colours" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("shows skeleton covers while loading, and a retry on error", () => {

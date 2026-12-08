@@ -1,8 +1,8 @@
 "use client";
 
 import "@/app/styles/components/account.css";
+import { AuthBrand } from "@/components/auth-brand";
 
-import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -48,7 +48,7 @@ export function RecoveryCodeSettings({ signedIn, onClose }: { signedIn: boolean;
 
   const content = <>
       {!onClose && <LanguageSwitcher/>}
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+      <AuthBrand/>
       <p className="auth-kicker">{t("Account")}</p>
       {result ? <>
         <p className="auth-copy" role="status">{t("Your new recovery code is ready. The old code no longer works.")}</p>

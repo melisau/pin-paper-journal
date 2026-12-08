@@ -1,8 +1,8 @@
 "use client";
 
 import "@/app/styles/components/account.css";
+import { AuthBrand } from "@/components/auth-brand";
 
-import Image from "next/image";
 import Link from "next/link";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
 
@@ -64,7 +64,7 @@ export function PrivacyPage() {
   return <main className="auth-screen">
     <article className="auth-paper privacy-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+      <AuthBrand/>
       <p className="privacy-draft" role="note">{copy.draft}</p>
       <h1>{copy.title}</h1>
       <p className="auth-kicker">{copy.updated}</p>

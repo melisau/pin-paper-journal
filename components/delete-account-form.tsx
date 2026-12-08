@@ -1,8 +1,8 @@
 "use client";
 
 import "@/app/styles/components/account.css";
+import { AuthBrand } from "@/components/auth-brand";
 
-import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -41,7 +41,7 @@ export function DeleteAccountForm({ signedIn }: { signedIn: boolean }) {
   return <main className="auth-screen">
     <section className="auth-paper delete-account-page">
       <LanguageSwitcher/>
-      <div className="auth-mark"><Image src="/brand/pin-paper-icon.png" alt="" width={24} height={24} /><span>SCRAPLY</span></div>
+      <AuthBrand/>
       <p className="auth-kicker">{t("Account")}</p>
       <h1>{t("Delete your account")}</h1>
       {done ? <>

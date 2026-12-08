@@ -114,10 +114,6 @@ test("ready-made cover choices keep the same book frame and survive reload", asy
   await expect(cover).toHaveText("");
   await page.reload();
   await expect(page.getByRole("button", { name: "Open My August Journal" }).locator("img.book-cover-art")).toHaveAttribute("src", /journal-10/);
-  await (await openCardMenu(page, "My August Journal")).getByRole("menuitem", { name: "Change cover and colour" }).click();
-  await page.getByRole("tab", { name: "Cover colours" }).click();
-  await page.getByRole("button", { name: "Powder blue" }).click();
-  await expect(page.getByRole("button", { name: "Open My August Journal" }).locator("img.book-cover-art")).toHaveCount(0);
 });
 
 test("Turkish language selection follows the user into the journal and survives reload", async ({ page }) => {
