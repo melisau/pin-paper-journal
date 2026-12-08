@@ -45,7 +45,7 @@ main, .auth-screen, .error-screen {
 }
 .eyebrow, .hint, .auth-copy, .auth-kicker, .auth-security, .header-note { color: var(--muted-foreground); }
 .eyebrow, .auth-mark { color: var(--primary); font-family: var(--brand-ui); }
-.auth-paper, .error-paper, .tool-drawer, .page-finder, .migration-card, .recovery-card {
+.auth-paper, .error-paper, .tool-drawer, .page-finder, .migration-card {
   background: var(--card); color: var(--foreground); border-color: var(--border);
   box-shadow: 0 12px 32px var(--chrome-shadow);
 }
@@ -56,7 +56,7 @@ main, .auth-screen, .error-screen {
 }
 .auth-paper input:focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring), transparent 80%); }
 .auth-paper form .security-mode, .auth-link, .auth-switch, .toolbox p, .tool-drawer h2, .tool-drawer label, .drawer-close, .clear-button { color: var(--muted-foreground); }
-.auth-submit, .recovery-card button {
+.auth-submit {
   background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-family: var(--brand-ui);
 }
 .auth-message, .library-notice, .migration-card { background: var(--card); color: var(--foreground); border-color: var(--border); }

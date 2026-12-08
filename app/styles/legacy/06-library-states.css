@@ -1,19 +1,7 @@
 /* Journal shelf empty state and encrypted cover palette */
 .library-notice{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:90%;margin:24px auto -3vh;padding:8px 13px;border:1px solid #d4c3ae;border-radius:999px;background:#fffaf2cc;color:#79695d;font:italic 12px Georgia;box-shadow:0 5px 16px #49382d16}
 .library-notice svg{width:14px;color:#a37c64}
-.book-palette{position:absolute;left:50%;bottom:-86px;z-index:5;display:grid;grid-template-columns:repeat(3,30px);gap:7px;transform:translateX(-50%);padding:9px;border:1px solid #cab9a9;border-radius:14px;background:#fffaf4;box-shadow:0 8px 20px #49382d38}
-.book-palette:before{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;border-left:1px solid #cab9a9;border-top:1px solid #cab9a9;background:#fffaf4;transform:translateX(-50%) rotate(45deg)}
-.book-palette button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:2px solid #fff;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px #8c796955}
-.book-palette button.selected{box-shadow:0 0 0 2px #625247}
-.book-palette button.rose{background:#cda6a0}
-.book-palette button.sage{background:#a8b6a1}
-.book-palette button.blue{background:#9fb2c1}
-.book-palette button.butter{background:#d8bd78}
-.book-palette button.lilac{background:#b6a4c2}
-.book-palette button.kraft{background:#b99b74}
-.book-palette svg{width:14px;color:#fff;filter:drop-shadow(0 1px 1px #44352b66)}
 @media(max-width:650px){
-  .book-palette{bottom:-88px}
 }
 @keyframes library-edit-in{
   from{transform:translateY(4px);opacity:.82}
