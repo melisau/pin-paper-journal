@@ -537,7 +537,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     window.setTimeout(() => {
       loadPage(next[i], i);
       setTurning("");
-    }, 500);
+    }, 360);
   };
   const selectPage = (i: number) => {
     if (i === pageIndex || !pages[i]) return;

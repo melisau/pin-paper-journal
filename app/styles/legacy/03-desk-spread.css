@@ -179,10 +179,10 @@
 }
 /* A desktop spread behaves like a real bound notebook: the resting leaf stays in place while only the leaf being turned crosses the centre fold. */
 .book-spread.spread-turn-next,.book-spread.spread-turn-prev{animation:none;pointer-events:none}
-.book-spread.spread-turn-next .side-right{z-index:20;transform-origin:left center!important;animation:leaf-close-left .5s cubic-bezier(.45,.05,.4,1)!important;backface-visibility:visible}
-.book-spread.spread-turn-prev .side-left{z-index:20;transform-origin:right center!important;animation:leaf-close-right .5s cubic-bezier(.45,.05,.4,1)!important;backface-visibility:visible}
+.book-spread.spread-turn-next .side-right{z-index:20;transform-origin:left center!important;animation:leaf-close-left .36s cubic-bezier(.45,.05,.4,1)!important;backface-visibility:visible}
+.book-spread.spread-turn-prev .side-left{z-index:20;transform-origin:right center!important;animation:leaf-close-right .36s cubic-bezier(.45,.05,.4,1)!important;backface-visibility:visible}
 /* The leaf swings fully over the fold (next: right to left, previous: left to right); its writing fades as it passes upright so its back reads as blank paper. */
-.book-spread.spread-turn-next .side-right>*,.book-spread.spread-turn-prev .side-left>*{animation:leaf-content-fade .5s linear forwards}
+.book-spread.spread-turn-next .side-right>*,.book-spread.spread-turn-prev .side-left>*{animation:leaf-content-fade .36s linear forwards}
 @keyframes leaf-content-fade{0%,40%{opacity:1}55%,100%{opacity:0}}
 @keyframes leaf-close-left{
   0%{transform:perspective(1800px) rotateY(0);filter:brightness(1)}
