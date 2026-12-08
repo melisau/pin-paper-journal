@@ -121,14 +121,13 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
   const selectedBook = books.find(book => book.id === paletteId);
 
   return <main className={`library-screen ${libraryEditing ? "editing-library" : ""}`}>
-    <div className="library-copy"><LanguageSwitcher/><span className="eyebrow">SCRAPLY</span><h1>{t("Your little corner")}<br/>{t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p>
-      <div className="backup-actions"><button onClick={onExport} aria-label={t("Export backup")}><Download/><span className="backup-action-text"><span>{language === "tr" ? "Yedeği" : "Export"}</span><span>{language === "tr" ? "dışa aktar" : "backup"}</span></span></button><label aria-label={t("Import backup")}><Upload/><span className="backup-action-text"><span>{language === "tr" ? "Yedeği" : "Import"}</span><span>{language === "tr" ? "içe aktar" : "backup"}</span></span><input type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0]; if(file)onImport(file); event.target.value=""; }}/></label>{books.length > 0 && <button className={libraryEditing ? "active" : ""} onClick={toggleLibraryEditing} aria-label={t(libraryEditing ? "Done" : "Edit library")}>{libraryEditing ? <Check/> : <Settings2/>}<span className="backup-action-text">{libraryEditing ? t("Done") : <><span>{language === "tr" ? "Kütüphaneyi" : "Edit"}</span><span>{language === "tr" ? "düzenle" : "library"}</span></>}</span></button>}{onSignOut&&<button onClick={onSignOut} disabled={busy}><LogOut/> {t("Sign out")}</button>}</div>
-    </div>
-    {storageUsage && <section className="storage-usage" aria-label={t("Encrypted photo storage usage")}>
-      <div><strong>{t("Encrypted storage")}</strong><span>{formatStorage(storageUsage.usedBytes)} {t("of")} {formatStorage(storageUsage.quotaBytes)}</span></div>
-      <progress value={storageUsage.usedBytes} max={storageUsage.quotaBytes}/>
-    </section>}
-    {onSignOut && <p className="library-account-links"><button type="button" onClick={() => setRecoveryPanelOpen(true)}>{t("Recovery code")}</button> · <Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
+    <header className="library-copy library-bar">
+      <div className="library-title"><span className="eyebrow">SCRAPLY</span><h1>{t("Your little corner")} {t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p></div>
+      <div className="library-toolbar" role="toolbar" aria-label={t("Library actions")}>
+        <LanguageSwitcher/>
+        <div className="backup-actions"><button onClick={onExport} aria-label={t("Export backup")}><Download/><span className="backup-action-text">{language === "tr" ? "Dışa aktar" : "Export"}</span></button><label aria-label={t("Import backup")}><Upload/><span className="backup-action-text">{language === "tr" ? "İçe aktar" : "Import"}</span><input type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0]; if(file)onImport(file); event.target.value=""; }}/></label>{books.length > 0 && <button className={libraryEditing ? "active" : ""} onClick={toggleLibraryEditing} aria-label={t(libraryEditing ? "Done" : "Edit library")}>{libraryEditing ? <Check/> : <Settings2/>}<span className="backup-action-text">{libraryEditing ? t("Done") : language === "tr" ? "Düzenle" : "Edit"}</span></button>}{onSignOut&&<button className="backup-signout" onClick={onSignOut} disabled={busy} aria-label={t("Sign out")} title={t("Sign out")}><LogOut/><span className="backup-action-text">{t("Sign out")}</span></button>}</div>
+      </div>
+    </header>
     {onSignOut && <RecoveryReminder key={String(recoveryPanelOpen)} onCreate={() => setRecoveryPanelOpen(true)}/>}
     {onSignOut && recoveryPanelOpen && <RecoveryCodeSettings signedIn onClose={() => { setRecoveryPanelOpen(false); history.replaceState(null, "", location.pathname); }}/>}
     {localMigrationCount > 0 && <section className="migration-card">
@@ -174,6 +173,13 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
       </div>
       {shelfScroll.right && <button className="shelf-scroll-button shelf-scroll-right" onClick={() => scrollShelf(1)} aria-label={t("Scroll journals right")}><ChevronRight/></button>}
     </div><div className="wood-shelf"/></div><p className="library-hint">{t("Choose a journal to begin")}</p>
+    <footer className="library-footer">
+    {storageUsage && <section className="storage-usage" aria-label={t("Encrypted photo storage usage")}>
+      <div><strong>{t("Encrypted storage")}</strong><span>{formatStorage(storageUsage.usedBytes)} {t("of")} {formatStorage(storageUsage.quotaBytes)}</span></div>
+      <progress value={storageUsage.usedBytes} max={storageUsage.quotaBytes}/>
+    </section>}
+    {onSignOut && <p className="library-account-links"><button type="button" onClick={() => setRecoveryPanelOpen(true)}>{t("Recovery code")}</button> · <Link href="/account/delete">{t("Delete your account")}</Link> · <Link href="/privacy">{t("Privacy policy")}</Link></p>}
+    </footer>
     {createOpen && <div className="appearance-backdrop" onClick={() => setCreateOpen(false)}>
       <DialogSection className="appearance-picker new-journal-dialog" onClose={() => setCreateOpen(false)} aria-label={t("Set up your journal")} onClick={event => event.stopPropagation()}>
         <form onSubmit={event => { event.preventDefault(); submitCreate(); }}>

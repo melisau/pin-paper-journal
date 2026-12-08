@@ -152,10 +152,10 @@ test("Turkish language selection follows the user into the journal and survives 
   await page.getByRole("button", { name: "TR" }).click();
   await expect(page.getByRole("heading", { name: /Küçük köşen/ })).toBeVisible();
   const actionLabels = await page.locator(".backup-action-text").evaluateAll(elements => elements.slice(0, 3).map(element => {
-    const lines = Array.from(element.children).map(child => child.getBoundingClientRect());
-    return { separated: lines.length === 2 && lines[1].top >= lines[0].bottom - 1, inside: element.getBoundingClientRect().width <= element.closest("button, label")!.getBoundingClientRect().width };
+    const box = element.getBoundingClientRect(), outer = element.closest("button, label")!.getBoundingClientRect();
+    return { oneLine: box.height < 20, inside: box.left >= outer.left && box.right <= outer.right + 0.5, fitsViewport: outer.right <= window.innerWidth };
   }));
-  expect(actionLabels.every(label => label.separated && label.inside)).toBe(true);
+  expect(actionLabels.every(label => label.oneLine && label.inside && label.fitsViewport)).toBe(true);
   await page.getByRole("button", { name: "Aç Ağustos Defterim" }).click();
   await expect(page.getByRole("button", { name: "Yeni sayfa" })).toBeVisible();
   const turkishPageLabel = await page.locator(".page-label-details summary span").evaluate(element => ({ text: element.textContent, fits: element.scrollWidth <= element.clientWidth }));
