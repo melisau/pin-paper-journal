@@ -135,7 +135,7 @@ export const turkish: Record<string, string> = {
   "Your little corner": "Küçük köşen", "of memories": "anılarınla dolu",
   "Thoughts, photos and little joys — all in one place.": "Düşünceler, fotoğraflar ve küçük mutluluklar — hepsi bir arada.",
   "Export backup": "Yedeği dışa aktar", "Import backup": "Yedeği içe aktar", "Done": "Bitti", "Edit library": "Kütüphaneyi düzenle", "Sign out": "Çıkış yap",
-  "Encrypted storage": "Şifreli depolama", "Encrypted photo storage usage": "Şifreli fotoğraf depolama kullanımı", "of": "/",
+  "Library actions": "Kütüphane işlemleri", "Encrypted storage": "Şifreli depolama", "Encrypted photo storage usage": "Şifreli fotoğraf depolama kullanımı", "of": "/",
   "Bring your local journals with you": "Yerel defterlerini yanında getir",
   "Encrypting & moving…": "Şifreleniyor ve taşınıyor…", "Back up & move to cloud": "Yedekle ve buluta taşı",
   "Backup password": "Yedek parolası", "Confirm backup password": "Yedek parolasını doğrula", "You will need this password to restore the downloaded backup.": "İndirilen yedeği geri yüklemek için bu parola gerekecek.",
