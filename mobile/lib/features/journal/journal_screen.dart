@@ -11,6 +11,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import '../../data/page_templates.dart';
 import '../../state/journal_controller.dart';
 import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
@@ -31,10 +32,17 @@ Future<void> Function(Uint8List png, String name, String text) sharePageImage = 
   ));
 };
 
+/// What the journal does right after it opens (library quick actions).
+enum JournalStart { write, photo, sticker, vision }
+
 class JournalScreen extends StatefulWidget {
-  const JournalScreen({super.key, required this.book});
+  const JournalScreen({super.key, required this.book, this.startPageId, this.start});
 
   final Book book;
+
+  /// Opens on this page instead of the first one, when it still exists.
+  final String? startPageId;
+  final JournalStart? start;
 
   @override
   State<JournalScreen> createState() => _JournalScreenState();
@@ -51,11 +59,44 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   final _noteField = TextEditingController();
   final _captureKey = GlobalKey();
   late final DrawingSession _pen;
+  bool _startApplied = false;
+
+  /// Runs once, when the pages are first available.
+  void _applyStart() {
+    if (_startApplied || _journal.saveState == SaveState.loading || _journal.pages.isEmpty) return;
+    _startApplied = true;
+    var at = _journal.pages.indexWhere((p) => p.id == widget.startPageId);
+    if (widget.start == JournalStart.vision) {
+      at = _journal.pages.indexWhere((p) => p.template == 'vision');
+      if (at < 0 && _journal.saveState != SaveState.conflict) {
+        at = _journal.addPage();
+        _journal.updatePage(at, (data) => applyTemplate(data, 'vision'));
+      }
+    }
+    if (at < 0 && widget.start != null) at = _journal.pages.length - 1;
+    if (at < 0) return;
+    setState(() => _index = at);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_pager.hasClients) _pager.jumpToPage(at);
+      switch (widget.start) {
+        case JournalStart.write:
+          _startWriting();
+        case JournalStart.photo:
+          _addPhoto();
+        case JournalStart.sticker:
+          _addSticker();
+        case JournalStart.vision || null:
+          break;
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     _journal = JournalController(session: SessionScope.read(context), book: widget.book)..open();
+    _journal.addListener(_applyStart);
     _pen = DrawingSession(
       read: () => _index < _journal.pages.length ? _journal.pages[_index].drawingData : null,
       write: (drawing) => _journal.updatePage(_index, (data) {

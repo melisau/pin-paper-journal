@@ -11,8 +11,13 @@ abstract final class AppConfig {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
-  /// Where confirmation emails send people back to (the web app's callback).
+  /// Where password-reset emails send people (the web app's callback).
   static const authRedirectUrl = String.fromEnvironment('AUTH_REDIRECT_URL');
+
+  /// Where sign-up confirmation emails send people back to: the app itself
+  /// (Android intent filter / iOS URL scheme). Must be in Supabase's
+  /// Redirect URLs.
+  static const appRedirectUrl = 'com.scraply.app://auth-callback';
 
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

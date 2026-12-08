@@ -28,11 +28,16 @@ class _JournalFormState extends State<_JournalForm> {
   late final _title = TextEditingController(text: widget.existing?.title ?? '');
   late final _label = TextEditingController(text: widget.existing?.label ?? '');
   late String? _cover = widget.existing?.cover ?? widget.initialCover;
+  // Start the cover strip scrolled to the selected cover (ice blue for new journals).
+  late final _coverScroll = ScrollController(
+    initialScrollOffset: (Book.covers.indexOf(_cover ?? '').clamp(0, Book.covers.length) * 104.0 - 100).clamp(0, double.infinity),
+  );
 
   @override
   void dispose() {
     _title.dispose();
     _label.dispose();
+    _coverScroll.dispose();
     super.dispose();
   }
 
@@ -83,6 +88,7 @@ class _JournalFormState extends State<_JournalForm> {
             SizedBox(
               height: 120,
               child: ListView.separated(
+                controller: _coverScroll,
                 scrollDirection: Axis.horizontal,
                 itemCount: Book.covers.length,
                 separatorBuilder: (_, _) => const SizedBox(width: Space.s1),
