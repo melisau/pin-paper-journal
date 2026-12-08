@@ -122,9 +122,9 @@ export function JournalLibrary({ books, busy = false, message, onCreate, onDelet
 
   return <main className={`library-screen ${libraryEditing ? "editing-library" : ""}`}>
     <header className="library-copy library-bar">
-      <div className="library-title"><span className="eyebrow">SCRAPLY</span><h1>{t("Your little corner")} {t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p></div>
+      <LanguageSwitcher/>
+      <div className="library-title"><span className="eyebrow">SCRAPLY</span><h1>{t("Your little corner")}<br/>{t("of memories")}</h1><p>{t("Thoughts, photos and little joys — all in one place.")}</p></div>
       <div className="library-toolbar" role="toolbar" aria-label={t("Library actions")}>
-        <LanguageSwitcher/>
         <div className="backup-actions"><button onClick={onExport} aria-label={t("Export backup")}><Download/><span className="backup-action-text">{language === "tr" ? "Dışa aktar" : "Export"}</span></button><label aria-label={t("Import backup")}><Upload/><span className="backup-action-text">{language === "tr" ? "İçe aktar" : "Import"}</span><input type="file" accept="application/json,.json" onChange={event => { const file=event.target.files?.[0]; if(file)onImport(file); event.target.value=""; }}/></label>{books.length > 0 && <button className={libraryEditing ? "active" : ""} onClick={toggleLibraryEditing} aria-label={t(libraryEditing ? "Done" : "Edit library")}>{libraryEditing ? <Check/> : <Settings2/>}<span className="backup-action-text">{libraryEditing ? t("Done") : language === "tr" ? "Düzenle" : "Edit"}</span></button>}{onSignOut&&<button className="backup-signout" onClick={onSignOut} disabled={busy} aria-label={t("Sign out")} title={t("Sign out")}><LogOut/><span className="backup-action-text">{t("Sign out")}</span></button>}</div>
       </div>
     </header>
