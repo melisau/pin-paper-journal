@@ -71,6 +71,11 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
         </div>
       </section>
 
+      <div className="landing-interlude landing-interlude-left" aria-hidden="true">
+        <Image src="/brand/decor-2.webp" alt="" width={582} height={640} sizes="110px" loading="lazy"/>
+      </div>
+
+
       <section className="landing-section" aria-labelledby="features-title">
         <h2 id="features-title">{c.features.title}</h2>
         <ul className="landing-grid">
@@ -88,6 +93,11 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
           {c.how.steps.map((step, i) => <li key={step.title}><span className="landing-step-number" aria-hidden="true">{i + 1}</span><h3>{step.title}</h3><p>{step.body}</p></li>)}
         </ol>
       </section>
+
+      <div className="landing-interlude landing-interlude-right" aria-hidden="true">
+        <Image src="/brand/decor-1.webp" alt="" width={394} height={640} sizes="110px" loading="lazy"/>
+      </div>
+
 
       <section className="landing-section landing-security" id="security" aria-labelledby="security-title">
         <KeyRound className="landing-icon landing-security-icon" aria-hidden="true"/>
