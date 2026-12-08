@@ -118,3 +118,15 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 }
 @keyframes landing-float-left { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(32vh) rotate(10deg); } }
 @keyframes landing-float-right { from { transform: translateY(0) rotate(7deg); } to { transform: translateY(-26vh) rotate(-11deg); } }
+
+/* Phones and tablets: charms peek in from the edges near the top and fade away on scroll (needs scroll-driven animation; otherwise hidden). */
+@media (max-width: 1499px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .landing-decor { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .landing-decor-item { position: absolute; height: auto; filter: drop-shadow(0 8px 10px #2b212040); animation: landing-peek linear both; animation-timeline: scroll(root block); animation-range: 0 70vh; }
+    .landing-decor-left { left: -30px; top: 69vh; width: 66px; --tilt: -10deg; --dx: -60px; }
+    .landing-decor-right { right: -24px; top: 56vh; width: 62px; --tilt: 9deg; --dx: 60px; }
+    .landing > :not(.landing-decor) { position: relative; z-index: 1; }
+  }
+}
+@keyframes landing-peek { from { opacity: .95; transform: translateX(0) rotate(var(--tilt)); } to { opacity: 0; transform: translateX(var(--dx)) rotate(var(--tilt)); } }
