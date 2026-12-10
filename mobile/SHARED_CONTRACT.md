@@ -78,11 +78,13 @@ All content is encrypted on the device. The server only sees ciphertext.
 ### 3.1 Recovery code: saving it, replacing it, losing it
 
 - **Save step.** Whenever a recovery code is created, the client shows it on
-  a save screen (web: copy, download `scraply-recovery-code.txt`, print;
-  mobile: copy). Continue stays disabled until the person ticks "I saved it"
-  and types the code's last four characters. Until then the client keeps
-  `pin-paper-recovery-unconfirmed:{userId}` (web localStorage, mobile shared
-  preferences) and the library shows a reminder that links to a new code.
+  a save screen (web: download `scraply-recovery-code.txt`, copy, print;
+  mobile: save/share the same file, copy). One save action enables "I saved
+  it"; nothing has to be typed or ticked. On first sign-in the person may
+  choose "Remind me later" instead. Until the code is confirmed the client
+  keeps `pin-paper-recovery-unconfirmed:{userId}` (web localStorage, mobile
+  shared preferences) and the library shows a gentle reminder that creates a
+  new code (with the password), since the skipped code is never shown again.
 - **New code (Settings).** Re-check the password with Supabase Auth, unwrap
   the master key from `wrapped_by_password` with it, write only a new
   `wrapped_by_recovery`. The old code stops working; journals are untouched.

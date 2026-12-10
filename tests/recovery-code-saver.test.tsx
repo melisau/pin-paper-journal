@@ -3,20 +3,27 @@ import { describe, expect, it, vi } from "vitest";
 import { RecoveryCodeSaver, recoveryCodeFileText } from "@/components/recovery-code-saver";
 
 describe("recovery code saver", () => {
-  it("keeps continue disabled until the box is ticked and the last four characters match", () => {
+  it("enables continue after one save action, with no typing", () => {
     const done = vi.fn();
+    vi.spyOn(window, "print").mockImplementation(() => undefined);
     render(<RecoveryCodeSaver code="abcdEFGH-_xyz9" onDone={done}/>);
     const next = screen.getByRole("button", { name: "I saved it — continue" });
     expect(next).toBeDisabled();
-    fireEvent.click(screen.getByLabelText(/somewhere safe/));
-    expect(next).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Type the last 4 characters of the code"), { target: { value: "XYZ9" } });
-    expect(screen.getByRole("alert")).toHaveTextContent("do not match");
-    expect(next).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Type the last 4 characters of the code"), { target: { value: "xyz9" } });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Print" }));
     expect(next).toBeEnabled();
     fireEvent.click(next);
     expect(done).toHaveBeenCalled();
+  });
+
+  it("offers \"Remind me later\" only when the caller allows skipping", () => {
+    const later = vi.fn();
+    const { rerender } = render(<RecoveryCodeSaver code="abcd" onDone={() => undefined}/>);
+    expect(screen.queryByRole("button", { name: "Remind me later" })).toBeNull();
+    rerender(<RecoveryCodeSaver code="abcd" onDone={() => undefined} onLater={later}/>);
+    fireEvent.click(screen.getByRole("button", { name: "Remind me later" }));
+    expect(later).toHaveBeenCalled();
   });
 
   it("copies the raw code without the display spaces", async () => {

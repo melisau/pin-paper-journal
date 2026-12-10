@@ -125,22 +125,33 @@ void main() {
     expect(session.recoveryUnconfirmed, isTrue);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  testWidgets('save step: continue needs the box and the last four characters', (tester) async {
+  testWidgets('save step: one share enables continue, no typing', (tester) async {
     final session = backend.session(generateEncryptionKey());
+    String? shared;
+    final previous = shareRecoveryCode;
+    shareRecoveryCode = (text) async => shared = text;
+    addTearDown(() => shareRecoveryCode = previous);
     await tester.pumpWidget(host(session, const RecoveryCodeScreen(code: 'abcdEFGHijklMNOP')));
     expect(find.text('abcd EFGH ijkl MNOP'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     FilledButton next() => tester.widget<FilledButton>(find.byKey(const ValueKey('recovery-continue')));
     expect(next().onPressed, isNull);
-    await tester.tap(find.byKey(const ValueKey('recovery-saved')));
+    await tester.tap(find.byKey(const ValueKey('recovery-share')));
     await tester.pump();
-    expect(next().onPressed, isNull);
-    await tester.enterText(find.byKey(const ValueKey('recovery-last-four')), 'mnop');
-    await tester.pump();
-    expect(find.text('Those characters do not match the end of the code.'), findsOneWidget);
-    expect(next().onPressed, isNull);
-    await tester.enterText(find.byKey(const ValueKey('recovery-last-four')), 'MNOP');
-    await tester.pump();
+    expect(shared, contains('abcd EFGH ijkl MNOP'));
     expect(next().onPressed, isNotNull);
+  });
+
+  testWidgets('save step: "Remind me later" hides it and keeps the reminder', (tester) async {
+    final session = backend.session(generateEncryptionKey());
+    session.pendingRecoveryCode = 'abcdEFGHijklMNOP';
+    session.recoveryUnconfirmed = true;
+    await tester.pumpWidget(host(session, const RecoveryCodeScreen(code: 'abcdEFGHijklMNOP')));
+    await tester.ensureVisible(find.byKey(const ValueKey('recovery-later')));
+    await tester.tap(find.byKey(const ValueKey('recovery-later')));
+    await tester.pump();
+    expect(session.pendingRecoveryCode, isNull);
+    expect(session.recoveryUnconfirmed, isTrue);
   });
 
   testWidgets('recover screen explains the code and offers the lost-code path', (tester) async {

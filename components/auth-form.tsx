@@ -178,7 +178,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
         <LanguageSwitcher/>
         <AuthBrand/>
         <p className="auth-copy" role="status">{t("Your encrypted journal is ready.")}</p>
-        <RecoveryCodeSaver code={recoveryCode} email={email} onDone={() => { confirmRecoveryCodeSaved(recoveryUserId); router.push("/journal"); }}/>
+        <RecoveryCodeSaver code={recoveryCode} email={email} onDone={() => { confirmRecoveryCodeSaved(recoveryUserId); router.push("/journal"); }} onLater={() => router.push("/journal")}/>
       </section>
     </main>;
   }

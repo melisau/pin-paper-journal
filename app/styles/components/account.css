@@ -20,11 +20,6 @@
 .recovery-saver-actions button, .recovery-reminder-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: var(--touch-target); padding: 0 var(--space-1-5); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font: 500 var(--text-sm) var(--brand-ui); cursor: pointer; text-decoration: none; }
 .recovery-saver-actions button:hover, .recovery-reminder-action:hover { border-color: var(--primary); }
 .recovery-saver-actions svg, .recovery-reset-submit svg, .recovery-callout svg { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
-.recovery-saver-check { display: flex; gap: var(--space-1); align-items: flex-start; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
-.recovery-saver-check input { width: 18px; height: 18px; min-height: 0; margin-top: 2px; }
-.recovery-saver-last { display: grid; gap: var(--space-0-5); font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: .06em; }
-.recovery-saver-last input { width: 8ch; min-height: var(--control-md); font: 600 var(--text-md) ui-monospace, monospace; text-align: center; letter-spacing: .2em; }
-.recovery-saver-error { margin: 0; color: var(--color-danger); font-size: var(--text-sm); }
 .recovery-saver .auth-submit:disabled { opacity: .5; cursor: not-allowed; }
 .recovery-help { margin: 0 0 var(--space-2); padding: var(--space-1-5) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-card); display: grid; gap: var(--space-1); }
 .recovery-help summary { cursor: pointer; font-weight: var(--weight-bold); font-size: var(--text-sm); }
@@ -46,11 +41,11 @@
   body * { visibility: hidden; }
   .recovery-saver, .recovery-saver * { visibility: visible; }
   .recovery-saver { position: absolute; inset: 0 auto auto 0; width: 100%; }
-  .recovery-saver-actions, .recovery-saver-check, .recovery-saver-last, .recovery-saver-error, .recovery-saver .auth-submit { display: none; }
+  .recovery-saver-actions, .recovery-saver .auth-submit, .recovery-saver .auth-link { display: none; }
 }
-.auth-paper .recovery-saver-check, .recovery-page form .security-mode { display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-1); text-transform: none; letter-spacing: normal; font: var(--weight-regular) var(--text-sm)/var(--text-sm-lh) var(--brand-ui); color: var(--foreground); }
-.auth-paper .recovery-saver-check input, .recovery-page form .security-mode input { flex: none; width: 18px; height: 18px; min-height: 0; margin-top: 2px; }
-.auth-paper .recovery-saver-check span, .recovery-page form .security-mode span { display: block; font: inherit; letter-spacing: normal; text-transform: none; }
+.recovery-page form .security-mode { display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-1); text-transform: none; letter-spacing: normal; font: var(--weight-regular) var(--text-sm)/var(--text-sm-lh) var(--brand-ui); color: var(--foreground); }
+.recovery-page form .security-mode input { flex: none; width: 18px; height: 18px; min-height: 0; margin-top: 2px; }
+.recovery-page form .security-mode span { display: block; font: inherit; letter-spacing: normal; text-transform: none; }
 .recovery-panel-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--space-2); background: color-mix(in srgb, #000, transparent 55%); overflow: auto; }
 .recovery-panel { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; }
 .library-account-links button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

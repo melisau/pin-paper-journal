@@ -25,28 +25,28 @@ export function recoveryCodeFileText(code: string, email?: string) {
 }
 
 /**
- * The one moment the recovery code exists in readable form. Saving it is made hard
- * to skip: copy, download or print it, then confirm by ticking the box and typing
- * its last four characters.
+ * The one moment the recovery code exists in readable form. Kept light: one save
+ * action (copy, download or print) enables "I saved it". Where `onLater` is given
+ * (first sign-in), the person can skip for now; the library then reminds them and
+ * they create a fresh code with their password when they are ready.
  */
-export function RecoveryCodeSaver({ code, email, onDone, continueLabel = "I saved it — continue" }: {
+export function RecoveryCodeSaver({ code, email, onDone, onLater, continueLabel = "I saved it — continue" }: {
   code: string;
   email?: string;
   onDone: () => void;
+  onLater?: () => void;
   continueLabel?: string;
 }) {
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [lastFour, setLastFour] = useState("");
+  const [kept, setKept] = useState(false);
   const raw = normalizeRecoveryCode(code);
-  const lastFourMatches = lastFour.trim().length === 4 && lastFour.trim() === raw.slice(-4);
-  const ready = saved && lastFourMatches;
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(raw);
       setCopied(true);
+      setKept(true);
     } catch {
       setCopied(false);
     }
@@ -61,28 +61,26 @@ export function RecoveryCodeSaver({ code, email, onDone, continueLabel = "I save
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setKept(true);
+  }
+
+  function print() {
+    window.print();
+    setKept(true);
   }
 
   return <section className="recovery-saver" aria-labelledby="recovery-saver-title">
-    <p className="recovery-saver-kicker"><KeyRound aria-hidden/> {t("Shown only once")}</p>
+    <p className="recovery-saver-kicker"><KeyRound aria-hidden/> {t("Your spare key")}</p>
     <h2 id="recovery-saver-title">{t("Save your recovery code")}</h2>
-    <p className="recovery-saver-copy">{t("If you forget your password, this code is the only way to open your journals. Scraply never stores it and cannot show it again.")}</p>
+    <p className="recovery-saver-copy">{t("Your journals are encrypted so only you can read them. If you ever forget your password, this code lets you back in. Save it once and you are done.")}</p>
     <code className="recovery-saver-code" data-testid="recovery-code" aria-label={t("Your recovery code")}>{formatRecoveryCode(raw)}</code>
     <div className="recovery-saver-actions">
-      <button type="button" onClick={copy}>{copied ? <Check aria-hidden/> : <Copy aria-hidden/>} {t(copied ? "Copied" : "Copy code")}</button>
       <button type="button" onClick={download}><Download aria-hidden/> {t("Download .txt")}</button>
-      <button type="button" onClick={() => window.print()}><Printer aria-hidden/> {t("Print")}</button>
+      <button type="button" onClick={copy}>{copied ? <Check aria-hidden/> : <Copy aria-hidden/>} {t(copied ? "Copied" : "Copy code")}</button>
+      <button type="button" onClick={print}><Printer aria-hidden/> {t("Print")}</button>
     </div>
-    <p className="recovery-saver-hint">{t("Good places: a password manager, or a printout kept at home. Avoid keeping it only on this device.")}</p>
-    <label className="recovery-saver-check">
-      <input type="checkbox" checked={saved} onChange={event => setSaved(event.target.checked)}/>
-      <span>{t("I saved my recovery code somewhere safe outside this browser.")}</span>
-    </label>
-    <label className="recovery-saver-last">
-      <span>{t("Type the last 4 characters of the code")}</span>
-      <input value={lastFour} maxLength={4} autoComplete="off" spellCheck={false} onChange={event => setLastFour(event.target.value)} aria-invalid={lastFour.length === 4 && !lastFourMatches}/>
-    </label>
-    {lastFour.length === 4 && !lastFourMatches && <p className="recovery-saver-error" role="alert">{t("Those characters do not match the end of the code.")}</p>}
-    <button type="button" className="auth-submit" disabled={!ready} onClick={onDone}>{t(continueLabel)}</button>
+    <p className="recovery-saver-hint">{t("A password manager or a downloaded file is enough.")}</p>
+    <button type="button" className="auth-submit" disabled={!kept} onClick={onDone}>{t(continueLabel)}</button>
+    {onLater && <button type="button" className="auth-link" onClick={onLater}>{t("Remind me later")}</button>}
   </section>;
 }

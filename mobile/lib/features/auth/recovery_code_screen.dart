@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
@@ -7,10 +10,39 @@ import '../../crypto/journal_crypto.dart';
 import '../../state/session_controller.dart';
 import '../../widgets/brand_header.dart';
 
-/// Shown once, right after a recovery code is created (first sign-in, a new
-/// code from Settings, or a fresh vault). Saving it is hard to skip: the
-/// person ticks a box and types the code's last four characters
-/// (web: components/recovery-code-saver.tsx).
+/// Hands the recovery code file to the system share sheet (save to Files,
+/// Drive, a password manager, mail to self). Tests replace it.
+Future<void> Function(String text) shareRecoveryCode = (text) async {
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [
+        XFile.fromData(Uint8List.fromList(utf8.encode(text)), mimeType: 'text/plain', name: recoveryCodeFileName),
+      ],
+      fileNameOverrides: [recoveryCodeFileName],
+    ),
+  );
+};
+
+const recoveryCodeFileName = 'scraply-recovery-code.txt';
+
+/// Same text as the web download (components/recovery-code-saver.tsx).
+String recoveryCodeFileText(String code, String? email) => [
+  'Scraply recovery code',
+  if (email != null && email.isNotEmpty) 'Account: $email',
+  '',
+  formatRecoveryCode(code),
+  '',
+  'This code is the only way to open your encrypted journals if you forget your password.',
+  'Keep it somewhere safe and private (a password manager, or printed at home).',
+  'Scraply never stores it and cannot send it to you again.',
+  'To use it: sign-in screen → Forgot password? → open the email link → Recovery code.',
+  '',
+].join('\n');
+
+/// Shown right after a recovery code is created (first sign-in, a new code
+/// from Settings, or a fresh vault). Kept light: one save action (share or
+/// copy) enables "I saved it"; "Remind me later" skips for now and the library
+/// keeps a reminder (web: components/recovery-code-saver.tsx).
 class RecoveryCodeScreen extends StatefulWidget {
   const RecoveryCodeScreen({super.key, required this.code});
 
@@ -21,29 +53,21 @@ class RecoveryCodeScreen extends StatefulWidget {
 }
 
 class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
-  final _lastFour = TextEditingController();
   bool _copied = false;
-  bool _saved = false;
-
-  @override
-  void dispose() {
-    _lastFour.dispose();
-    super.dispose();
-  }
+  bool _kept = false;
 
   String get _raw => normalizeRecoveryCode(widget.code);
-  bool get _lastFourMatches => _lastFour.text.trim().length == 4 && _raw.endsWith(_lastFour.text.trim());
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final typed = _lastFour.text.trim().length == 4;
+    final session = SessionScope.of(context);
     return FormPage(
       children: [
         BrandHeader(
           title: context.t('Save your recovery code'),
           subtitle: context.t(
-            'If you forget your password, this code is the only way to open your journals. Scraply never stores it and cannot show it again.',
+            'Your journals are encrypted so only you can read them. If you ever forget your password, this code lets you back in. Save it once and you are done.',
           ),
         ),
         const SizedBox(height: Space.s3),
@@ -61,53 +85,45 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
           ),
         ),
         const SizedBox(height: Space.s2),
-        OutlinedButton.icon(
-          key: const ValueKey('recovery-copy'),
-          icon: Icon(_copied ? Icons.check : Icons.copy_rounded),
-          label: Text(context.t(_copied ? 'Copied' : 'Copy code')),
-          onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: _raw));
-            if (mounted) setState(() => _copied = true);
-          },
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey('recovery-share'),
+                icon: const Icon(Icons.ios_share_rounded),
+                label: Text(context.t('Save or share')),
+                onPressed: () async {
+                  await shareRecoveryCode(recoveryCodeFileText(_raw, session.email));
+                  if (mounted) setState(() => _kept = true);
+                },
+              ),
+            ),
+            const SizedBox(width: Space.s1),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey('recovery-copy'),
+                icon: Icon(_copied ? Icons.check : Icons.copy_rounded),
+                label: Text(context.t(_copied ? 'Copied' : 'Copy code')),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: _raw));
+                  if (mounted) setState(() => _copied = _kept = true);
+                },
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: Space.s1),
-        Text(
-          context.t(
-            'Good places: a password manager, or written down and kept at home. Avoid keeping it only on this phone.',
-          ),
-          style: theme.textTheme.bodySmall,
-        ),
-        const SizedBox(height: Space.s2),
-        CheckboxListTile(
-          key: const ValueKey('recovery-saved'),
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _saved,
-          onChanged: (v) => setState(() => _saved = v ?? false),
-          title: Text(
-            context.t('I saved my recovery code somewhere safe outside this phone.'),
-            style: theme.textTheme.bodyMedium,
-          ),
-        ),
-        TextField(
-          key: const ValueKey('recovery-last-four'),
-          controller: _lastFour,
-          maxLength: 4,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(
-            labelText: context.t('Type the last 4 characters of the code'),
-            errorText: typed && !_lastFourMatches
-                ? context.t('Those characters do not match the end of the code.')
-                : null,
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: Space.s2),
+        Text(context.t('A password manager or a saved file is enough.'), style: theme.textTheme.bodySmall),
+        const SizedBox(height: Space.s3),
         FilledButton(
           key: const ValueKey('recovery-continue'),
-          onPressed: _saved && _lastFourMatches ? SessionScope.read(context).acknowledgeRecoveryCode : null,
+          onPressed: _kept ? session.acknowledgeRecoveryCode : null,
           child: Text(context.t('I saved it — continue')),
+        ),
+        TextButton(
+          key: const ValueKey('recovery-later'),
+          onPressed: session.postponeRecoveryCode,
+          child: Text(context.t('Remind me later')),
         ),
       ],
     );
