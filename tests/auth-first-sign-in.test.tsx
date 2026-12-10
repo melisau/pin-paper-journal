@@ -32,33 +32,15 @@ describe("first sign-in recovery code", () => {
     m.insert.mockResolvedValue({ error: null });
   });
 
-  it("replaces the form with the save step and remembers it until confirmed", async () => {
+  it("goes straight to the library and leaves a reminder to save a code later", async () => {
     render(<AuthForm/>);
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "long-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Open my journals" }));
 
-    expect(await screen.findByTestId("recovery-code")).toHaveTextContent("abcd EFGH ijkl MNOP");
-    expect(screen.queryByLabelText("Email")).toBeNull();
-    expect(localStorage.getItem("pin-paper-recovery-unconfirmed:u1")).not.toBeNull();
-    const next = screen.getByRole("button", { name: "I saved it — continue" });
-    expect(next).toBeDisabled();
-
-    vi.spyOn(window, "print").mockImplementation(() => undefined);
-    fireEvent.click(screen.getByRole("button", { name: "Print" }));
-    fireEvent.click(next);
-    await waitFor(() => expect(m.router.push).toHaveBeenCalledWith("/journal"));
-    expect(localStorage.getItem("pin-paper-recovery-unconfirmed:u1")).toBeNull();
-  });
-
-  it("lets the person skip the save step for now and keeps the reminder", async () => {
-    render(<AuthForm/>);
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "long-password" } });
-    fireEvent.click(screen.getByRole("button", { name: "Open my journals" }));
-
-    fireEvent.click(await screen.findByRole("button", { name: "Remind me later" }));
-    await waitFor(() => expect(m.router.push).toHaveBeenCalledWith("/journal"));
+    await waitFor(() => expect(m.router.replace).toHaveBeenCalledWith("/journal"));
+    expect(m.insert).toHaveBeenCalled();
+    expect(screen.queryByTestId("recovery-code")).toBeNull();
     expect(localStorage.getItem("pin-paper-recovery-unconfirmed:u1")).not.toBeNull();
   });
 });

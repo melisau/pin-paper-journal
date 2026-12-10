@@ -64,6 +64,16 @@ void main() {
     expect((await SharedPreferences.getInstance()).getString(recoveryUnconfirmedKey(testUserId)), isNull);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  test('first sign-in: no save screen, only a reminder for later', () async {
+    backend.keyBundle = null;
+    final session = backend.session(generateEncryptionKey());
+    await session.unlock('correct-password');
+    expect(backend.keyBundle, isNotNull);
+    expect(session.pendingRecoveryCode, isNull);
+    expect(session.recoveryUnconfirmed, isTrue);
+    expect((await SharedPreferences.getInstance()).getString(recoveryUnconfirmedKey(testUserId)), isNotNull);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   test('Settings: a wrong password changes nothing', () async {
     backend.wrongPassword = true;
     backend.keyBundle = {

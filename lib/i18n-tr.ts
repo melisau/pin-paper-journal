@@ -10,7 +10,7 @@ export const turkish: Record<string, string> = {
   "Print": "Yazdır",
   "I saved it — back to my journals": "Kaydettim — defterlerime dön",
   "Your encrypted journal is ready.": "Şifreli defterin hazır.",
-  "Check your email to confirm your account. After your first sign-in you will get a recovery code: save it, it is the only way back in if you forget your password.": "Hesabını onaylamak için e-postanı kontrol et. İlk girişinden sonra bir kurtarma kodu alacaksın: onu kaydet, şifreni unutursan geri dönmenin tek yolu odur.",
+  "Check your email to confirm your account, then sign in to start your first journal.": "Hesabını onaylamak için e-postanı kontrol et, sonra giriş yapıp ilk defterine başla.",
   "If an account exists for this email, a reset link has been sent. Check spam too. Open it in the browser you usually use: it may still hold your journal key. Otherwise you will need your Scraply recovery code.": "Bu e-posta için bir hesap varsa şifre sıfırlama bağlantısı gönderildi. Gereksiz posta klasörünü de kontrol et. Bağlantıyı genellikle kullandığın tarayıcıda aç: defter anahtarın orada hâlâ kayıtlı olabilir. Değilse Scraply kurtarma kodun gerekecek.",
   "The key saved in this browser does not open this account's journals. Use your recovery code instead.": "Bu tarayıcıda kayıtlı anahtar bu hesabın defterlerini açmıyor. Bunun yerine kurtarma kodunu kullan.",
   "Recovery could not be completed. Check your connection and try again.": "Kurtarma tamamlanamadı. Bağlantını kontrol edip yeniden dene.",
