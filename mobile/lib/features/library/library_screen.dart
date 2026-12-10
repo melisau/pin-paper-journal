@@ -250,7 +250,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           key: const ValueKey('library-list'),
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            if (SessionScope.of(context).recoveryUnconfirmed)
+            if (SessionScope.of(context).recoveryUnconfirmed && (_books?.isNotEmpty ?? false))
               const SliverPadding(
                 padding: EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
                 sliver: SliverToBoxAdapter(child: _RecoveryReminder()),

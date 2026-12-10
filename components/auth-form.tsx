@@ -8,8 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { createAccountKeyBundle, unwrapKey, type WrappedKey } from "@/lib/crypto";
 import { isHighSecurityMode, restoreAccountMasterKey, setAccountMasterKey, setHighSecurityMode } from "@/lib/key-vault";
 import { LanguageSwitcher, useLanguage } from "@/components/language-switcher";
-import { RecoveryCodeSaver } from "@/components/recovery-code-saver";
-import { confirmRecoveryCodeSaved, markRecoveryCodeUnconfirmed } from "@/lib/recovery-reminder";
+import { markRecoveryCodeUnconfirmed } from "@/lib/recovery-reminder";
 import { recordOperationalTiming, reportOperationalError, safeErrorCode } from "@/lib/error-monitoring";
 
 const wrappedKeyCacheKey = (userId: string) => `pin-paper-wrapped-key:${userId}`;
@@ -31,8 +30,6 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
   const [message, setMessage] = useState(() => initialMessage(authIssue, callbackError));
   const [authFailureCode, setAuthFailureCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [recoveryCode, setRecoveryCode] = useState("");
-  const [recoveryUserId, setRecoveryUserId] = useState("");
   const [needsRecovery, setNeedsRecovery] = useState(false);
   const [highSecurity, setHighSecurity] = useState(false);
   const entryAttempt = useRef(0);
@@ -101,10 +98,10 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
     if (error) throw new Error(error.message);
     await setAccountMasterKey(bundle.masterKey, userId, !highSecurity);
     localStorage.setItem(wrappedKeyCacheKey(userId), JSON.stringify(bundle.wrappedByPassword));
+    // No save step on first sign-in: the person starts writing right away. Once
+    // they have a journal, the library asks them to create a recovery code.
     markRecoveryCodeUnconfirmed(userId);
-    setRecoveryUserId(userId);
-    setRecoveryCode(bundle.recoveryCode);
-    return true;
+    return false;
   }
 
   async function submit(event: FormEvent) {
@@ -123,7 +120,7 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
         password,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
-      setMessage(error ? error.message : "Check your email to confirm your account. After your first sign-in you will get a recovery code: save it, it is the only way back in if you forget your password.");
+      setMessage(error ? error.message : "Check your email to confirm your account, then sign in to start your first journal.");
     } else {
       const signInStarted = performance.now();
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -132,10 +129,10 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
         recordOperationalTiming("auth", "password-sign-in", signInStarted);
         try {
           const unlockStarted = performance.now();
-          const created = await ensureEncryptionKeys(data.user.id);
+          await ensureEncryptionKeys(data.user.id);
           recordOperationalTiming("auth", "master-key-unlock", unlockStarted);
-          if (created) setMessage("");
-          else { router.replace("/journal"); navigating = true; }
+          router.replace("/journal");
+          navigating = true;
         } catch (error) {
           const encryptionMessage = formatEncryptionSetupError(error);
           const requiresRecovery = encryptionMessage.includes("operation-specific") || encryptionMessage.includes("decrypt") || encryptionMessage.includes("Encrypted data is incomplete or invalid.");
@@ -170,17 +167,6 @@ export default function AuthForm({ authIssue, callbackError, initialMode = "sign
     } finally {
       setBusy(false);
     }
-  }
-
-  if (recoveryCode) {
-    return <main className="auth-screen">
-      <section className="auth-paper recovery-page">
-        <LanguageSwitcher/>
-        <AuthBrand/>
-        <p className="auth-copy" role="status">{t("Your encrypted journal is ready.")}</p>
-        <RecoveryCodeSaver code={recoveryCode} email={email} onDone={() => { confirmRecoveryCodeSaved(recoveryUserId); router.push("/journal"); }} onLater={() => router.push("/journal")}/>
-      </section>
-    </main>;
   }
 
   return <main className="auth-screen">

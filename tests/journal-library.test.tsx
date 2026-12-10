@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { JournalLibrary, type Book } from "@/components/journal-library";
 
@@ -22,6 +22,20 @@ describe("JournalLibrary", () => {
     expect(screen.getByRole("button", { name: "Powder blue leather" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Create journal" }));
     expect(props.onCreate).toHaveBeenCalledWith({ title: "Trip notes", tone: "kraft", cover: "journal-11" });
+  });
+
+  it("asks for a recovery code only once the person has a journal", async () => {
+    localStorage.setItem("pin-paper-recovery-unconfirmed:u1", "2026-12-10");
+    try {
+      const { unmount } = render(<JournalLibrary books={[]} onCreate={vi.fn()} onDelete={vi.fn()} onExport={vi.fn()} onImport={vi.fn()} onOpen={vi.fn()} onRename={vi.fn()} onToneChange={vi.fn()} onCoverChange={vi.fn()} onSignOut={vi.fn()}/>);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(screen.queryByText("Save a recovery code")).toBeNull();
+      unmount();
+      renderLibrary({ onSignOut: vi.fn() });
+      await waitFor(() => expect(screen.getByText("Save a recovery code")).toBeInTheDocument());
+    } finally {
+      localStorage.removeItem("pin-paper-recovery-unconfirmed:u1");
+    }
   });
 });
 

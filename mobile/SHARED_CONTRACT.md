@@ -52,8 +52,10 @@ All content is encrypted on the device. The server only sees ciphertext.
   using it (`normalizeRecoveryCode`), so a pasted or retyped grouped code works.
 - Account master key: random AES-256 key. Stored twice in `user_key_bundles`:
   wrapped by the account password and by the recovery code. Created on the
-  first successful sign-in when no bundle exists; the recovery code is shown
-  once and never stored.
+  first successful sign-in when no bundle exists. That first recovery code is
+  not shown (no save step before the person has written anything) and never
+  stored; the client marks the code unconfirmed (§3.1) and the library asks
+  for a new code once the account has at least one journal.
 - Journal key: random AES-256 key per journal. `wrapped_key_by_master` is a
   `MasterWrappedKey`, which has three accepted shapes:
   1. Legacy: a WrappedKey whose secret is `base64(raw master key)` (PBKDF2).
@@ -80,8 +82,8 @@ All content is encrypted on the device. The server only sees ciphertext.
 - **Save step.** Whenever a recovery code is created, the client shows it on
   a save screen (web: download `scraply-recovery-code.txt`, copy, print;
   mobile: save/share the same file, copy). One save action enables "I saved
-  it"; nothing has to be typed or ticked. On first sign-in the person may
-  choose "Remind me later" instead. Until the code is confirmed the client
+  it"; nothing has to be typed or ticked. Where the screen allows it the
+  person may choose "Remind me later" instead. Until the code is confirmed the client
   keeps `pin-paper-recovery-unconfirmed:{userId}` (web localStorage, mobile
   shared preferences) and the library shows a gentle reminder that creates a
   new code (with the password), since the skipped code is never shown again.

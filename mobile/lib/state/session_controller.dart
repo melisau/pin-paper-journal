@@ -139,7 +139,9 @@ class SessionController extends ChangeNotifier {
     final result = await keys.unlockWithPassword(id, password);
     _masterKey = result.masterKey;
     if (result.newRecoveryCode != null) {
-      await _showRecoveryCode(id, result.newRecoveryCode!);
+      // First sign-in: no save step, the person starts writing right away.
+      // Once they have a journal, the library asks them to create a code.
+      await _markRecoveryUnconfirmed(id);
     } else {
       recoveryUnconfirmed = (await SharedPreferences.getInstance()).getString(recoveryUnconfirmedKey(id)) != null;
     }
@@ -150,6 +152,10 @@ class SessionController extends ChangeNotifier {
 
   Future<void> _showRecoveryCode(String userId, String code) async {
     pendingRecoveryCode = code;
+    await _markRecoveryUnconfirmed(userId);
+  }
+
+  Future<void> _markRecoveryUnconfirmed(String userId) async {
     recoveryUnconfirmed = true;
     await (await SharedPreferences.getInstance()).setString(
       recoveryUnconfirmedKey(userId),
