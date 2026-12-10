@@ -34,6 +34,18 @@ void main() {
       expect(formatRecoveryCode(code), 'abcd EFGH ijkl -_9');
       expect(normalizeRecoveryCode(' abcd EFGH\nijkl -_9 '), code);
     });
+
+    test('new codes are 26 easy-to-read characters; typing slips are forgiven (same as web)', () {
+      expect(createRecoveryCode(), matches(RegExp(r'^[0-9A-HJKMNP-TV-Z]{26}$')));
+      expect(formatRecoveryCode(createRecoveryCode()).split(' '), hasLength(7));
+      expect(normalizeRecoveryCode('abcd-efgh-jkmn-pqrs-tvwx-yz01-oi'), 'ABCDEFGHJKMNPQRSTVWXYZ0101');
+      expect(normalizeRecoveryCode(' abcd efgh\njkmn pqrs tvwx yz01 ol '), 'ABCDEFGHJKMNPQRSTVWXYZ0101');
+    });
+
+    test('older 43-character codes are kept as typed', () {
+      const legacy = 'aB3-_xYz0OlIaB3-_xYz0OlIaB3-_xYz0OlIaB3-_xY';
+      expect(normalizeRecoveryCode(formatRecoveryCode(legacy)), legacy);
+    });
   });
 
   test('Settings: a new recovery code opens the same master key; the password wrap is untouched', () async {

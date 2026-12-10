@@ -26,8 +26,7 @@ class JournalCryptoException implements Exception {
   String toString() => message;
 }
 
-Uint8List randomBytes(int length) =>
-    Uint8List.fromList(List<int>.generate(length, (_) => _random.nextInt(256)));
+Uint8List randomBytes(int length) => Uint8List.fromList(List<int>.generate(length, (_) => _random.nextInt(256)));
 
 String bytesToBase64(List<int> bytes) => base64.encode(bytes);
 
@@ -59,9 +58,15 @@ class JournalKey {
 
 JournalKey generateEncryptionKey() => JournalKey(randomBytes(32));
 
-/// 32 random bytes, base64url without padding (same as the web).
-String createRecoveryCode() =>
-    bytesToBase64(randomBytes(32)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+/// Crockford base32: no I, L, O or U, so a written-down code cannot be misread.
+const _recoveryAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const _recoveryLength = 26;
+
+/// Codes made before December 2026: 32 random bytes, base64url without padding.
+const _legacyRecoveryLength = 43;
+
+/// 26 Crockford base32 characters (130 random bits), upper case (same as the web).
+String createRecoveryCode() => [for (final byte in randomBytes(_recoveryLength)) _recoveryAlphabet[byte & 31]].join();
 
 /// WebCrypto output layout: ciphertext followed by the 16-byte tag.
 Future<Uint8List> _encrypt(List<int> plaintext, SecretKey key, List<int> iv) async {
@@ -164,7 +169,10 @@ Future<Map<String, dynamic>> rewrapJournalKeyForMaster(JournalKey master, Journa
 
 /// Shape 2 of MasterWrappedKey: legacy PBKDF2 wrap plus `fast_wrap`.
 Future<Map<String, dynamic>> addLegacyJournalWrap(
-    JournalKey master, JournalKey journalKey, Map<String, dynamic> fastWrap) async {
+  JournalKey master,
+  JournalKey journalKey,
+  Map<String, dynamic> fastWrap,
+) async {
   return {...await wrapKey(journalKey, master.toBase64()), 'fast_wrap': fastWrap};
 }
 
@@ -185,7 +193,9 @@ Future<JournalKey> unwrapJournalKey(JournalKey master, Map<String, dynamic> wrap
   final Object? nested = wrapped['fast_wrap'];
   final Map<String, dynamic>? fast = wrapped['kdf'] == 'AES-GCM-MASTER'
       ? wrapped
-      : nested is Map ? Map<String, dynamic>.from(nested) : null;
+      : nested is Map
+      ? Map<String, dynamic>.from(nested)
+      : null;
   if (fast != null && fast['kdf'] == 'AES-GCM-MASTER') {
     final raw = await _decrypt(base64ToBytes(fast['ciphertext']), master.secretKey, base64ToBytes(fast['iv']));
     return JournalKey(raw);
@@ -199,14 +209,24 @@ Future<JournalKey> unwrapJournalKey(JournalKey master, Map<String, dynamic> wrap
 /// Recovery flow: open the master key with the recovery code and wrap it
 /// again with a new password.
 Future<({JournalKey masterKey, Map<String, dynamic> wrappedByPassword})> rewrapAccountKeyWithRecovery(
-    Map<String, dynamic> wrappedByRecovery, String recoveryCode, String newPassword) async {
+  Map<String, dynamic> wrappedByRecovery,
+  String recoveryCode,
+  String newPassword,
+) async {
   final master = await unwrapKey(wrappedByRecovery, normalizeRecoveryCode(recoveryCode));
   return (masterKey: master, wrappedByPassword: await wrapKey(master, newPassword));
 }
 
 /// Removes the spaces and line breaks people add when they copy or write the
-/// code down (web: normalizeRecoveryCode).
-String normalizeRecoveryCode(String code) => code.replaceAll(RegExp(r'\s+'), '');
+/// code down. A current (base32) code also forgives dashes, lower case and
+/// I/L/O typed for 1/1/0; a legacy 43-character code is kept as typed
+/// (web: normalizeRecoveryCode).
+String normalizeRecoveryCode(String code) {
+  final compact = code.replaceAll(RegExp(r'\s+'), '');
+  if (compact.length == _legacyRecoveryLength) return compact;
+  final base32 = compact.replaceAll('-', '').toUpperCase().replaceAll(RegExp('[IL]'), '1').replaceAll('O', '0');
+  return base32.length == _recoveryLength && base32.split('').every(_recoveryAlphabet.contains) ? base32 : compact;
+}
 
 /// Groups of four for reading and writing down (web: formatRecoveryCode).
 String formatRecoveryCode(String code) {

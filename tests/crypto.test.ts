@@ -88,4 +88,25 @@ describe("recovery code helpers", () => {
     expect(rotated.recoveryCode).not.toBe(bundle.recoveryCode);
     expect(await raw(await unwrapKey(rotated.wrappedByRecovery, rotated.recoveryCode))).toEqual(await raw(bundle.masterKey));
   }, 30_000);
+
+  it("makes short, easy-to-read codes and forgives how people type them back", async () => {
+    const { createRecoveryCode, formatRecoveryCode, normalizeRecoveryCode } = await import("@/lib/crypto");
+    const code = createRecoveryCode();
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+    expect(formatRecoveryCode(code).split(" ")).toHaveLength(7);
+    expect(normalizeRecoveryCode("abcd-efgh-jkmn-pqrs-tvwx-yz01-oi")).toBe("ABCDEFGHJKMNPQRSTVWXYZ0101");
+    expect(normalizeRecoveryCode(" abcd efgh\njkmn pqrs tvwx yz01 ol ")).toBe("ABCDEFGHJKMNPQRSTVWXYZ0101");
+  });
+
+  it("keeps older base64url codes exactly as typed (apart from spaces)", async () => {
+    const { normalizeRecoveryCode, unwrapKey, wrapKey, generateEncryptionKey } = await import("@/lib/crypto");
+    const legacy = "aB3-_xYz0OlIaB3-_xYz0OlIaB3-_xYz0OlIaB3-_xY";
+    expect(legacy).toHaveLength(43);
+    expect(normalizeRecoveryCode(legacy.match(/.{1,4}/g)!.join(" "))).toBe(legacy);
+    const master = await generateEncryptionKey();
+    const wrapped = await wrapKey(master, legacy);
+    const opened = await unwrapKey(wrapped, normalizeRecoveryCode(` ${legacy.slice(0, 20)}\n${legacy.slice(20)} `));
+    const raw = async (key: CryptoKey) => Array.from(new Uint8Array(await crypto.subtle.exportKey("raw", key)));
+    expect(await raw(opened)).toEqual(await raw(master));
+  }, 30_000);
 });

@@ -35,9 +35,16 @@ function asBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.slice().buffer as ArrayBuffer;
 }
 
+/** Crockford base32: no I, L, O or U, so a written-down code cannot be misread. */
+const RECOVERY_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const RECOVERY_LENGTH = 26;
+/** Codes made before December 2026: 32 random bytes, base64url without padding. */
+const LEGACY_RECOVERY_LENGTH = 43;
+
+/** 26 Crockford base32 characters (130 random bits), upper case. */
 export function createRecoveryCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return bytesToBase64(bytes).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  const bytes = crypto.getRandomValues(new Uint8Array(RECOVERY_LENGTH));
+  return Array.from(bytes, byte => RECOVERY_ALPHABET[byte & 31]).join("");
 }
 
 export async function generateEncryptionKey() {
@@ -163,9 +170,16 @@ export async function addLegacyJournalWrap(masterKey: CryptoKey, journalKey: Cry
   return { ...await wrapKey(journalKey, masterRaw), fast_wrap: fastWrap };
 }
 
-/** Removes the spaces and line breaks people add when they copy or write the code down. */
+/**
+ * Removes the spaces and line breaks people add when they copy or write the code down.
+ * A current (base32) code also forgives dashes, lower case and I/L/O typed for 1/1/0.
+ * A legacy base64url code (43 characters) is returned as typed, apart from spaces.
+ */
 export function normalizeRecoveryCode(code: string) {
-  return code.replace(/\s+/g, "");
+  const compact = code.replace(/\s+/g, "");
+  if (compact.length === LEGACY_RECOVERY_LENGTH) return compact;
+  const base32 = compact.replace(/-/g, "").toUpperCase().replace(/[IL]/g, "1").replace(/O/g, "0");
+  return base32.length === RECOVERY_LENGTH && [...base32].every(char => RECOVERY_ALPHABET.includes(char)) ? base32 : compact;
 }
 
 /** Groups of four for reading and writing down; the code itself never contains spaces. */

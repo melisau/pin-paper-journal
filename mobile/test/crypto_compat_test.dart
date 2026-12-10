@@ -84,8 +84,8 @@ void main() {
     };
     File('test/fixtures/dart_fixtures.json').writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(fixtures)}\n');
 
-    // Recovery code format matches the web: base64url, no padding, 43 chars.
-    expect(account.recoveryCode, matches(RegExp(r'^[A-Za-z0-9_-]{43}$')));
+    // Recovery code format matches the web: 26 Crockford base32 characters.
+    expect(account.recoveryCode, matches(RegExp(r'^[0-9A-HJKMNP-TV-Z]{26}$')));
     expect(account.wrappedByPassword['iterations'], 600000);
 
     final node = Platform.environment['NODE_BINARY'] ?? 'node';
