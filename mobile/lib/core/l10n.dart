@@ -32,11 +32,12 @@ String displayPageName(BuildContext context, String name) {
 
 const _turkish = <String, String>{
   // Recovery code (lib/i18n.ts)
-  'If you forget your password, this code is the only way to open your journals. Scraply never stores it and cannot show it again.':
-      'Şifreni unutursan defterlerini açmanın tek yolu bu koddur. Scraply bu kodu saklamaz ve bir daha gösteremez.',
+  'Your journals are encrypted so only you can read them. If you ever forget your password, this code lets you back in. Save it once and you are done.':
+      'Defterlerin yalnızca senin okuyabileceğin şekilde şifreli. Şifreni bir gün unutursan bu kodla geri girersin. Bir kez kaydet, bu kadar.',
+  'Save or share': 'Kaydet veya paylaş',
+  'A password manager or a saved file is enough.': 'Bir şifre yöneticisi ya da kaydettiğin dosya yeterli.',
+  'Remind me later': 'Sonra hatırlat',
   'Copy code': 'Kodu kopyala',
-  'Type the last 4 characters of the code': 'Kodun son 4 karakterini yaz',
-  'Those characters do not match the end of the code.': 'Bu karakterler kodun sonuyla eşleşmiyor.',
   'I saved it — continue': 'Kaydettim — devam et',
   'Where is my recovery code?': 'Kurtarma kodum nerede?',
   'It was shown once, on the “Save your recovery code” screen right after your first sign-in (on the web or in the app). It is a long code of letters and numbers.': 'Kod, ilk girişinden hemen sonra (web\'de ya da uygulamada) “Kurtarma kodunu sakla” ekranında bir kez gösterildi. Harf ve rakamlardan oluşan uzun bir koddur.',
@@ -60,12 +61,8 @@ const _turkish = <String, String>{
   'Creating…': 'Oluşturuluyor…',
   'Create a new recovery code': 'Yeni kurtarma kodu oluştur',
   'Save a recovery code': 'Bir kurtarma kodu kaydet',
-  'You have not confirmed saving your recovery code. Without it, a forgotten password means losing your journals. Create a new one and keep it safe.': 'Kurtarma kodunu kaydettiğini onaylamadın. Kod olmadan, unutulan bir şifre defterlerini kaybetmek demek. Yeni bir kod oluştur ve güvenle sakla.',
+  'It takes a minute and lets you back into your journals if you ever forget your password.': 'Bir dakikanı alır; şifreni unutursan defterlerine geri dönmeni sağlar.',
   'Create recovery code': 'Kurtarma kodu oluştur',
-  'Good places: a password manager, or written down and kept at home. Avoid keeping it only on this phone.':
-      'İyi yerler: bir şifre yöneticisi ya da yazıp evde sakladığın bir kâğıt. Yalnızca bu telefonda tutma.',
-  'I saved my recovery code somewhere safe outside this phone.':
-      'Kurtarma kodumu bu telefonun dışında güvenli bir yere kaydettim.',
   'Create a new code. The old one stops working.': 'Yeni bir kod oluştur. Eskisi çalışmaz olur.',
   // Errors shared with the web (lib/i18n.ts)
   'Your encrypted storage is full (250 MB). Remove unused journals or reduce page content before adding more images.': 'Şifreli depolaman dolu (250 MB). Yeni görsel eklemeden önce kullanmadığın defterleri kaldır veya sayfa içeriğini azalt.',

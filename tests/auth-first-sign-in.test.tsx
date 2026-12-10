@@ -44,10 +44,21 @@ describe("first sign-in recovery code", () => {
     const next = screen.getByRole("button", { name: "I saved it — continue" });
     expect(next).toBeDisabled();
 
-    fireEvent.click(screen.getByLabelText(/somewhere safe/));
-    fireEvent.change(screen.getByLabelText("Type the last 4 characters of the code"), { target: { value: "MNOP" } });
+    vi.spyOn(window, "print").mockImplementation(() => undefined);
+    fireEvent.click(screen.getByRole("button", { name: "Print" }));
     fireEvent.click(next);
     await waitFor(() => expect(m.router.push).toHaveBeenCalledWith("/journal"));
     expect(localStorage.getItem("pin-paper-recovery-unconfirmed:u1")).toBeNull();
+  });
+
+  it("lets the person skip the save step for now and keeps the reminder", async () => {
+    render(<AuthForm/>);
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "long-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open my journals" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Remind me later" }));
+    await waitFor(() => expect(m.router.push).toHaveBeenCalledWith("/journal"));
+    expect(localStorage.getItem("pin-paper-recovery-unconfirmed:u1")).not.toBeNull();
   });
 });

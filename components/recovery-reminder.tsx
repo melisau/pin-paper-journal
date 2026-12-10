@@ -13,7 +13,7 @@ export function RecoveryReminder({ onCreate }: { onCreate: () => void }) {
   if (!visible) return null;
   return <section className="migration-card recovery-reminder" role="note">
     <span><KeyRound aria-hidden/></span>
-    <div><strong>{t("Save a recovery code")}</strong><p>{t("You have not confirmed saving your recovery code. Without it, a forgotten password means losing your journals. Create a new one and keep it safe.")}</p></div>
+    <div><strong>{t("Save a recovery code")}</strong><p>{t("It takes a minute and lets you back into your journals if you ever forget your password.")}</p></div>
     <button type="button" className="recovery-reminder-action" onClick={onCreate}>{t("Create recovery code")}</button>
   </section>;
 }

@@ -232,6 +232,13 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// "Remind me later": hides the save screen but keeps the library reminder,
+  /// which creates a fresh code (with the password) when the person is ready.
+  void postponeRecoveryCode() {
+    pendingRecoveryCode = null;
+    notifyListeners();
+  }
+
   Future<void> acknowledgeRecoveryCode() async {
     pendingRecoveryCode = null;
     recoveryUnconfirmed = false;

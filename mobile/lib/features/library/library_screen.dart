@@ -403,7 +403,7 @@ class _RecoveryReminder extends StatelessWidget {
             const SizedBox(height: Space.s1),
             Text(
               context.t(
-                'You have not confirmed saving your recovery code. Without it, a forgotten password means losing your journals. Create a new one and keep it safe.',
+                'It takes a minute and lets you back into your journals if you ever forget your password.',
               ),
               style: theme.textTheme.bodySmall,
             ),
