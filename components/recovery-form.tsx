@@ -169,7 +169,7 @@ export function RecoveryForm() {
       </div>}
 
       <form onSubmit={submit}>
-        {mode === "code" && <label><span><KeyRound/> {t("Recovery code")}</span><input type="password" autoComplete="one-time-code" spellCheck={false} required value={recoveryCode} onChange={event => setRecoveryCode(event.target.value)} /></label>}
+        {mode === "code" && <label><span><KeyRound/> {t("Recovery code")}</span><input type="text" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} required value={recoveryCode} onChange={event => setRecoveryCode(event.target.value)} /></label>}
         <label><span><LockKeyhole/> {t("New password")}</span><input type="password" minLength={8} autoComplete="new-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
         <label><span><LockKeyhole/> {t("Confirm new password")}</span><input type="password" minLength={8} autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} /></label>
         {mode === "reset" && <>

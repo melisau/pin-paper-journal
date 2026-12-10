@@ -47,9 +47,13 @@ All content is encrypted on the device. The server only sees ciphertext.
   Wrapping key = PBKDF2-HMAC-SHA256(UTF-8(secret), salt, iterations, 32 bytes).
   The plaintext is the raw 32-byte key being wrapped. Always read
   `iterations` from the stored value; write 600000.
-- Recovery code = 32 random bytes, base64url without padding. Shown in
-  groups of four separated by spaces; readers remove all whitespace before
-  using it (`normalizeRecoveryCode`), so a pasted or retyped grouped code works.
+- Recovery code = 26 Crockford base32 characters (`0-9A-Z` without
+  I, L, O, U; each from one random byte `& 31`, 130 bits), upper case.
+  Shown in groups of four separated by spaces. `normalizeRecoveryCode`
+  removes whitespace; for a current code it also removes dashes, upper-cases
+  and reads I/L as 1 and O as 0. Codes made before December 2026 are
+  43-character base64url (32 random bytes, no padding) and are used exactly
+  as typed apart from whitespace. The normalized code is the PBKDF2 secret.
 - Account master key: random AES-256 key. Stored twice in `user_key_bundles`:
   wrapped by the account password and by the recovery code. Created on the
   first successful sign-in when no bundle exists. That first recovery code is
