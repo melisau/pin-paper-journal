@@ -136,8 +136,8 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 
 .landing-interlude { display: none; }
 @media (max-width: 1499px) {
-  .landing-interlude { display: block; position: relative; height: 130px; overflow-x: clip; pointer-events: none; }
-  .landing-interlude img { position: absolute; top: 16px; height: 88px; width: auto; filter: drop-shadow(0 8px 10px #2b212040); }
+  .landing-interlude { display: block; position: relative; height: 96px; overflow-x: clip; pointer-events: none; }
+  .landing-interlude img { position: absolute; top: 12px; height: 72px; width: auto; filter: drop-shadow(0 8px 10px #2b212040); }
   .landing-interlude-left img { left: 16px; transform: rotate(-8deg); }
   .landing-interlude-right img { right: 16px; transform: rotate(8deg); }
 }
@@ -158,15 +158,12 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 /* Header stays visible while scrolling. */
 .landing > header.landing-nav { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--color-ivory) 90%, transparent); backdrop-filter: blur(10px); }
 
-/* Polish pass (tasarim): quieter rhythm, tactile cards, connected steps, a warmer closing call to action.
-   Only transform and opacity animate; everything respects reduced motion. */
-.landing-section > h2 { margin-bottom: 40px; }
+/* Polish pass: tactile cards, connected steps, warm closing CTA, reveal (transform/opacity only). */
 .landing-section > h2::after { content: ""; display: block; width: 32px; height: 2px; margin: 16px auto 0; border-radius: 2px; background: var(--color-rose); opacity: .6; }
-.landing-security h2::after { margin-left: 0; }
 
 .landing-card { padding: 32px 24px; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s cubic-bezier(.2,.8,.2,1), border-color .2s; }
 .landing-card .landing-icon { box-sizing: content-box; width: 24px; height: 24px; padding: 10px; margin-bottom: 8px; border-radius: 50%; background: color-mix(in srgb, var(--color-rose) 14%, transparent); }
-@media (hover: hover) { .landing-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--color-rose) 45%, var(--color-beige)); box-shadow: 0 10px 24px #2b21201f; } }
+@media (hover: hover) { .landing-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #2b21201f; } }
 
 .landing-steps li { position: relative; }
 .landing-step-number { background: var(--color-rose-strong); border-color: var(--color-rose-strong); color: var(--color-on-rose); position: relative; z-index: 1; }
@@ -174,24 +171,16 @@ a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
   .landing-steps li:not(:last-child)::before { content: ""; position: absolute; top: 19px; left: 48px; right: -24px; border-top: 2px dotted color-mix(in srgb, var(--color-rose) 55%, transparent); }
 }
 
-.landing-faq summary { transition: color .15s; }
-.landing-faq summary:hover { color: var(--color-rose-strong); }
-.landing-faq details[open] summary { color: var(--color-rose-strong); }
 
-.landing-final { border-radius: 16px; background: color-mix(in srgb, var(--color-rose) 10%, var(--color-paper)); border: 1px solid color-mix(in srgb, var(--color-rose) 25%, var(--color-beige)); }
-.landing-final p { color: var(--color-espresso); }
-.landing-final .landing-btn { min-height: 48px; padding: 0 32px; }
+.landing-final { border-radius: 16px; background: color-mix(in srgb, var(--color-rose) 10%, var(--color-paper)); border: 1px solid var(--color-beige); }
 
 .landing-btn:active { transform: scale(.97); transition-duration: .1s; }
-.landing-btn-primary:active { transform: scale(.97); box-shadow: 0 1px 2px #49372f26; }
 
-@media (max-width: 1499px) { .landing-interlude { height: 96px; } .landing-interlude img { height: 72px; } }
-@media (max-width: 650px) { .landing-card { padding: 24px; } .landing-final { padding: 48px 24px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .landing-section, .landing-final { animation: landing-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    .landing-section { animation: landing-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
   }
 }
 @keyframes landing-reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .landing-card, .landing-faq summary { transition: none; } .landing-btn:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .landing-card,  .landing-btn:active { transform: none; } }
