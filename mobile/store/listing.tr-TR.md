@@ -8,16 +8,18 @@ Her bloğu Play Console'daki ilgili alana yapıştır. Karakter sınırları aş
 Scraply
 ```
 
-## Kısa açıklama (en fazla 80 karakter, 70 kullanıldı)
+## Kısa açıklama (en fazla 80 karakter, 51 kullanıldı)
 
 ```
-Sayfalar, fotoğraflar, çıkartmalar ve vizyon panosu içeren şifreli günlük.
+Anıların için küçük bir yuva. Özel, şifreli günlük.
 ```
 
 ## Tam açıklama (en fazla 4000 karakter)
 
 ```
-Scraply, kağıdın hissini taşıyan özel bir dijital bullet journal (madde işaretli günlük) uygulamasıdır.
+Anıların küçük bir yuvayı hak ediyor.
+
+Scraply; düşüncelerin, fotoğraflarının, hayallerin ve gündelik anların için küçük bir alan. Kağıdın hissini taşıyan özel bir dijital günlük.
 
 KAĞIT GİBİ HİSSEDEN SAYFALAR
 Bir kapak seç ve çizgili, noktalı ya da kareli sayfalara yaz. Her sayfa tamamen senin, istediğin gibi doldur.
@@ -45,7 +47,9 @@ TASARIMI GEREĞİ ÖZEL
 
 Türkçe ve İngilizce dil desteği; cihazının temasını izleyen açık ve koyu tema.
 
-Anıların için özel bir köşe. Yazdıklarını yalnızca sen okuyabilirsin.
+Anları topla. Anılar yarat. Kendin ol.
+
+Yazdıklarını yalnızca sen okuyabilirsin.
 
 Gizlilik politikası: https://scraply.melisauyar.com/privacy
 Hesabını sil: https://scraply.melisauyar.com/account/delete

@@ -22,7 +22,7 @@ describe("landing page", () => {
   it("has one h1, section headings, and links to sign up and sign in", () => {
     render(<LandingPage />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your little corner, full of memories");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your memories deserve a little home.");
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThanOrEqual(5);
     for (const link of screen.getAllByRole("link", { name: "Start for free" })) expect(link).toHaveAttribute("href", "/login?mode=signup");
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
@@ -32,7 +32,7 @@ describe("landing page", () => {
 
   it("renders the Turkish copy on /tr without any client dictionary", () => {
     render(<LandingPage lang="tr" />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Küçük köşen, anılarınla dolu");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Anıların küçük bir yuvayı hak ediyor.");
     expect(screen.getAllByRole("link", { name: "Ücretsiz başla" }).length).toBeGreaterThan(1);
     expect(screen.getByRole("link", { name: "Giriş yap" })).toBeInTheDocument();
     expect(screen.getByText("Verilerimi kim okuyabilir?")).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("home routes", () => {
   it("shows the landing page to a signed-out visitor", async () => {
     mocks.claims.mockResolvedValue({ data: null, error: { name: "AuthSessionMissingError" } });
     await renderRoute("en");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your little corner, full of memories");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your memories deserve a little home.");
   });
 
   it("sends a signed-in visitor to the journal", async () => {

@@ -67,7 +67,7 @@ void main() {
       OnboardingScreen(onFinish: (_) {}, onLanguageChanged: (l) => picked = l),
       language: AppLanguage.tr,
     ));
-    expect(find.text('Anıların yeniden kâğıtta'), findsOneWidget);
+    expect(find.text('Anıların küçük bir yuvayı hak ediyor'), findsOneWidget);
     expect(find.text('Atla'), findsOneWidget);
     expect(find.text('İleri'), findsOneWidget);
     await tester.tap(find.text('EN'));
