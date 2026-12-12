@@ -38,7 +38,7 @@
 a.landing-store { color: var(--color-rose-strong); text-underline-offset: 3px; }
 
 .landing-art { position: relative; width: 100%; max-width: 560px; justify-self: center; padding-top: 24px; }
-.landing-books { display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding: 0 6%; position: relative; z-index: 1; margin-bottom: -2.5%; }
+.landing-books { display: flex; align-items: flex-end; justify-content: center; gap: 4%; padding: 0 6%; position: relative; z-index: 3; margin-bottom: -.8%; }
 .landing-book { position: relative; display: block; perspective: 900px; outline: 0; cursor: pointer; filter: drop-shadow(0 10px 14px #2b212040); transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .5s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
 .lb-cover { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: left center; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
 .lb-inside { position: absolute; inset: 1.5% 0 1.5% 3%; z-index: 0; display: grid; place-items: center end; padding-right: 8%; border-radius: 2px 6px 6px 2px; background: linear-gradient(90deg, #00000026, transparent 22%), repeating-linear-gradient(180deg, #f6efe4 0 2px, #e4d8c6 2px 3px); box-shadow: inset -3px 0 0 #fffaf2, inset -5px 0 0 #d8ccb9, inset 8px 0 14px #3f2b1e30; }
