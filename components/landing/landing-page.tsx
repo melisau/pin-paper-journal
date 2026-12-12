@@ -32,7 +32,7 @@ export default function LandingPage({ lang = "en", playStoreUrl }: { lang?: Land
       mainEntity: c.faq.items.map(item => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
     },
   ];
-  return <div className="landing">
+  return <div className="landing" lang={lang}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <header className="landing-nav">
       <Link className="landing-brand" href={c.path} aria-label={c.nav.home}><BrandMark/><span>Scraply</span></Link>
