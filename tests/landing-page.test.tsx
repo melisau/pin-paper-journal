@@ -117,3 +117,11 @@ describe("app routes", () => {
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 });
+
+describe("landing language attribute", () => {
+  it("marks the page content with its own language so uppercase text never uses Turkish casing", () => {
+    document.documentElement.lang = "tr";
+    const { container } = render(<LandingPage lang="en" />);
+    expect(container.querySelector(".landing")?.getAttribute("lang")).toBe("en");
+  });
+});
