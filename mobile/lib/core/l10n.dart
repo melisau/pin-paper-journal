@@ -295,9 +295,9 @@ const _turkish = <String, String>{
   'Next': 'İleri',
   'Back': 'Geri',
   'I already have an account': 'Zaten hesabım var',
-  'Your memories, on paper again': 'Anıların yeniden kâğıtta',
-  'A digital bullet journal that feels like real paper, with pages, washi tape and covers you choose.':
-      'Gerçek kâğıt hissi veren dijital bir bullet journal: sayfalar, washi bantlar ve senin seçtiğin kapaklar.',
+  'Your memories deserve a little home': 'Anıların küçük bir yuvayı hak ediyor',
+  'A little space for your thoughts, photographs, dreams and everyday moments, on pages that feel like real paper.':
+      'Düşüncelerin, fotoğrafların, hayallerin ve gündelik anların için küçük bir alan; gerçek kâğıt hissi veren sayfalarda.',
   'Pin photos, stickers and little joys': 'Fotoğraf, çıkartma ve küçük mutluluklar',
   'Add photos and stickers, pick a template for your day and keep a list of the little joys.':
       'Fotoğraf ve çıkartma ekle, gününe uygun bir şablon seç, küçük mutluluklarını not et.',

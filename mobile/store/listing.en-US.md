@@ -8,16 +8,18 @@ Paste each block into the matching Play Console field. Limits are checked below.
 Scraply
 ```
 
-## Short description (max 80 characters, 66 used)
+## Short description (max 80 characters, 60 used)
 
 ```
-Encrypted journal with pages, photos, stickers and vision boards.
+A little home for your memories. Private, encrypted journal.
 ```
 
 ## Full description (max 4000 characters)
 
 ```
-Scraply is a private digital bullet journal with the feel of paper.
+Your memories deserve a little home.
+
+Scraply is a little space for your thoughts, photographs, dreams and everyday moments, a private digital journal with the feel of paper.
 
 PAGES THAT FEEL LIKE PAPER
 Pick a cover and write on lined, dotted or grid paper. Every page is yours to fill the way you like.
@@ -45,7 +47,9 @@ PRIVATE BY DESIGN
 
 English and Turkish, with light and dark themes that follow your device.
 
-Your private corner of memories. Only you can read what you write.
+Collect moments. Create memories. Be yourself.
+
+Only you can read what you write.
 
 Privacy policy: https://scraply.melisauyar.com/privacy
 Delete your account: https://scraply.melisauyar.com/account/delete

@@ -16,7 +16,7 @@ const dmSans = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400"], varia
 
 export const metadata: Metadata = {
   title: "Scraply",
-  description: "A private, encrypted digital journal for memories, photos and little joys.",
+  description: "A little home for your memories: a private, end-to-end encrypted journal for your thoughts, photographs, dreams and everyday moments.",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

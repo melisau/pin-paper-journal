@@ -18,8 +18,8 @@ class OnboardingSlide {
 
 const onboardingSlides = <OnboardingSlide>[
   OnboardingSlide(
-    title: 'Your memories, on paper again',
-    body: 'A digital bullet journal that feels like real paper, with pages, washi tape and covers you choose.',
+    title: 'Your memories deserve a little home',
+    body: 'A little space for your thoughts, photographs, dreams and everyday moments, on pages that feel like real paper.',
     art: OnboardingArtKind.journal,
   ),
   OnboardingSlide(
