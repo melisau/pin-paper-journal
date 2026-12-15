@@ -75,4 +75,17 @@ void main() {
     });
     expect(inkFamily('something-new'), 'ScraplyHand');
   });
+
+  test('page dates are written and read as the shared YYYY-MM-DD day', () {
+    expect(isoDate(DateTime(2026, 3, 5)), '2026-03-05');
+    expect(isoDate(DateTime(987, 11, 30)), '0987-11-30');
+    // An earlier day than the 1st rolls back into the previous month.
+    expect(isoDate(DateTime(2026, 1, 0)), '2025-12-31');
+    expect(parseIsoDate('2026-03-05'), DateTime(2026, 3, 5));
+    expect(parseIsoDate(' 2024-02-29 '), DateTime(2024, 2, 29));
+    expect(parseIsoDate('2026-02-30'), isNull);
+    expect(parseIsoDate(''), isNull);
+    expect(parseIsoDate('5.3.2026'), isNull);
+    expect(todayIso(), isoDate(DateTime.now()));
+  });
 }

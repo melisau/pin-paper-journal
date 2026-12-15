@@ -6,7 +6,21 @@ import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();
 
-String todayIso() => DateTime.now().toIso8601String().substring(0, 10);
+String todayIso() => isoDate(DateTime.now());
+
+/// A calendar day as the shared `YYYY-MM-DD` page date (SHARED_CONTRACT.md §4).
+/// Uses the day as the person sees it on their own calendar, never UTC.
+String isoDate(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+
+/// Reads a `YYYY-MM-DD` page date; null when the value is empty or not a real day.
+DateTime? parseIsoDate(String value) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value.trim());
+  if (match == null) return null;
+  final year = int.parse(match.group(1)!), month = int.parse(match.group(2)!), day = int.parse(match.group(3)!);
+  final date = DateTime(year, month, day);
+  return date.year == year && date.month == month && date.day == day ? date : null;
+}
 
 final _uuidV4 = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$', caseSensitive: false);
 
