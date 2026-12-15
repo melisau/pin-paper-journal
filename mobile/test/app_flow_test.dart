@@ -723,6 +723,61 @@ void main() {
     expect(saved['visionBoard'], {'web-only': true});
   });
 
+  testWidgets('on a phone the page editor opens low and the page stays in view as a live preview', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400); // 360 x 800
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit page'));
+    await tester.pumpAndSettle();
+    final editor = tester.getRect(find.byKey(const ValueKey('page-edit-sheet')));
+    // The editor takes under half the screen ...
+    expect(editor.height, lessThan(800 * .5));
+    // ... and the whole page fits above it.
+    final page = tester.getRect(find.byKey(const ValueKey('journal-page')));
+    expect(page.bottom, lessThanOrEqualTo(editor.top + 1));
+    expect(page.height, greaterThan(150));
+    // A change in the editor shows on the page right away.
+    await tester.tap(find.byKey(const ValueKey('font-ink')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PaperPage>(find.byKey(const ValueKey('journal-page'))).page.font, 'ink');
+    // Pulled up for the longer settings, a strip of the page still shows; when the editor closes the page is full size.
+    await tester.drag(find.byKey(const ValueKey('page-edit-handle')), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('journal-page'))).height, greaterThan(0));
+    await tester.tap(find.text('Done').last);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('journal-page'))).height, greaterThan(page.height));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('page settings opened while writing keep the writing sheet in view above the editor', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400); // 360 x 800
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await openPageSheet(tester);
+    final editor = tester.getRect(find.byKey(const ValueKey('page-edit-sheet')));
+    final sheet = tester.getRect(find.byKey(const ValueKey('writing-sheet')));
+    expect(sheet.bottom, lessThanOrEqualTo(editor.top + 1));
+    expect(sheet.height, greaterThan(150));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('on a phone with the keyboard open the written text keeps most of the screen', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400); // 360 x 800
     tester.view.devicePixelRatio = 3;
