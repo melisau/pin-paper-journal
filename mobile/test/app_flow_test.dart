@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pin_paper/core/l10n.dart';
 import 'package:pin_paper/core/theme/app_theme.dart';
+import 'package:pin_paper/core/theme/tokens.dart';
 import 'package:pin_paper/crypto/journal_crypto.dart';
 import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
@@ -158,6 +159,10 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
     expect(find.byType(JournalScreen), findsOneWidget);
+    // "Continue writing" opens straight on the writing sheet of that page.
+    expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('writing-done')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('journal-page')), findsOneWidget);
   });
 
@@ -513,7 +518,7 @@ void main() {
     expect(saved['freeTexts'], isEmpty);
   });
 
-  testWidgets('writing happens under the visible page, not on a full screen', (tester) async {
+  testWidgets('writing fills the screen in the page\'s paper and shows the typed text', (tester) async {
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
     await tester.runAsync(() async {
@@ -521,33 +526,50 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();
-    final pageHeight = tester.getSize(find.byType(PaperPage)).height;
     await tester.tap(find.byKey(const ValueKey('write-note')));
     await tester.pumpAndSettle();
-    // The page keeps its size (it scrolls instead of shrinking) above the writing field.
-    expect(find.byType(PaperPage), findsOneWidget);
-    expect(tester.getSize(find.byType(PaperPage)).height, pageHeight);
-    final viewportBottom = tester.getBottomLeft(find.byKey(const ValueKey('page-fixed-scroll'))).dy;
-    expect(tester.getTopLeft(find.byKey(const ValueKey('page-writing'))).dy, greaterThanOrEqualTo(viewportBottom - 1));
-    expect(find.text('Waves and lemonade.'), findsWidgets);
+    // The writing sheet takes the place of the page, with the title and the text on it.
+    expect(find.byType(PaperPage), findsNothing);
+    final sheet = find.byKey(const ValueKey('writing-sheet'));
+    expect(sheet, findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Summer by the sea')), findsOneWidget);
+    expect(find.text('Waves and lemonade.'), findsOneWidget);
+    expect(find.text('19 characters'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('page-writing')), 'Salt on my lips');
     await tester.pump();
-    // The page shows the letters as they are typed.
-    expect(find.descendant(of: find.byType(PaperPage), matching: find.text('Salt on my lips')), findsOneWidget);
+    expect(find.text('15 characters'), findsOneWidget);
     final saved = await savedPage(tester, session);
     expect(saved['note'], 'Salt on my lips');
 
     await tester.tap(find.byKey(const ValueKey('writing-done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('page-writing')), findsNothing);
-    // Tapping the written text on the page starts writing again.
+    // The page shows what was written; tapping it starts writing again.
     await tester.tap(find.descendant(of: find.byType(PaperPage), matching: find.text('Salt on my lips')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
   });
 
-  testWidgets('writing panel shows font, size and ink choices without opening settings', (tester) async {
+  testWidgets('back while writing closes the writing sheet, not the journal', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('write-note')));
+    await tester.pumpAndSettle();
+    final handled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled, isTrue);
+    expect(find.byKey(const ValueKey('page-writing')), findsNothing);
+    expect(find.byType(JournalScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('journal-page')), findsOneWidget);
+  });
+
+  testWidgets('the slim writing bar changes font, size and ink without leaving the text', (tester) async {
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
     await tester.runAsync(() async {
@@ -558,13 +580,27 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('write-note')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('writing-settings')), findsOneWidget);
+    // Font choices stay folded away until asked for.
+    expect(find.byKey(const ValueKey('quick-font-serif')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('writing-fonts')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quick-font-serif')));
     await tester.tap(find.byKey(const ValueKey('quick-size-up')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('writing-inks')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('quick-font-serif')), findsNothing);
+    final inkKey = colorToHex(PaperColors.inks.last);
+    await tester.tap(find.byKey(ValueKey('quick-ink-$inkKey')));
     await tester.pump();
     final saved = await savedPage(tester, session);
     expect(saved['font'], 'serif');
     expect(saved['fontSize'], isA<int>());
+    expect(saved['textColor'], inkKey);
     expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
+    // The text on the sheet uses the new font and ink.
+    final field = tester.widget<TextField>(find.byKey(const ValueKey('page-writing')));
+    expect(field.style?.color, PaperColors.inks.last);
   });
 
   testWidgets('rotation: type exact degrees, straighten, and twist with two fingers', (tester) async {
@@ -687,9 +723,10 @@ void main() {
     expect(saved['visionBoard'], {'web-only': true});
   });
 
-  testWidgets('on a phone the writing field uses the full width of the panel', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2340); // 360 x 780
+  testWidgets('on a phone with the keyboard open the written text keeps most of the screen', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400); // 360 x 800
     tester.view.devicePixelRatio = 3;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3); // keyboard
     addTearDown(tester.view.reset);
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
@@ -700,10 +737,17 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('write-note')));
     await tester.pumpAndSettle();
+    final sheet = tester.getRect(find.byKey(const ValueKey('writing-sheet')));
+    final bar = tester.getRect(find.byKey(const ValueKey('writing-toolbar')));
     final field = tester.getRect(find.byKey(const ValueKey('page-writing')));
-    expect(field.width, greaterThan(360 * .8), reason: 'the field used to share its row with the Done button');
-    // Done sits above the field, next to the fonts.
-    expect(tester.getRect(find.byKey(const ValueKey('writing-done'))).bottom, lessThanOrEqualTo(field.top));
+    expect(field.width, greaterThan(360 * .8));
+    // The style options are one slim bar, not a panel over half the screen.
+    expect(bar.height, lessThan(64));
+    expect(bar.top, greaterThanOrEqualTo(sheet.bottom));
+    expect(bar.bottom, lessThanOrEqualTo(800 - 300 + 1));
+    expect(sheet.height, greaterThan((800 - 300) * .6));
+    // Done sits in the top bar.
+    expect(tester.getRect(find.byKey(const ValueKey('writing-done'))).bottom, lessThanOrEqualTo(sheet.top));
     expect(tester.takeException(), isNull);
   });
 
@@ -731,9 +775,16 @@ void main() {
     expect(saved['pageDate'], yesterday);
     expect(saved['note'], 'Waves and lemonade.');
     expect(saved['visionBoard'], {'web-only': true});
-    expect(find.descendant(of: find.byType(PaperPage), matching: find.text(yesterday)), findsOneWidget);
-    // Still writing on the same page.
+    // Still writing on the same page, and the sheet shows the new day.
     expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
+    final shown = tester.widget<Text>(find.descendant(
+      of: find.byKey(const ValueKey('writing-sheet-date')),
+      matching: find.byType(Text),
+    ));
+    expect(shown.data, isNot(contains('No date')));
+    await tester.tap(find.byKey(const ValueKey('writing-done')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(PaperPage), matching: find.text(yesterday)), findsOneWidget);
   });
 
   testWidgets('a page can be added for an earlier day from the menu', (tester) async {

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -62,8 +63,6 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   bool _drawing = false;
   bool _reading = false;
   bool _writing = false;
-  // Height of the page area before the keyboard opened; the page keeps it while writing.
-  double? _pageAreaHeight;
   final _noteField = TextEditingController();
   final _captureKey = GlobalKey();
   late final DrawingSession _pen;
@@ -202,8 +201,9 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   @override
   void editText() => _startWriting();
 
-  /// Writing happens under the page, not on a separate screen: the page stays
-  /// visible above the keyboard and shows each letter as it is typed.
+  /// Writing opens a full-height sheet in the page's own paper, font and ink,
+  /// like a notes app: what is typed stays in view above the keyboard, and the
+  /// style options sit in one slim bar instead of a panel over half the screen.
   void _startWriting() {
     if (_journal.pages.isEmpty || _journal.saveState == SaveState.conflict) return;
     _noteField.text = _journal.pages[_index].note;
@@ -414,7 +414,13 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
         final loading = _journal.saveState == SaveState.loading && pages.isEmpty;
         final conflict = _journal.saveState == SaveState.conflict;
         if (_index >= pages.length && pages.isNotEmpty) _index = pages.length - 1;
-        return Scaffold(
+        return PopScope(
+          // Back while writing closes the writing sheet, not the journal.
+          canPop: !_writing,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _writing) _stopWriting();
+          },
+          child: Scaffold(
           backgroundColor: AppColorsDesk.of(context),
           appBar: AppBar(
             backgroundColor: AppColorsDesk.of(context),
@@ -422,7 +428,19 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               Text(widget.board ? context.t('Vision board') : widget.book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               _SaveStatus(journal: _journal),
             ]),
-            actions: _reading
+            actions: _writing && !loading
+                ? [
+                    Padding(
+                      padding: const EdgeInsets.only(right: Space.s1),
+                      child: FilledButton.tonalIcon(
+                        key: const ValueKey('writing-done'),
+                        onPressed: _stopWriting,
+                        icon: const Icon(Icons.check, size: Sizes.iconMd),
+                        label: Text(context.t('Done')),
+                      ),
+                    ),
+                  ]
+                : _reading
                 ? [
                     IconButton(
                       tooltip: context.t('Share page as image'),
@@ -488,47 +506,54 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               Expanded(
                 child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : LayoutBuilder(builder: (context, area) {
-                        if (!_writing) _pageAreaHeight = area.maxHeight;
-                        final fixed = _writing && _pageAreaHeight != null && _pageAreaHeight! > area.maxHeight ? _pageAreaHeight : null;
-                        final pager = PageView.builder(
-                        controller: _pager,
-                        physics: _drawing ? const NeverScrollableScrollPhysics() : null,
-                        itemCount: pages.length,
-                        onPageChanged: (i) => setState(() {
-                          _index = i;
-                          _writing = false;
-                        }),
-                        itemBuilder: (context, i) => PageTurn(
-                          pager: _pager,
-                          index: i,
-                          current: _index,
-                          child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
-                            child: RepaintBoundary(
-                              key: i == _index ? _captureKey : null,
-                              child: PaperPage(
-                              key: i == _index ? const ValueKey('journal-page') : null,
-                              page: pages[i],
+                    : Stack(fit: StackFit.expand, children: [
+                        // Kept in the tree while writing so the open page and
+                        // its position are still there when writing ends.
+                        Offstage(
+                          offstage: _writing,
+                          child: PageView.builder(
+                            controller: _pager,
+                            physics: _drawing ? const NeverScrollableScrollPhysics() : null,
+                            itemCount: pages.length,
+                            onPageChanged: (i) => setState(() {
+                              _index = i;
+                              _writing = false;
+                            }),
+                            itemBuilder: (context, i) => PageTurn(
+                              pager: _pager,
                               index: i,
-                              host: this,
-                              editable: !conflict && !_drawing && !_reading,
-                              overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
+                              current: _index,
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
+                                  child: RepaintBoundary(
+                                    key: i == _index ? _captureKey : null,
+                                    child: PaperPage(
+                                      key: i == _index ? const ValueKey('journal-page') : null,
+                                      page: pages[i],
+                                      index: i,
+                                      host: this,
+                                      editable: !conflict && !_drawing && !_reading,
+                                      overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                        ),
-                      );
-                        // While writing the keyboard shrinks the area: keep the page at its
-                        // normal size and let the area scroll instead.
-                        return SingleChildScrollView(
-                          key: const ValueKey('page-fixed-scroll'),
-                          physics: fixed == null ? const NeverScrollableScrollPhysics() : null,
-                          child: SizedBox(height: fixed ?? area.maxHeight, child: pager),
-                        );
-                      }),
+                        if (_writing && _index < pages.length)
+                          Positioned.fill(
+                            child: _WritingSheet(
+                              controller: _noteField,
+                              page: pages[_index],
+                              index: _index,
+                              readOnly: conflict,
+                              onChanged: (v) => _journal.updatePage(_index, (d) => d['note'] = v),
+                              onDate: _pickPageDate,
+                            ),
+                          ),
+                      ]),
               ),
               if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
               if (!loading && _reading)
@@ -536,14 +561,11 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               else if (!loading && _drawing)
                 DrawingBar(session: _pen, onDone: () => _toggleDrawing(false))
               else if (!loading && _writing)
-                _WritingPanel(
-                  controller: _noteField,
+                _WritingToolbar(
                   page: pages[_index],
                   onStyle: (k, v) => _journal.updatePage(_index, (d) => d[k] = v),
-                  onChanged: (v) => _journal.updatePage(_index, (d) => d['note'] = v),
                   onSettings: () => showPageEditSheet(context, _journal, _index),
                   onDate: _pickPageDate,
-                  onDone: _stopWriting,
                 )
               else if (!loading)
                 _Toolbar(
@@ -556,6 +578,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   onArea: () => showAddAreaSheet(context, _journal, _index),
                 ),
             ]),
+          ),
           ),
         );
       },
@@ -711,246 +734,325 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
-/// The note field docked under the page while writing, with the style
-/// options (font, size, ink) in plain view and a labelled "more" button.
-///
-/// The field uses the full width of the panel: on phones the old layout put a
-/// 96 px Done button beside it, which left only about half the screen for the
-/// text. Done now sits in the top row next to the fonts.
-class _WritingPanel extends StatelessWidget {
-  const _WritingPanel({
+/// The writing surface: a full-height sheet in the page's own paper colour,
+/// font and ink, with the page name, day and title at the top and the text
+/// typed straight under them. It scrolls as a whole, so the line being written
+/// stays in view above the keyboard (like a phone's notes app).
+class _WritingSheet extends StatefulWidget {
+  const _WritingSheet({
     required this.controller,
     required this.page,
+    required this.index,
     required this.onChanged,
-    required this.onStyle,
-    required this.onSettings,
     required this.onDate,
-    required this.onDone,
+    this.readOnly = false,
   });
 
   final TextEditingController controller;
   final JournalPage page;
+  final int index;
   final ValueChanged<String> onChanged;
-  final void Function(String key, Object value) onStyle;
-  final VoidCallback onSettings;
   final VoidCallback onDate;
-  final VoidCallback onDone;
+  final bool readOnly;
+
+  @override
+  State<_WritingSheet> createState() => _WritingSheetState();
+}
+
+class _WritingSheetState extends State<_WritingSheet> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// A tap on the empty paper below the text continues at the end.
+  void _writeAtEnd() {
+    if (widget.readOnly) return;
+    final text = widget.controller.text;
+    widget.controller.selection = TextSelection.collapsed(offset: text.length);
+    _focus.requestFocus();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final page = widget.page;
+    final paper = parseHexColor(page.paperColor, PaperColors.defaultPaper);
+    final ink = parseHexColor(page.textColor, PaperColors.defaultInk);
+    final faint = ink.withValues(alpha: .65);
+    final writing = inkStyle(page.font, page.fontSize.clamp(12, 34).toDouble(), ink, height: 1.55);
+    final small = TextStyle(fontSize: 12, color: faint, letterSpacing: 1.1);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.s1, 0, Space.s1, Space.s1),
+      child: DecoratedBox(
+        key: const ValueKey('writing-sheet'),
+        decoration: BoxDecoration(
+          color: paper,
+          borderRadius: BorderRadius.circular(Radii.card),
+          boxShadow: const [BoxShadow(color: Color(0x2924362D), blurRadius: 16, offset: Offset(0, 4))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.card),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _writeAtEnd,
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                key: const ValueKey('writing-scroll'),
+                padding: const EdgeInsets.fromLTRB(Space.s3, Space.s2, Space.s3, Space.s3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            displayPageName(context, page.pageName(widget.index)).toUpperCase(),
+                            style: small,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        InkWell(
+                          key: const ValueKey('writing-sheet-date'),
+                          onTap: widget.readOnly ? null : widget.onDate,
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: Space.half, vertical: Space.half),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.event_outlined, size: Sizes.iconSm, color: faint),
+                                const SizedBox(width: Space.half),
+                                Text(formatPageDate(context, page.pageDate), style: small.copyWith(letterSpacing: 0)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Space.s1),
+                    Text(
+                      context.t(page.title),
+                      style: inkStyle('serif', 22, ink, weight: FontWeight.w600, height: 1.25),
+                    ),
+                    const SizedBox(height: Space.half),
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: widget.controller,
+                      builder: (context, value, _) => Text(
+                        context.t('{count} characters').replaceAll('{count}', '${value.text.characters.length}'),
+                        key: const ValueKey('writing-count'),
+                        style: small.copyWith(letterSpacing: 0),
+                      ),
+                    ),
+                    const SizedBox(height: Space.s1_5),
+                    // At least as tall as the paper left below the title, so a
+                    // tap anywhere on the empty page puts the cursor in the text.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: math.max(0, box.maxHeight - 140)),
+                      child: TextField(
+                        key: const ValueKey('page-writing'),
+                        controller: widget.controller,
+                        focusNode: _focus,
+                        autofocus: !widget.readOnly,
+                        readOnly: widget.readOnly,
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: writing,
+                        cursorColor: ink,
+                        scrollPadding: const EdgeInsets.all(Space.s4),
+                        // No box around the text: it is written straight on the paper.
+                        decoration: InputDecoration(
+                          hintText: context.t('Write on the page…'),
+                          hintStyle: writing.copyWith(color: ink.withValues(alpha: .4)),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        onChanged: widget.onChanged,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _ToolStrip { none, fonts, inks }
+
+/// One slim bar above the keyboard while writing. Font and ink open a single
+/// row of choices just above it, so the keyboard stays open and the written
+/// text stays in view; size changes in place; the day and the full page
+/// settings are one tap each.
+class _WritingToolbar extends StatefulWidget {
+  const _WritingToolbar({required this.page, required this.onStyle, required this.onSettings, required this.onDate});
+
+  final JournalPage page;
+  final void Function(String key, Object value) onStyle;
+  final VoidCallback onSettings;
+  final VoidCallback onDate;
+
+  @override
+  State<_WritingToolbar> createState() => _WritingToolbarState();
+}
+
+class _WritingToolbarState extends State<_WritingToolbar> {
+  _ToolStrip _open = _ToolStrip.none;
+
+  void _toggle(_ToolStrip strip) => setState(() => _open = _open == strip ? _ToolStrip.none : strip);
+
+  @override
+  Widget build(BuildContext context) {
+    final page = widget.page;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final size = page.fontSize.round().clamp(12, 34);
     final ink = parseHexColor(page.textColor, PaperColors.defaultInk);
-    // Never taller than most of what is left above the keyboard: on a small
-    // phone the panel scrolls instead of pushing the page away completely.
-    final media = MediaQuery.of(context);
-    final room = media.size.height - media.viewInsets.bottom - media.padding.top - Sizes.topbar;
-    final maxPanelHeight = room > 0 ? room * .72 : double.infinity;
-    Widget sizeButton(String key, IconData icon, String tip, int next) =>
-        IconButton.outlined(
-          key: ValueKey(key),
-          tooltip: tip,
-          visualDensity: VisualDensity.compact,
-          icon: Icon(icon, size: Sizes.iconMd),
-          onPressed: next < 12 || next > 34
-              ? null
-              : () => onStyle('fontSize', next),
-        );
-    return Container(
-      margin: const EdgeInsets.fromLTRB(Space.s1, 0, Space.s1, Space.s1),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(Radii.sheet),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxPanelHeight),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Space.s1),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 40,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          for (final f in pageFonts)
-                            Padding(
-                              padding: const EdgeInsets.only(right: Space.s1),
-                              child: ChoiceChip(
-                                key: ValueKey('quick-font-$f'),
-                                label: Text(
-                                  context.t(pageFontLabels[f]!),
-                                  style: inkStyle(f, 16, scheme.onSurface, height: 1.2),
-                                ),
-                                selected:
-                                    page.font == f ||
-                                    (!pageFonts.contains(page.font) && f == 'hand'),
-                                onSelected: (_) => onStyle('font', f),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: Space.s1),
-                  FilledButton.icon(
-                    key: const ValueKey('writing-done'),
-                    onPressed: onDone,
-                    style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
-                      padding: const EdgeInsets.symmetric(horizontal: Space.s1_5),
-                    ),
-                    icon: const Icon(Icons.check, size: Sizes.iconMd),
-                    label: Text(context.t('Done')),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.s1),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: Space.s1_5, vertical: Space.s1),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest.withValues(alpha: .5),
-                  borderRadius: BorderRadius.circular(Radii.control),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: TextField(
-                  key: const ValueKey('page-writing'),
-                  controller: controller,
-                  autofocus: true,
-                  minLines: 3,
-                  maxLines: 6,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: theme.textTheme.bodyLarge,
-                  decoration: InputDecoration(
-                    hintText: context.t('Write on the page…'),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  onChanged: onChanged,
+    final font = pageFonts.contains(page.font) ? page.font : 'hand';
+
+    Widget sizeButton(String key, IconData icon, String tip, int next) => IconButton(
+      key: ValueKey(key),
+      tooltip: tip,
+      visualDensity: VisualDensity.compact,
+      icon: Icon(icon, size: Sizes.iconMd),
+      onPressed: next < 12 || next > 34 ? null : () => widget.onStyle('fontSize', next),
+    );
+
+    Widget toggle(String key, String tip, _ToolStrip strip, Widget child) => IconButton(
+      key: ValueKey(key),
+      tooltip: tip,
+      isSelected: _open == strip,
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(backgroundColor: _open == strip ? scheme.secondaryContainer : null),
+      onPressed: () => _toggle(strip),
+      icon: child,
+    );
+
+    final strip = switch (_open) {
+      _ToolStrip.none => const SizedBox(width: double.infinity),
+      _ToolStrip.fonts => SizedBox(
+        height: Sizes.controlLg,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: Space.s1, vertical: Space.half),
+          children: [
+            for (final f in pageFonts)
+              Padding(
+                padding: const EdgeInsets.only(right: Space.s1),
+                child: ChoiceChip(
+                  key: ValueKey('quick-font-$f'),
+                  label: Text(context.t(pageFontLabels[f]!), style: inkStyle(f, 16, scheme.onSurface, height: 1.2)),
+                  selected: font == f,
+                  onSelected: (_) => widget.onStyle('font', f),
                 ),
               ),
-              const SizedBox(height: Space.s1),
-              Row(
-                children: [
-                  sizeButton(
-                    'quick-size-down',
-                    Icons.remove,
-                    context.t('Smaller'),
-                    size - 2,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s1),
-                    child: Text(
-                      '$size',
-                      key: const ValueKey('quick-size'),
-                      style: theme.textTheme.labelLarge,
-                    ),
-                  ),
-                  sizeButton(
-                    'quick-size-up',
-                    Icons.add,
-                    context.t('Larger'),
-                    size + 2,
-                  ),
-                  const SizedBox(width: Space.s1),
-                  Expanded(
-                    child: SizedBox(
-                      height: 40,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          for (final c in PaperColors.inks)
-                            Semantics(
-                              label: colorToHex(c),
-                              button: true,
-                              child: GestureDetector(
-                                key: ValueKey('quick-ink-${colorToHex(c)}'),
-                                onTap: () => onStyle('textColor', colorToHex(c)),
-                                child: Container(
-                                  width: 40,
-                                  alignment: Alignment.center,
-                                  color: Colors.transparent,
-                                  child: Container(
-                                    width: 26,
-                                    height: 26,
-                                    decoration: BoxDecoration(
-                                      color: c,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: ink == c
-                                            ? scheme.primary
-                                            : scheme.outlineVariant,
-                                        width: ink == c ? 3 : 1,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.s1),
-              // Own full-width row so the extra options are easy to find. The
-              // page's day sits here too, for writing about an earlier day.
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('writing-date'),
-                      onPressed: onDate,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(Sizes.controlLg),
-                        padding: const EdgeInsets.symmetric(horizontal: Space.s1),
-                      ),
-                      icon: const Icon(Icons.event_outlined, size: Sizes.iconMd),
-                      label: Text(
-                        formatPageDate(context, page.pageDate),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: Space.s1),
-                  Expanded(
-                    flex: 3,
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('writing-settings'),
-                      onPressed: onSettings,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(Sizes.controlLg),
-                        padding: const EdgeInsets.symmetric(horizontal: Space.s1),
-                      ),
-                      icon: const Icon(Icons.tune, size: Sizes.iconMd),
-                      label: Text(
-                        context.t('Page settings'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          ],
         ),
+      ),
+      _ToolStrip.inks => SizedBox(
+        height: Sizes.controlLg,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+          children: [
+            for (final c in PaperColors.inks)
+              Semantics(
+                label: colorToHex(c),
+                button: true,
+                selected: ink == c,
+                child: GestureDetector(
+                  key: ValueKey('quick-ink-${colorToHex(c)}'),
+                  onTap: () => widget.onStyle('textColor', colorToHex(c)),
+                  child: Container(
+                    width: Sizes.controlLg,
+                    alignment: Alignment.center,
+                    color: Colors.transparent,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: c,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: ink == c ? scheme.primary : scheme.outlineVariant,
+                          width: ink == c ? 3 : 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    };
+
+    return Material(
+      key: const ValueKey('writing-toolbar'),
+      color: scheme.surface,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Divider(height: 1, color: scheme.outlineVariant),
+          AnimatedSize(duration: Motion.fast, curve: Motion.easeOut, alignment: Alignment.bottomCenter, child: strip),
+          SizedBox(
+            height: Sizes.controlLg + Space.half,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                toggle(
+                  'writing-fonts',
+                  context.t('Font'),
+                  _ToolStrip.fonts,
+                  Text('Aa', style: inkStyle(font, 18, scheme.onSurface, height: 1)),
+                ),
+                sizeButton('quick-size-down', Icons.remove, context.t('Smaller'), size - 2),
+                Text('$size', key: const ValueKey('quick-size'), style: theme.textTheme.labelLarge),
+                sizeButton('quick-size-up', Icons.add, context.t('Larger'), size + 2),
+                toggle(
+                  'writing-inks',
+                  context.t('Ink'),
+                  _ToolStrip.inks,
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: ink,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('writing-date'),
+                  tooltip: context.t('Page date'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.event_outlined, size: Sizes.iconLg),
+                  onPressed: widget.onDate,
+                ),
+                IconButton(
+                  key: const ValueKey('writing-settings'),
+                  tooltip: context.t('Page settings'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.tune, size: Sizes.iconLg),
+                  onPressed: widget.onSettings,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
