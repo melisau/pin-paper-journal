@@ -12,6 +12,7 @@ import 'package:pin_paper/data/journal_page.dart';
 import 'package:pin_paper/features/auth/auth_screen.dart';
 import 'package:pin_paper/features/drawing/drawing_raster.dart';
 import 'package:pin_paper/features/journal/journal_screen.dart';
+import 'package:pin_paper/features/journal/page_date_picker.dart';
 import 'package:pin_paper/features/journal/paper_page.dart';
 import 'package:pin_paper/features/library/library_screen.dart';
 import 'package:pin_paper/state/session_controller.dart';
@@ -684,5 +685,111 @@ void main() {
     final saved = await savedPage(tester, session);
     expect(saved['templateLocked'], isTrue);
     expect(saved['visionBoard'], {'web-only': true});
+  });
+
+  testWidgets('on a phone the writing field uses the full width of the panel', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340); // 360 x 780
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('write-note')));
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byKey(const ValueKey('page-writing')));
+    expect(field.width, greaterThan(360 * .8), reason: 'the field used to share its row with the Done button');
+    // Done sits above the field, next to the fonts.
+    expect(tester.getRect(find.byKey(const ValueKey('writing-done'))).bottom, lessThanOrEqualTo(field.top));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the writing panel moves the page to an earlier day, saved like any page date', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('write-note')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('writing-date')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageDateDialog), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('page-date-yesterday')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('page-date-confirm')));
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    final yesterday = isoDate(DateTime(now.year, now.month, now.day - 1));
+    final saved = await savedPage(tester, session);
+    expect(saved['pageDate'], yesterday);
+    expect(saved['note'], 'Waves and lemonade.');
+    expect(saved['visionBoard'], {'web-only': true});
+    expect(find.descendant(of: find.byType(PaperPage), matching: find.text(yesterday)), findsOneWidget);
+    // Still writing on the same page.
+    expect(find.byKey(const ValueKey('page-writing')), findsOneWidget);
+  });
+
+  testWidgets('a page can be added for an earlier day from the menu', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-past-page')));
+    await tester.pumpAndSettle();
+    // The calendar opens on yesterday; go back one month and pick the 3rd.
+    await tester.tap(find.byKey(const ValueKey('page-date-previous')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('page-date-day-3')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('page-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 / 2'), findsOneWidget);
+
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    final expected = isoDate(DateTime(yesterday.year, yesterday.month - 1, 3));
+    await settleSave(tester);
+    await settleSave(tester);
+    final key = await session.journals.journalKey(master, journalId);
+    final rows = [...backend.pages[journalId]!]..sort((a, b) => (a['position'] as int).compareTo(b['position'] as int));
+    final dates = (await tester.runAsync(() async => [
+          for (final row in rows) (await decryptJson(Map<String, dynamic>.from(row['encrypted_payload'] as Map), key))['pageDate'],
+        ]))!;
+    expect(dates, [todayIso(), expected]);
+  });
+
+  testWidgets('the date picker speaks Turkish and stops one year ahead', (tester) async {
+    await tester.pumpWidget(host(
+      null,
+      Scaffold(body: PageDateDialog(initial: '2028-06-01', today: DateTime(2026, 12, 15))),
+      language: AppLanguage.tr,
+    ));
+    await tester.pump();
+    // Later than one year ahead is pulled back to the last allowed day.
+    expect(find.byKey(const ValueKey('page-date-selected')), findsOneWidget);
+    expect(find.text('15 Ara 2027'), findsOneWidget);
+    expect(find.text('Aralık'), findsWidgets);
+    expect(find.text('Tarih seç'), findsOneWidget);
+    final next = tester.widget<IconButton>(find.byKey(const ValueKey('page-date-next')));
+    expect(next.onPressed, isNull);
+    // Days after the last allowed one cannot be picked.
+    await tester.tap(find.byKey(const ValueKey('page-date-day-20')));
+    await tester.pump();
+    expect(find.text('15 Ara 2027'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('page-date-day-2')));
+    await tester.pump();
+    expect(find.text('2 Ara 2027'), findsOneWidget);
   });
 }

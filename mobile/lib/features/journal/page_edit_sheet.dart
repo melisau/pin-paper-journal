@@ -6,6 +6,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
 import '../../data/page_templates.dart';
 import '../../state/journal_controller.dart';
+import 'page_date_picker.dart';
 
 /// Title, lists and paper style of one page (the note is written on the page itself). Every change is applied at once
 /// and autosaved by the journal controller.
@@ -71,6 +72,12 @@ class _PageEditorState extends State<_PageEditor> {
     input.clear();
   }
 
+  Future<void> _pickDate() async {
+    final picked = await showPageDatePicker(context, initial: page.pageDate);
+    if (picked == null || !mounted) return;
+    _edit((d) => d['pageDate'] = picked);
+  }
+
   void _removeItem(String list, Object id) =>
       _edit((data) => data[list] = ((data[list] as List?) ?? []).where((i) => (i as Map)['id'] != id).toList());
 
@@ -96,7 +103,22 @@ class _PageEditorState extends State<_PageEditor> {
             textCapitalization: TextCapitalization.sentences,
             onChanged: (v) => _edit((d) => d['title'] = v),
           ),
-          const SizedBox(height: Space.s3),
+          const SizedBox(height: Space.s1),
+          // The page's day: change it to write an entry for an earlier day.
+          ListTile(
+            key: const ValueKey('page-date'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.event_outlined),
+            title: Text(context.t('Date')),
+            subtitle: Text(formatPageDate(context, p.pageDate)),
+            trailing: TextButton(
+              key: const ValueKey('page-date-change'),
+              onPressed: _pickDate,
+              child: Text(context.t('Change date')),
+            ),
+            onTap: _pickDate,
+          ),
+          const SizedBox(height: Space.s2),
           Text(context.t('Writing style'), style: theme.textTheme.titleMedium),
           const SizedBox(height: Space.s1),
           Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [

@@ -66,6 +66,9 @@ lib/
 - Pages: swipe between pages, add / delete pages, edit title, note, little
   joys, to-do template, paper and ink colour; move, resize, rotate and remove
   photos and stickers.
+- Page dates: change a page's day (writing panel or Edit page) or add a page
+  for an earlier day from the menu. Any day from 1900 up to one year ahead;
+  stored as the usual `YYYY-MM-DD` pageDate inside the encrypted payload.
 - Photos: picked from the gallery, resized to 1600 px WebP (JPEG on iOS),
   2 MB limit, kept encrypted on the phone until uploaded, encrypted with the
   journal key, ciphertext cached on disk.
