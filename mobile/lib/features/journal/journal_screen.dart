@@ -64,6 +64,11 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   bool _reading = false;
   bool _writing = false;
   final _noteField = TextEditingController();
+
+  /// Height of the open page editor as a share of the screen (0 while it is closed), so the page can be fitted into
+  /// the space above it and stay in view as a live preview.
+  final _editSheet = ValueNotifier<double>(0);
+  final _pageAreaKey = GlobalKey();
   final _captureKey = GlobalKey();
   late final DrawingSession _pen;
   bool _startApplied = false;
@@ -141,6 +146,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     _pen.dispose();
     _journal.dispose();
     _pager.dispose();
+    _editSheet.dispose();
     _noteField.dispose();
     super.dispose();
   }
@@ -403,6 +409,18 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     }
   }
 
+  Future<void> _openPageEditor() => showPageEditSheet(context, _journal, _index, extent: _editSheet);
+
+  /// How much of the page area the page editor covers, so the page can shrink into the part still in view. A small
+  /// strip is always left for the page, however far the editor is pulled up.
+  double _coveredByEditor(double extent) {
+    final box = _pageAreaKey.currentContext?.findRenderObject() as RenderBox?;
+    if (extent <= 0 || box == null || !box.hasSize) return 0;
+    final sheetTop = MediaQuery.sizeOf(context).height * (1 - extent);
+    final areaBottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+    return (areaBottom - sheetTop).clamp(0, math.max(0, box.size.height - 120)).toDouble();
+  }
+
   void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   @override
@@ -462,7 +480,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   'earlier' => _moveCurrent(_index - 1),
                   'later' => _moveCurrent(_index + 1),
                   'order' => _openOrder(),
-                  'settings' => showPageEditSheet(context, _journal, _index),
+                  'settings' => _openPageEditor(),
                   'past' => _addPastPage(),
                   'reading' => setState(() => _reading = true),
                   'share' => _sharePage(),
@@ -506,7 +524,19 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
               Expanded(
                 child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : Stack(fit: StackFit.expand, children: [
+                    // While the page editor is open the page (or the
+                    // writing sheet) shrinks into the space above it, so
+                    // every change can be seen as it is made.
+                    : SizedBox.expand(
+                        key: _pageAreaKey,
+                        child: ValueListenableBuilder<double>(
+                          valueListenable: _editSheet,
+                          builder: (context, extent, area) => Padding(
+                            key: const ValueKey('page-preview-area'),
+                            padding: EdgeInsets.only(bottom: _coveredByEditor(extent)),
+                            child: area,
+                          ),
+                          child: Stack(fit: StackFit.expand, children: [
                         // Kept in the tree while writing so the open page and
                         // its position are still there when writing ends.
                         Offstage(
@@ -554,6 +584,8 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                             ),
                           ),
                       ]),
+                        ),
+                      ),
               ),
               if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
               if (!loading && _reading)
@@ -564,7 +596,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                 _WritingToolbar(
                   page: pages[_index],
                   onStyle: (k, v) => _journal.updatePage(_index, (d) => d[k] = v),
-                  onSettings: () => showPageEditSheet(context, _journal, _index),
+                  onSettings: () => _openPageEditor(),
                   onDate: _pickPageDate,
                 )
               else if (!loading)

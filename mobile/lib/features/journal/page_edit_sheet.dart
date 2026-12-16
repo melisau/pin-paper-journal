@@ -10,17 +10,43 @@ import 'page_date_picker.dart';
 
 /// Title, lists and paper style of one page (the note is written on the page itself). Every change is applied at once
 /// and autosaved by the journal controller.
-Future<void> showPageEditSheet(BuildContext context, JournalController journal, int index) =>
-    showModalBottomSheet<void>(
+///
+/// The sheet opens low, so the page stays in view above it and every change shows on the page as it is made. It can be
+/// dragged up for the longer settings and back down to look at the page. [extent] follows the sheet's height (as a
+/// share of the screen) so the screen behind can fit the page into the space above it; it is 0 again once the sheet
+/// closes.
+Future<void> showPageEditSheet(BuildContext context, JournalController journal, int index, {ValueNotifier<double>? extent}) async {
+  extent?.value = pageEditSheetSize;
+  try {
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .85,
-        maxChildSize: .95,
-        builder: (context, scroll) => _PageEditor(journal: journal, index: index, scroll: scroll),
+      // A light scrim: the page behind is the preview, so it must stay easy to see.
+      barrierColor: Colors.black12,
+      builder: (context) => NotificationListener<DraggableScrollableNotification>(
+        onNotification: (n) {
+          extent?.value = n.extent;
+          return false;
+        },
+        child: DraggableScrollableSheet(
+          key: const ValueKey('page-edit-sheet'),
+          expand: false,
+          initialChildSize: pageEditSheetSize,
+          minChildSize: .2,
+          maxChildSize: .92,
+          snap: true,
+          snapSizes: const [pageEditSheetSize],
+          builder: (context, scroll) => _PageEditor(journal: journal, index: index, scroll: scroll),
+        ),
       ),
     );
+  } finally {
+    extent?.value = 0;
+  }
+}
+
+/// How much of the screen the page editor takes when it opens.
+const pageEditSheetSize = .42;
 
 class _PageEditor extends StatefulWidget {
   const _PageEditor({required this.journal, required this.index, required this.scroll});
@@ -92,33 +118,22 @@ class _PageEditorState extends State<_PageEditor> {
         controller: widget.scroll,
         padding: const EdgeInsets.fromLTRB(Space.s3, 0, Space.s3, Space.s4),
         children: [
+          // Grab bar: dragging anywhere on the sheet resizes it; this shows that it can be dragged.
+          Center(
+            child: Container(
+              key: const ValueKey('page-edit-handle'),
+              margin: const EdgeInsets.symmetric(vertical: Space.s1),
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(color: theme.colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
           Row(children: [
             Expanded(child: Text(context.t('Edit page'), style: theme.textTheme.titleLarge)),
             TextButton(onPressed: () => Navigator.pop(context), child: Text(context.t('Done'))),
           ]),
-          const SizedBox(height: Space.s2),
-          TextField(
-            controller: _title,
-            decoration: InputDecoration(labelText: context.t('Title')),
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (v) => _edit((d) => d['title'] = v),
-          ),
-          const SizedBox(height: Space.s1),
-          // The page's day: change it to write an entry for an earlier day.
-          ListTile(
-            key: const ValueKey('page-date'),
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_outlined),
-            title: Text(context.t('Date')),
-            subtitle: Text(formatPageDate(context, p.pageDate)),
-            trailing: TextButton(
-              key: const ValueKey('page-date-change'),
-              onPressed: _pickDate,
-              child: Text(context.t('Change date')),
-            ),
-            onTap: _pickDate,
-          ),
-          const SizedBox(height: Space.s2),
+          // The look of the page comes first: it is what the page above
+          // previews while the editor sits low on the screen.
           Text(context.t('Writing style'), style: theme.textTheme.titleMedium),
           const SizedBox(height: Space.s1),
           Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
@@ -145,6 +160,55 @@ class _PageEditorState extends State<_PageEditor> {
             ),
             SizedBox(width: 40, child: Text('${p.fontSize.round()}')),
           ]),
+          const SizedBox(height: Space.s3),
+          Text(context.t('Paper'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: Space.s1),
+          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+            for (final entry in PaperColors.papers.entries)
+              _Swatch(
+                color: entry.value,
+                label: entry.key,
+                selected: parseHexColor(p.paperColor, PaperColors.defaultPaper) == entry.value,
+                onTap: () => _edit((d) {
+                  d['paperColor'] = colorToHex(entry.value);
+                  if (entry.key == 'Midnight black') d['textColor'] = '#f5efe4';
+                }),
+              ),
+          ]),
+          const SizedBox(height: Space.s2),
+          Text(context.t('Ink'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: Space.s1),
+          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+            for (final ink in PaperColors.inks)
+              _Swatch(
+                color: ink,
+                label: colorToHex(ink),
+                selected: parseHexColor(p.textColor, PaperColors.defaultInk) == ink,
+                onTap: () => _edit((d) => d['textColor'] = colorToHex(ink)),
+              ),
+          ]),
+          const SizedBox(height: Space.s3),
+          TextField(
+            controller: _title,
+            decoration: InputDecoration(labelText: context.t('Title')),
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (v) => _edit((d) => d['title'] = v),
+          ),
+          const SizedBox(height: Space.s1),
+          // The page's day: change it to write an entry for an earlier day.
+          ListTile(
+            key: const ValueKey('page-date'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.event_outlined),
+            title: Text(context.t('Date')),
+            subtitle: Text(formatPageDate(context, p.pageDate)),
+            trailing: TextButton(
+              key: const ValueKey('page-date-change'),
+              onPressed: _pickDate,
+              child: Text(context.t('Change date')),
+            ),
+            onTap: _pickDate,
+          ),
           const SizedBox(height: Space.s3),
           if (p.template != 'free') ...[
             Row(children: [
@@ -211,33 +275,6 @@ class _PageEditorState extends State<_PageEditor> {
             ..._itemList('joys', p.joys),
             _addRow(_newJoy, context.t('Add a joy'), () => _addItem('joys', _newJoy)),
           ],
-          const SizedBox(height: Space.s3),
-          Text(context.t('Paper'), style: theme.textTheme.titleMedium),
-          const SizedBox(height: Space.s1),
-          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
-            for (final entry in PaperColors.papers.entries)
-              _Swatch(
-                color: entry.value,
-                label: entry.key,
-                selected: parseHexColor(p.paperColor, PaperColors.defaultPaper) == entry.value,
-                onTap: () => _edit((d) {
-                  d['paperColor'] = colorToHex(entry.value);
-                  if (entry.key == 'Midnight black') d['textColor'] = '#f5efe4';
-                }),
-              ),
-          ]),
-          const SizedBox(height: Space.s2),
-          Text(context.t('Ink'), style: theme.textTheme.titleMedium),
-          const SizedBox(height: Space.s1),
-          Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
-            for (final ink in PaperColors.inks)
-              _Swatch(
-                color: ink,
-                label: colorToHex(ink),
-                selected: parseHexColor(p.textColor, PaperColors.defaultInk) == ink,
-                onTap: () => _edit((d) => d['textColor'] = colorToHex(ink)),
-              ),
-          ]),
         ],
       ),
     );
