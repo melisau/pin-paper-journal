@@ -740,7 +740,19 @@ class _Toolbar extends StatelessWidget {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(icon, size: Sizes.iconLg, color: theme.colorScheme.primary),
                   const SizedBox(height: Space.half),
-                  FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: theme.textTheme.labelMedium)),
+                  // Same small size for every label; long ones ("Fotoğraf ekle")
+                  // wrap onto a second line instead of shrinking and touching
+                  // their neighbours.
+                  SizedBox(
+                    height: 30,
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(fontSize: 11, height: 1.15),
+                    ),
+                  ),
                 ]),
               ),
             ),
