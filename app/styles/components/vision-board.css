@@ -65,9 +65,7 @@
 .vision-goal button:focus-visible,
 .vision-goal textarea:focus-visible { outline: 2px solid #6e4729; outline-offset: 2px; }
 
-.vision-empty { margin: 0; color: #5f4d42; font: italic var(--text-sm) / var(--text-sm-lh) Georgia, serif; }
-
-.vision-empty { position: absolute; left: 9%; top: 20%; }
+.vision-empty { position: absolute; left: 9%; top: 20%; margin: 0; color: #5f4d42; font: italic var(--text-sm) / var(--text-sm-lh) Georgia, serif; }
 .vision-goal {
   position: absolute;
   display: grid;
@@ -85,14 +83,10 @@
   cursor: grab;
   box-sizing: border-box;
 }
-.vision-goal.moving { cursor: grabbing; box-shadow: 0 8px 18px #4a2d1650; z-index: 2; }
-.vision-goal textarea { touch-action: manipulation; }
 .vision-colors { display: none; flex-wrap: wrap; gap: 4px; }
-.vision-goal:focus-within .vision-colors,
-.vision-goal.moving .vision-colors { display: flex; }
-.vision-colors button { width: 20px; height: 20px; padding: 0; border: 1px solid #3b2d2560; border-radius: 50%; cursor: pointer; }
+.vision-goal:focus-within .vision-colors { display: flex; }
+.vision-colors button { width: 20px; height: 20px; padding: 0; border: 1px solid #3b2d2560; border-radius: 50%; }
 .vision-colors button.active { outline: 2px solid #3b2d25; outline-offset: 1px; }
-.vision-goal-actions .vision-size { min-width: 28px; padding: 0; }
 /* A push pin, so the card reads as pinned to the board. */
 .vision-goal::before {
   content: "";
@@ -151,7 +145,8 @@
   padding: 0 var(--space-1);
   cursor: pointer;
 }
-.vision-goal-actions .vision-delete { min-width: 28px; padding: 0; font-size: 14px; }
+.vision-goal-actions .vision-delete,
+.vision-goal-actions .vision-size { min-width: 28px; padding: 0; font-size: 14px; }
 
 /* Drawer: vision board tools */
 .vision-tools { display: grid; gap: var(--space-1); }
@@ -197,11 +192,7 @@
 .vision-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
 @media (max-width: 650px) {
-  .journal-template.template-vision { padding: var(--space-1); }
-  .vision-goals { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-  .vision-goal { min-height: 80px; }
-  .vision-goal textarea,
-  .vision-goal p { font-size: 16px; line-height: 20px; }
+  .vision-goal { min-height: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -102,7 +102,7 @@ function VisionNote({ goal, index, readOnly, onChange, onToggle, onDelete, onMov
     setLive(null);
     if (now && (Math.abs(now.x - spot.x) > 0.05 || Math.abs(now.y - spot.y) > 0.05 || Math.abs(now.width - width) > 0.05)) onMove?.(goal.id, { x: Math.round(now.x * 10) / 10, y: Math.round(now.y * 10) / 10, width: Math.round(now.width * 10) / 10 });
   }
-  return <li className={`vision-goal vision-${goal.category}${goal.done ? " done" : ""}${live ? " moving" : ""}`} style={{ left: `${shown.x}%`, top: `${shown.y}%`, width: `${shown.width}%`, fontSize: `${shown.width / 42}em`, "--vision-color": visionGoalColor(goal) } as React.CSSProperties}
+  return <li className={`vision-goal vision-${goal.category}${goal.done ? " done" : ""}`} style={{ left: `${shown.x}%`, top: `${shown.y}%`, width: `${shown.width}%`, fontSize: `${shown.width / 42}em`, "--vision-color": visionGoalColor(goal) } as React.CSSProperties}
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
     <span className="vision-goal-area"><span aria-hidden="true">{details.icon}</span>{label}{goal.done ? <b className="vision-done-badge">✓ {t("Achieved")}</b> : null}</span>
     {readOnly ? <p>{goal.text || "—"}</p> : <>
