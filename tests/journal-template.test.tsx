@@ -75,6 +75,23 @@ describe("JournalTemplateLayer", () => {
     expect(screen.queryByLabelText("Travel goal")).not.toBeInTheDocument();
   });
 
+  it("moves, resizes and recolours a goal note; the board has no nested card", () => {
+    function Example() {
+      const [goals, setGoals] = useState<VisionGoal[]>([{ id: 1, category: "love", text: "x", done: false }]);
+      return <JournalTemplateLayer template="vision" visionGoals={goals}
+        onVisionMove={(id, patch) => setGoals(current => current.map(goal => goal.id === id ? { ...goal, ...patch } : goal))}
+        onVisionColor={(id, color) => setGoals(current => current.map(goal => goal.id === id ? { ...goal, color } : goal))}/>;
+    }
+    const { container } = render(<Example/>);
+    const note = container.querySelector(".vision-goal") as HTMLElement;
+    expect(note.style.width).toBe("42%");
+    fireEvent.click(screen.getByRole("button", { name: "Larger: Love" }));
+    expect(note.style.width).toBe("48%");
+    fireEvent.click(screen.getByRole("button", { name: "Colour #f7b7a3" }));
+    expect(note.style.getPropertyValue("--vision-color")).toBe("#f7b7a3");
+    expect(container.querySelector(".template-heading")).toBeNull();
+  });
+
   it("shows vision goals read-only on the facing page", () => {
     render(<JournalTemplateLayer template="vision" readOnly visionGoals={[{ id: 1, category: "home", text: "A garden", done: true }]}/>);
     expect(screen.getByText("A garden")).toBeInTheDocument();

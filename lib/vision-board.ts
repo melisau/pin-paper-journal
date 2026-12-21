@@ -1,11 +1,11 @@
 import { VISION_CATEGORIES, type Photo, type VisionCategory, type VisionGoal } from "@/lib/journal-model";
 import { JOURNAL_DESIGN_WIDTH, photoSizePercent } from "@/lib/journal-layout";
 
-/** Most goal cards one board keeps; the encrypted page has a size limit and the card area is small. */
-export const MAX_VISION_GOALS = 12;
+/** Most goal notes one board keeps; the encrypted page has a size limit. */
+export const MAX_VISION_GOALS = 40;
 export const MAX_VISION_GOAL_LENGTH = 80;
 
-/** Where the goal cards sit: a strip along the bottom, so the top of the page stays free for the photo collage. */
+/** Kept for old pages and the mobile contract; goal notes now sit anywhere on the whole page. */
 export const VISION_TEMPLATE_LAYOUT = { x: 6, y: 62, width: 88, height: 32 };
 /** The part of the page the collage layouts fill, in page percent. Above the goal strip. */
 const COLLAGE_AREA = { x: 6, y: 5, width: 88, height: 54 };
@@ -24,6 +24,35 @@ export const VISION_CATEGORY_DETAILS: Record<VisionCategory, { label: string; ic
   money: { label: "Money", icon: "🪙", color: "#f3e6b3" },
   fun: { label: "Fun", icon: "🎈", color: "#e4d8ef" },
 };
+
+/** Colours a goal note can take besides its life area's own colour. */
+export const VISION_GOAL_COLORS = ["#cfe3c8", "#d6e0ee", "#cfe7ea", "#f4d3d6", "#e6ecc4", "#f1e1c8", "#f3e6b3", "#e4d8ef", "#ffffff", "#f7b7a3", "#b8d8f0", "#d9c2a3"];
+export const DEFAULT_GOAL_WIDTH = 42;
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+/** Where the index-th goal note sits until it is moved: two columns under the page title, then a shifted second lap. */
+export function visionAutoSpot(index: number): { x: number; y: number } {
+  const lap = Math.floor(index / 16);
+  const slot = index % 16;
+  return { x: 6 + (slot % 2) * 48 + lap * 3, y: 20 + Math.floor(slot / 2) * 9.5 + lap * 3 };
+}
+
+export function visionGoalSpot(goal: VisionGoal, index: number): { x: number; y: number } {
+  return typeof goal.x === "number" && typeof goal.y === "number" ? { x: goal.x, y: goal.y } : visionAutoSpot(index);
+}
+
+export function visionGoalWidth(goal: VisionGoal): number {
+  return typeof goal.width === "number" ? Math.min(90, Math.max(20, goal.width)) : DEFAULT_GOAL_WIDTH;
+}
+
+export function visionGoalColor(goal: VisionGoal): string {
+  return goal.color && HEX_COLOR.test(goal.color) ? goal.color : (VISION_CATEGORY_DETAILS[goal.category] ?? VISION_CATEGORY_DETAILS.growth).color;
+}
+
+/** Pins every note where it shows now, so removing or editing one never shifts the others. */
+export function pinVisionGoals(goals: VisionGoal[]): VisionGoal[] {
+  return goals.map((goal, index) => ({ ...goal, ...visionGoalSpot(goal, index) }));
+}
 
 export const VISION_AFFIRMATIONS = ["dream big", "becoming me", "this is my year", "slow & steady", "say yes", "make it happen"];
 
@@ -46,6 +75,9 @@ export function normalizeVisionGoals(value: unknown): VisionGoal[] {
       category: isCategory(goal.category) ? goal.category : "growth",
       text: typeof goal.text === "string" ? goal.text.slice(0, MAX_VISION_GOAL_LENGTH) : "",
       done: goal.done === true,
+      ...(typeof goal.x === "number" && typeof goal.y === "number" && Number.isFinite(goal.x) && Number.isFinite(goal.y) ? { x: goal.x, y: goal.y } : {}),
+      ...(typeof goal.width === "number" && Number.isFinite(goal.width) ? { width: Math.min(90, Math.max(20, goal.width)) } : {}),
+      ...(typeof goal.color === "string" && HEX_COLOR.test(goal.color) ? { color: goal.color } : {}),
     });
     if (goals.length === MAX_VISION_GOALS) break;
   }
@@ -55,7 +87,7 @@ export function normalizeVisionGoals(value: unknown): VisionGoal[] {
 export function addVisionGoal(goals: VisionGoal[], category: VisionCategory, id = Date.now()): VisionGoal[] {
   if (goals.length >= MAX_VISION_GOALS) return goals;
   const unique = goals.some((goal) => goal.id === id) ? Math.max(...goals.map((goal) => goal.id)) + 1 : id;
-  return [...goals, { id: unique, category, text: "", done: false }];
+  return [...goals, { id: unique, category, text: "", done: false, ...visionAutoSpot(goals.length) }];
 }
 
 const round = (value: number) => Math.round(value * 10) / 10;

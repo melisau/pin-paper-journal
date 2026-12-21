@@ -12,11 +12,13 @@ const habitCells = 35;
 const moodDays = 31;
 const weekDays = 7;
 const maxWeeklyNoteLength = 120;
-const maxVisionGoals = 12;
+const maxVisionGoals = 40;
 const maxVisionGoalLength = 80;
 
 const defaultTemplateLayout = {'x': 12, 'y': 31, 'width': 79, 'height': 57};
 const visionTemplateLayout = {'x': 6, 'y': 62, 'width': 88, 'height': 32};
+/// Colours a goal note can take (besides its life area's own colour).
+const visionGoalColors = ['#cfe3c8', '#d6e0ee', '#cfe7ea', '#f4d3d6', '#e6ecc4', '#f1e1c8', '#f3e6b3', '#e4d8ef', '#ffffff', '#f7b7a3', '#b8d8f0', '#d9c2a3'];
 const corkPaper = {'pattern': 'cork', 'paperColor': '#c99f73', 'textColor': '#3f2c20'};
 
 const moodMarkers = <({String marker, Color color})>[
@@ -135,6 +137,9 @@ List<Map<String, dynamic>> visionGoals(Map<String, dynamic> data) {
       'category': visionCategories.containsKey(item['category']) ? item['category'] : 'growth',
       'text': item['text'] is String ? _clip(item['text'] as String) : '',
       'done': item['done'] == true,
+      if (item['x'] is num && item['y'] is num) ...{'x': item['x'], 'y': item['y']},
+      if (_parseColor(item['color']) != null) 'color': item['color'],
+      if (item['width'] is num) 'width': (item['width'] as num).clamp(20, 90),
     });
     if (goals.length == maxVisionGoals) break;
   }
@@ -149,19 +154,57 @@ int? addVisionGoal(Map<String, dynamic> data, String category, {int? id}) {
   if (goals.any((g) => g['id'] == unique)) {
     unique = goals.map((g) => (g['id'] as num).toInt()).reduce((a, b) => a > b ? a : b) + 1;
   }
-  data['visionGoals'] = [...goals, {'id': unique, 'category': category, 'text': '', 'done': false}];
+  final spot = visionAutoSpot(goals.length);
+  data['visionGoals'] = [...goals, {'id': unique, 'category': category, 'text': '', 'done': false, 'x': spot.x, 'y': spot.y}];
   return unique;
 }
 
-void updateVisionGoal(Map<String, dynamic> data, num id, {String? text, bool? done}) {
+/// Where the [index]th goal note sits until the user moves it: two columns
+/// under the page title, then a second lap shifted a little to the right.
+({double x, double y}) visionAutoSpot(int index) {
+  final lap = index ~/ 16;
+  final slot = index % 16;
+  return (x: 6.0 + (slot % 2) * 48 + lap * 3, y: 20.0 + (slot ~/ 2) * 9.5 + lap * 3);
+}
+
+/// Position of a goal note in page percent: the stored one, or the auto spot.
+({double x, double y}) visionGoalSpot(Map<String, dynamic> goal, int index) {
+  final x = goal['x'], y = goal['y'];
+  if (x is num && y is num) return (x: x.toDouble(), y: y.toDouble());
+  return visionAutoSpot(index);
+}
+
+/// Width of a goal note in page percent (pinch to change).
+double visionGoalWidth(Map<String, dynamic> goal) => goal['width'] is num ? (goal['width'] as num).clamp(20, 90).toDouble() : 42.0;
+
+/// Background of a goal note: its own colour, else the life area's.
+Color visionGoalColor(Map<String, dynamic> goal) =>
+    _parseColor(goal['color']) ?? (visionCategories[goal['category']] ?? visionCategories['growth']!).color;
+
+void updateVisionGoal(Map<String, dynamic> data, num id, {String? text, bool? done, String? color, double? x, double? y, double? width}) {
   data['visionGoals'] = [
-    for (final g in visionGoals(data))
-      if (g['id'] == id) {...g, 'text': ?(text == null ? null : _clip(text)), 'done': ?done} else g,
+    for (final (i, g) in visionGoals(data).indexed)
+      if (g['id'] == id)
+        {
+          ...g,
+          'text': ?(text == null ? null : _clip(text)),
+          'done': ?done,
+          'color': ?color,
+          'width': ?width,
+          // Moving one note pins it; its siblings keep the spots they show now.
+          if (x != null && y != null) ...{'x': x, 'y': y} else ...{'x': visionGoalSpot(g, i).x, 'y': visionGoalSpot(g, i).y},
+        }
+      else
+        g,
   ];
 }
 
 void removeVisionGoal(Map<String, dynamic> data, num id) {
-  data['visionGoals'] = [for (final g in visionGoals(data)) if (g['id'] != id) g];
+  // Keep the others where they are even though their list index changes.
+  data['visionGoals'] = [
+    for (final (i, g) in visionGoals(data).indexed)
+      if (g['id'] != id) {...g, 'x': visionGoalSpot(g, i).x, 'y': visionGoalSpot(g, i).y},
+  ];
 }
 
 String _clip(String text) => text.length > maxVisionGoalLength ? text.substring(0, maxVisionGoalLength) : text;

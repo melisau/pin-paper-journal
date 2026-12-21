@@ -220,6 +220,7 @@ class _PageEditorState extends State<_PageEditor> {
                 label: Text(context.t('Remove area')),
               ),
             ]),
+            if (p.template != 'vision') ...[
             const SizedBox(height: Space.s1),
             TextFormField(
               key: ValueKey('template-title-${p.template}'),
@@ -254,6 +255,7 @@ class _PageEditorState extends State<_PageEditor> {
                 child: Text(context.t('Reset position')),
               ),
             ),
+            ],
           ],
           if (p.template == 'todo') ...[
             const SizedBox(height: Space.s3),

@@ -234,113 +234,73 @@ class WeeklyPlan extends StatelessWidget {
   }
 }
 
-class VisionGoals extends StatelessWidget {
-  const VisionGoals({super.key, required this.data, required this.scale, required this.ink, required this.edit});
-
-  final Map<String, dynamic> data;
-  final double scale;
-  final Color ink;
-  final PageEdit? edit;
-
-  @override
-  Widget build(BuildContext context) {
-    final goals = visionGoals(data);
-    final full = goals.length >= maxVisionGoals;
-    if (goals.isEmpty && edit == null) {
-      return Text(context.t('No goals yet.'), style: TextStyle(fontSize: 13 * scale * 1.1, color: ink));
-    }
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      child: Wrap(spacing: 5 * scale, runSpacing: 5 * scale, children: [
-        for (final goal in goals) _GoalCard(goal: goal, scale: scale, edit: edit),
-        if (edit != null)
-          ActionChip(
-            key: const ValueKey('vision-add'),
-            visualDensity: VisualDensity.compact,
-            label: Text(context.t(full ? 'Board is full' : 'Add goal'), style: TextStyle(fontSize: 12 * scale * 1.1)),
-            avatar: const Icon(Icons.add, size: 16),
-            onPressed: full ? null : () => _pickCategory(context),
-          ),
-      ]),
-    );
-  }
-
-  Future<void> _pickCategory(BuildContext context) async {
-    final category = await showModalBottomSheet<String>(
-      context: context,
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Space.s3),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(sheet.t('Life area'), style: Theme.of(sheet).textTheme.titleMedium),
-            const SizedBox(height: Space.s1),
-            Wrap(spacing: Space.s1, children: [
-              for (final entry in visionCategories.entries)
-                ActionChip(
-                  key: ValueKey('vision-area-${entry.key}'),
-                  avatar: Text(entry.value.icon),
-                  label: Text(sheet.t(entry.value.label)),
-                  onPressed: () => Navigator.pop(sheet, entry.key),
-                ),
-            ]),
+/// Asks for a life area, adds an empty goal note to the board and opens it.
+Future<void> addVisionGoalFlow(BuildContext context, PageEdit edit) async {
+  final category = await showModalBottomSheet<String>(
+    context: context,
+    builder: (sheet) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(Space.s3),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(sheet.t('Life area'), style: Theme.of(sheet).textTheme.titleMedium),
+          const SizedBox(height: Space.s1),
+          Wrap(spacing: Space.s1, children: [
+            for (final entry in visionCategories.entries)
+              ActionChip(
+                key: ValueKey('vision-area-${entry.key}'),
+                avatar: Text(entry.value.icon),
+                label: Text(sheet.t(entry.value.label)),
+                onPressed: () => Navigator.pop(sheet, entry.key),
+              ),
           ]),
-        ),
+        ]),
       ),
-    );
-    if (category == null || !context.mounted) return;
-    int? id;
-    edit!((d) => id = addVisionGoal(d, category));
-    if (id != null && context.mounted) {
-      await showGoalSheet(context, goalId: id!, category: category, edit: edit!);
-    }
+    ),
+  );
+  if (category == null || !context.mounted) return;
+  int? id;
+  edit((d) => id = addVisionGoal(d, category));
+  if (id != null && context.mounted) {
+    await showGoalSheet(context, goalId: id!, category: category, edit: edit);
   }
 }
 
-class _GoalCard extends StatelessWidget {
-  const _GoalCard({required this.goal, required this.scale, required this.edit});
+/// The look of one goal note; the page makes it movable and tappable.
+class VisionNote extends StatelessWidget {
+  const VisionNote({super.key, required this.goal, required this.scale});
 
   final Map<String, dynamic> goal;
   final double scale;
-  final PageEdit? edit;
 
   @override
   Widget build(BuildContext context) {
     final details = visionCategories[goal['category']] ?? visionCategories['growth']!;
     final done = goal['done'] == true;
     final text = goal['text'] as String? ?? '';
+    const ink = Color(0xFF3F2C20);
     return Semantics(
-      button: edit != null,
       label: '${context.t(details.label)} ${context.t('goal')}: $text',
-      child: InkWell(
-        key: ValueKey('vision-goal-${goal['id']}'),
-        borderRadius: BorderRadius.circular(8 * scale),
-        onTap: edit == null
-            ? null
-            : () => showGoalSheet(context, goalId: goal['id'] as num, category: goal['category'] as String, edit: edit!, initial: goal),
-        child: Container(
-          constraints: BoxConstraints(maxWidth: 130 * scale * 1.3),
-          padding: EdgeInsets.symmetric(horizontal: 7 * scale, vertical: 5 * scale),
-          decoration: BoxDecoration(
-            color: details.color.withValues(alpha: done ? .6 : 1),
-            borderRadius: BorderRadius.circular(8 * scale),
-            boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 3, offset: Offset(0, 1))],
-          ),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${details.icon} ${context.t(details.label)}${done ? ' ✓' : ''}',
-                style: TextStyle(fontSize: 9 * scale * 1.2, color: const Color(0xFF3F2C20), fontWeight: FontWeight.w700)),
-            Text(
-              text.isEmpty ? '…' : text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11 * scale * 1.2,
-                height: 1.15,
-                color: const Color(0xFF3F2C20),
-                decoration: done ? TextDecoration.lineThrough : null,
-              ),
-            ),
-          ]),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 9 * scale, vertical: 7 * scale),
+        decoration: BoxDecoration(
+          color: visionGoalColor(goal).withValues(alpha: done ? .65 : 1),
+          borderRadius: BorderRadius.circular(8 * scale),
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 2))],
         ),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${details.icon} ${context.t(details.label)}${done ? ' ✓' : ''}',
+              style: TextStyle(fontSize: 11 * scale * 1.2, color: ink, fontWeight: FontWeight.w700)),
+          SizedBox(height: 2 * scale),
+          Text(
+            text.isEmpty ? '…' : text,
+            style: TextStyle(
+              fontSize: 14 * scale * 1.2,
+              height: 1.2,
+              color: ink,
+              decoration: done ? TextDecoration.lineThrough : null,
+            ),
+          ),
+        ]),
       ),
     );
   }
@@ -357,6 +317,7 @@ Future<void> showGoalSheet(
 }) async {
   final controller = TextEditingController(text: initial?['text'] as String? ?? '');
   var done = initial?['done'] == true;
+  var color = initial == null ? null : visionGoalColor(initial);
   final details = visionCategories[category] ?? visionCategories['growth']!;
   await showModalBottomSheet<void>(
     context: context,
@@ -379,6 +340,35 @@ Future<void> showGoalSheet(
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(hintText: sheet.t('I want to…')),
             onChanged: (v) => edit((d) => updateVisionGoal(d, goalId, text: v)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.s1),
+            child: Wrap(spacing: Space.s1, runSpacing: Space.s1, children: [
+              for (final hex in visionGoalColors)
+                Semantics(
+                  button: true,
+                  label: '${sheet.t('Colour')} $hex',
+                  child: GestureDetector(
+                    key: ValueKey('vision-color-$hex'),
+                    onTap: () {
+                      setState(() => color = Color(0xFF000000 | int.parse(hex.substring(1), radix: 16)));
+                      edit((d) => updateVisionGoal(d, goalId, color: hex));
+                    },
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: Color(0xFF000000 | int.parse(hex.substring(1), radix: 16)),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          width: color == Color(0xFF000000 | int.parse(hex.substring(1), radix: 16)) ? 3 : 1,
+                          color: Theme.of(sheet).colorScheme.onSurface.withValues(alpha: .5),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

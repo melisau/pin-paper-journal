@@ -40,7 +40,7 @@ import { clampJournalPosition, pageScaledPixels } from "@/lib/journal-layout";
 import { useDebouncedEffect } from "@/lib/use-debounced-effect";
 import { journalChangeSignature } from "@/lib/journal-change-signature";
 import { useStableCallback } from "@/lib/use-stable-callback";
-import { addVisionGoal, arrangeCollage, CORK_PAPER, VISION_AFFIRMATIONS, VISION_TEMPLATE_LAYOUT, type CollageLayout } from "@/lib/vision-board";
+import { addVisionGoal, arrangeCollage, pinVisionGoals, CORK_PAPER, VISION_AFFIRMATIONS, VISION_TEMPLATE_LAYOUT, type CollageLayout } from "@/lib/vision-board";
 import { useLanguage } from "@/components/language-switcher";
 import {
   blankPage,
@@ -1513,7 +1513,9 @@ function TemplateEditorLayer({
       onVisionToggle={(id) =>
         setVisionGoals((goals) => goals.map((goal) => (goal.id === id ? { ...goal, done: !goal.done } : goal)))
       }
-      onVisionDelete={(id) => setVisionGoals((goals) => goals.filter((goal) => goal.id !== id))}
+      onVisionDelete={(id) => setVisionGoals((goals) => pinVisionGoals(goals).filter((goal) => goal.id !== id))}
+      onVisionMove={(id, patch) => setVisionGoals((goals) => pinVisionGoals(goals).map((goal) => (goal.id === id ? { ...goal, ...patch } : goal)))}
+      onVisionColor={(id, color) => setVisionGoals((goals) => pinVisionGoals(goals).map((goal) => (goal.id === id ? { ...goal, color } : goal)))}
       onWeeklyChange={(index, note) =>
         setWeeklyNotes(items => {
           const next = [...items];

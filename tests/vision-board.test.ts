@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@/lib/journal-model";
 import { photoSizePercent } from "@/lib/journal-layout";
-import { addVisionGoal, arrangeCollage, MAX_VISION_GOALS, normalizeVisionGoals, VISION_TEMPLATE_LAYOUT } from "@/lib/vision-board";
+import { addVisionGoal, arrangeCollage, MAX_VISION_GOALS, normalizeVisionGoals, pinVisionGoals, visionGoalColor, VISION_CATEGORY_DETAILS, VISION_TEMPLATE_LAYOUT } from "@/lib/vision-board";
 
 const photo = (id: number, extra: Partial<Photo> = {}): Photo => ({ id, src: `data:image/jpeg;base64,${id}`, x: 50, y: 50, rotation: 0, framed: true, z: id, size: 180, shape: "square", ...extra });
 
@@ -22,11 +22,20 @@ describe("vision board goals", () => {
     expect(normalizeVisionGoals("not a list")).toEqual([]);
   });
 
+  it("keeps a goal's spot, width and colour, and pins the others when one is removed", () => {
+    const [goal] = normalizeVisionGoals([{ id: 1, category: "love", text: "a", done: false, x: 30, y: 40, width: 500, color: "#ffffff" }, { id: 2, category: "fun", text: "b", done: false, color: "red" }]);
+    expect(goal).toMatchObject({ x: 30, y: 40, width: 90, color: "#ffffff" });
+    const goals = normalizeVisionGoals([{ id: 1, category: "love", text: "", done: false }, { id: 2, category: "fun", text: "", done: false }]);
+    expect(goals[1]).not.toHaveProperty("color");
+    expect(pinVisionGoals(goals).map(g => [g.x, g.y])).toEqual([[6, 20], [54, 20]]);
+    expect(visionGoalColor(goals[1])).toBe(VISION_CATEGORY_DETAILS.fun.color);
+  });
+
   it("adds empty cards with unique ids and stops at the board limit", () => {
     let goals = addVisionGoal([], "health", 10);
     goals = addVisionGoal(goals, "career", 10);
     expect(goals.map(goal => goal.id)).toEqual([10, 11]);
-    expect(goals[1]).toEqual({ id: 11, category: "career", text: "", done: false });
+    expect(goals[1]).toEqual({ id: 11, category: "career", text: "", done: false, x: 54, y: 20 });
     const full = Array.from({ length: MAX_VISION_GOALS }, (_, index) => ({ id: index, category: "fun" as const, text: "", done: false }));
     expect(addVisionGoal(full, "love")).toBe(full);
   });

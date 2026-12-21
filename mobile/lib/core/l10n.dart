@@ -173,6 +173,7 @@ const _turkish = <String, String>{
   'Add a page for an earlier day': 'Geçmiş bir güne sayfa ekle',
   'Page settings': 'Sayfa ayarları',
   'Add photo': 'Fotoğraf ekle',
+  'Colour': 'Renk',
   'Add sticker': 'Çıkartma ekle',
   'Note': 'Not',
   'Little joys': 'Küçük mutluluklar',

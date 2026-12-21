@@ -52,13 +52,23 @@ void main() {
     expect(goals, [
       {'id': 1, 'category': 'growth', 'text': 'y' * 80, 'done': false},
     ]);
+    expect(visionGoalSpot(goals.single, 0), visionAutoSpot(0));
     final id = addVisionGoal(d, 'travel');
     expect(id, isNotNull);
-    updateVisionGoal(d, id!, text: 'See the sea', done: true);
-    expect(visionGoals(d).last, {'id': id, 'category': 'travel', 'text': 'See the sea', 'done': true});
+    updateVisionGoal(d, id!, text: 'See the sea', done: true, color: '#ffffff');
+    final added = visionGoals(d).last;
+    expect(added['text'], 'See the sea');
+    expect(added['done'], true);
+    expect(added['color'], '#ffffff');
+    expect(added['x'], isA<num>(), reason: 'a new goal gets a spot on the page');
+    updateVisionGoal(d, id, x: 30.5, y: 40, width: 60);
+    expect(visionGoalSpot(visionGoals(d).last, 1), (x: 30.5, y: 40.0));
+    expect(visionGoalWidth(visionGoals(d).last), 60);
+    final first = visionGoalSpot(visionGoals(d).first, 0);
     removeVisionGoal(d, id);
     expect(visionGoals(d).length, 1);
-    for (var i = 0; i < 20; i++) {
+    expect(visionGoalSpot(visionGoals(d).first, 0), first);
+    for (var i = 0; i < 60; i++) {
       addVisionGoal(d, 'fun');
     }
     expect(visionGoals(d).length, maxVisionGoals);
