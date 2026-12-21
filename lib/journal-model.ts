@@ -9,7 +9,8 @@ export type FreeText = { id: number; text: string; x: number; y: number; rotatio
 export type JournalTemplate = "free" | "habit" | "mood" | "weekly" | "todo" | "vision";
 export const VISION_CATEGORIES = ["health", "career", "travel", "love", "growth", "home", "money", "fun"] as const;
 export type VisionCategory = typeof VISION_CATEGORIES[number];
-export type VisionGoal = { id: number; category: VisionCategory; text: string; done: boolean };
+/** A goal note. x/y (page %), width (page %) and color are optional: a note without them sits in an automatic spot. */
+export type VisionGoal = { id: number; category: VisionCategory; text: string; done: boolean; x?: number; y?: number; width?: number; color?: string };
 export type TodoItem = { id: number; text: string; done: boolean };
 export type MoodEntry = { marker: string; color: string };
 export type PageData = {

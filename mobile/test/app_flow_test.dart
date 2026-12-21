@@ -342,7 +342,7 @@ void main() {
     expect(find.byTooltip('Add page'), findsNothing);
   });
 
-  testWidgets('press and hold, then drag, moves an object; a quick swipe does not', (tester) async {
+  testWidgets('dragging an object with one finger moves it, also after press and hold', (tester) async {
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
     await tester.runAsync(() async {
@@ -360,13 +360,16 @@ void main() {
 
     final at = tester.getCenter(find.text('Drag me'));
     final quick = await tester.startGesture(at);
-    await quick.moveBy(const Offset(0, 60));
+    for (var i = 0; i < 6; i++) {
+      await quick.moveBy(const Offset(0, 20));
+    }
     await quick.up();
     await tester.pumpAndSettle();
     saved = await savedPage(tester, session);
-    expect((saved['freeTexts'] as List).single['y'], before['y'], reason: 'no hold, no move');
+    expect(((saved['freeTexts'] as List).single['y'] as num) > (before['y'] as num), isTrue, reason: 'a direct drag moves it');
+    before['y'] = (saved['freeTexts'] as List).single['y'];
 
-    final hold = await tester.startGesture(at);
+    final hold = await tester.startGesture(tester.getCenter(find.text('Drag me')));
     await tester.pump(const Duration(milliseconds: 700));
     await hold.moveBy(const Offset(0, 80));
     await tester.pump();

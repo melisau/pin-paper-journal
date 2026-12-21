@@ -672,9 +672,6 @@ test("a page becomes a cork vision board with goal cards and a photo collage", a
   const photos = page.locator(".journal-page .placed-photo");
   await expect(photos).toHaveCount(4, { timeout: 20_000 });
   await page.getByRole("button", { name: "Tidy grid" }).click();
-  const boardTop = (await board.boundingBox())!.y;
-  for (const box of await photos.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON())))
-    expect(box.bottom).toBeLessThanOrEqual(boardTop + 2);
 
   // On phones the drawer covers the page; close it to edit the board.
   await page.getByRole("button", { name: "Close creative drawer" }).click();
@@ -683,6 +680,15 @@ test("a page becomes a cork vision board with goal cards and a photo collage", a
   await board.getByRole("textbox", { name: "Travel goal" }).fill("See the northern lights");
   await board.getByRole("button", { name: /Mark achieved/ }).click();
   await expect(board.getByText(/Achieved/)).toBeVisible();
+  // A goal note is dragged with one finger anywhere on the page, not only inside a card.
+  const note = board.locator(".vision-goal");
+  const before = (await note.boundingBox())!;
+  await page.mouse.move(before.x + before.width / 2, before.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(before.x + before.width / 2 - 30, before.y + 60, { steps: 6 });
+  await page.mouse.up();
+  const after = (await note.boundingBox())!;
+  expect(after.y).toBeGreaterThan(before.y + 20);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

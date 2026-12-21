@@ -20,20 +20,34 @@
 .paper-cork .writing-area textarea,
 .paper-cork .saved-note { background-image: none !important; }
 
-/* Goal-card strip */
-.journal-template.template-vision {
-  background: #fffaf0d9;
-  border-radius: var(--radius-card);
-  border-color: var(--template-border, #cdbfb1);
-  padding: var(--space-1-5);
+/* Goal notes: the template layer covers the whole page; only the notes and the add bar take touches. */
+.journal-page .journal-template.template-vision,
+.companion-page .journal-template.template-vision {
+  inset: 0;
+  z-index: 30;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  overflow: visible;
+  pointer-events: none;
 }
-.paper-cork .journal-template.template-vision.template-transparent { background: transparent; }
-.template-vision .template-heading { margin-bottom: var(--space-1); }
-.template-vision .template-heading input,
-.template-vision h3 { font-size: 20px; line-height: 28px; margin: 0 0 var(--space-1); }
-
-.vision-board { display: grid; gap: var(--space-1); }
-.vision-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1); }
+.vision-board { position: absolute; inset: 0; }
+.vision-add {
+  position: absolute;
+  right: 4%;
+  bottom: 2.5%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1);
+  pointer-events: auto;
+}
 .vision-add select,
 .vision-add button {
   min-height: var(--control-sm);
@@ -53,28 +67,32 @@
 
 .vision-empty { margin: 0; color: #5f4d42; font: italic var(--text-sm) / var(--text-sm-lh) Georgia, serif; }
 
-.vision-goals {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: var(--space-1-5) var(--space-1);
-  margin: 0;
-  padding: var(--space-0-5) 0 0;
-  list-style: none;
-}
+.vision-empty { position: absolute; left: 9%; top: 20%; }
 .vision-goal {
-  position: relative;
+  position: absolute;
   display: grid;
   align-content: start;
   gap: var(--space-0-5);
-  min-height: 72px;
+  min-height: 56px;
   padding: var(--space-1-5) var(--space-1) var(--space-1);
   background: var(--vision-color, #f1e1c8);
   border-radius: 2px;
   box-shadow: var(--shadow-sm), 0 2px 6px #4a2d161f;
   color: #3b2d25;
+  list-style: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  box-sizing: border-box;
 }
-.vision-goal:nth-child(odd) { transform: rotate(-1deg); }
-.vision-goal:nth-child(even) { transform: rotate(1deg); }
+.vision-goal.moving { cursor: grabbing; box-shadow: 0 8px 18px #4a2d1650; z-index: 2; }
+.vision-goal textarea { touch-action: manipulation; }
+.vision-colors { display: none; flex-wrap: wrap; gap: 4px; }
+.vision-goal:focus-within .vision-colors,
+.vision-goal.moving .vision-colors { display: flex; }
+.vision-colors button { width: 20px; height: 20px; padding: 0; border: 1px solid #3b2d2560; border-radius: 50%; cursor: pointer; }
+.vision-colors button.active { outline: 2px solid #3b2d25; outline-offset: 1px; }
+.vision-goal-actions .vision-size { min-width: 28px; padding: 0; }
 /* A push pin, so the card reads as pinned to the board. */
 .vision-goal::before {
   content: "";
@@ -115,7 +133,7 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font: 15px / 20px "Comic Sans MS", cursive;
+  font: .94em / 1.35 "Comic Sans MS", cursive;
   resize: none;
   overflow-wrap: anywhere;
 }

@@ -15,6 +15,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import '../../data/page_templates.dart';
 import 'photo_frame.dart';
 import 'template_cards.dart';
 
@@ -83,9 +84,10 @@ class PaperPage extends StatelessWidget {
                 child: _Writing(page: page, index: index, scale: scale, ink: ink, onTap: editable ? host.editText : null),
               ),
               if (page.template == 'todo') _todo(context, w, h, scale, ink),
-              if (const {'habit', 'mood', 'weekly', 'vision'}.contains(page.template)) _template(context, w, h, scale, ink),
+              if (const {'habit', 'mood', 'weekly'}.contains(page.template)) _template(context, w, h, scale, ink),
               if (page.joysVisible && page.joys.isNotEmpty) _joys(context, w, h, scale),
               for (final o in objects) o.child,
+              if (page.template == 'vision') ..._visionBoard(context, w, h, scale),
               if (overlay != null) Positioned.fill(child: overlay!),
             ]),
           ),
@@ -185,8 +187,15 @@ class PaperPage extends StatelessWidget {
   Widget _templateCard(BuildContext context, double w, double h, double scale, Color ink, List<Widget> children) {
     final rect = _templateRect(w, h);
     final background = page.data['templateBackground'] != false;
-    return Positioned.fromRect(
+    return _MovableCard(
       rect: rect,
+      movable: editable && page.data['templateLocked'] != true,
+      onChanged: (r) => host.editPage((d) => d['templateLayout'] = {
+            'x': double.parse((r.left / w * 100).clamp(0, 70).toStringAsFixed(1)),
+            'y': double.parse((r.top / h * 100).clamp(0, 80).toStringAsFixed(1)),
+            'width': double.parse((r.width / w * 100).clamp(30, 95).toStringAsFixed(1)),
+            'height': double.parse((r.height / h * 100).clamp(15, 80).toStringAsFixed(1)),
+          }),
       child: Container(
         padding: EdgeInsets.all(16 * scale),
         decoration: BoxDecoration(
@@ -220,10 +229,53 @@ class PaperPage extends StatelessWidget {
     final body = switch (page.template) {
       'habit' => HabitGrid(data: page.data, scale: scale, ink: ink, edit: edit, title: title),
       'mood' => MoodTracker(data: page.data, scale: scale, ink: ink, edit: edit, title: title),
-      'weekly' => WeeklyPlan(data: page.data, scale: scale, ink: ink, edit: edit),
-      _ => VisionGoals(data: page.data, scale: scale, ink: ink, edit: edit),
+      _ => WeeklyPlan(data: page.data, scale: scale, ink: ink, edit: edit),
     };
     return _templateCard(context, w, h, scale, ink, [Expanded(child: ClipRect(child: body))]);
+  }
+
+  /// The vision board has no card: every goal is a note that sits anywhere on
+  /// the page and can be dragged, so the whole sheet is usable.
+  List<Widget> _visionBoard(BuildContext context, double w, double h, double scale) {
+    final goals = visionGoals(page.data);
+    final PageEdit? edit = editable ? host.editPage : null;
+    final full = goals.length >= maxVisionGoals;
+    return [
+      for (final (i, goal) in goals.indexed)
+        _MovableObject(
+          key: ValueKey('vision-goal-${goal['id']}'),
+          x: visionGoalSpot(goal, i).x / 100 * w,
+          y: visionGoalSpot(goal, i).y / 100 * h,
+          width: w * visionGoalWidth(goal) / 100,
+          rotation: 0,
+          movable: edit != null,
+          onTap: edit == null
+              ? null
+              : () => showGoalSheet(context, goalId: goal['id'] as num, category: goal['category'] as String, edit: edit, initial: goal),
+          onTransformed: (dx, dy, turn, factor) {
+            final spot = visionGoalSpot(goal, i);
+            edit?.call((d) => updateVisionGoal(d, goal['id'] as num,
+                x: (spot.x + dx / w * 100).clamp(0, 95).toDouble(),
+                y: (spot.y + dy / h * 100).clamp(0, 95).toDouble(),
+                width: factor == 1 ? null : (visionGoalWidth(goal) * factor).clamp(20, 90).toDouble()));
+          },
+          child: VisionNote(goal: goal, scale: scale * visionGoalWidth(goal) / 42),
+        ),
+      if (goals.isEmpty && edit == null)
+        Positioned(left: w * .09, top: h * .2, child: Text(context.t('No goals yet.'), style: TextStyle(fontSize: 14 * scale * 1.1, color: parseHexColor(page.textColor, PaperColors.defaultInk)))),
+      if (edit != null)
+        Positioned(
+          right: w * .05,
+          bottom: h * .03,
+          child: ActionChip(
+            key: const ValueKey('vision-add'),
+            backgroundColor: Colors.white.withValues(alpha: .9),
+            label: Text(context.t(full ? 'Board is full' : 'Add goal'), style: TextStyle(fontSize: 13 * scale * 1.2)),
+            avatar: const Icon(Icons.add, size: 18),
+            onPressed: full ? null : () => addVisionGoalFlow(context, edit),
+          ),
+        ),
+    ];
   }
 
   Widget _joys(BuildContext context, double w, double h, double scale) {
@@ -335,6 +387,60 @@ class _CheckRow extends StatelessWidget {
   }
 }
 
+/// A template card: drag with one finger to move, pinch to resize. Taps on
+/// the cells inside still work.
+class _MovableCard extends StatefulWidget {
+  const _MovableCard({required this.rect, required this.movable, required this.onChanged, required this.child});
+
+  final Rect rect;
+  final bool movable;
+  final void Function(Rect) onChanged;
+  final Widget child;
+
+  @override
+  State<_MovableCard> createState() => _MovableCardState();
+}
+
+class _MovableCardState extends State<_MovableCard> {
+  Offset _start = Offset.zero, _drag = Offset.zero;
+  double _factor = 1;
+
+  Rect get _live {
+    final r = widget.rect;
+    final size = Size(r.width * _factor, r.height * _factor);
+    return (r.topLeft + _drag) & size;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = _live;
+    return Positioned.fromRect(
+      rect: r,
+      child: GestureDetector(
+        onScaleStart: widget.movable ? (d) => _start = d.focalPoint : null,
+        onScaleUpdate: widget.movable
+            ? (d) => setState(() {
+                  _drag = d.focalPoint - _start;
+                  _factor = d.pointerCount > 1 ? d.scale.clamp(.4, 3).toDouble() : 1;
+                })
+            : null,
+        onScaleEnd: widget.movable
+            ? (_) {
+                final done = _live;
+                final moved = _drag != Offset.zero || _factor != 1;
+                setState(() {
+                  _drag = Offset.zero;
+                  _factor = 1;
+                });
+                if (moved) widget.onChanged(done);
+              }
+            : null,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 class _MovableObject extends StatefulWidget {
   const _MovableObject({
     super.key,
@@ -361,9 +467,8 @@ class _MovableObject extends StatefulWidget {
   State<_MovableObject> createState() => _MovableObjectState();
 }
 
-/// Press and hold, then drag to move; two fingers twist (rotate) and pinch
-/// (resize). A quick one-finger swipe does not move anything, so it can still
-/// turn the page.
+/// Grab and drag with one finger to move; two fingers twist (rotate) and pinch
+/// (resize). Swiping on empty paper still turns the page.
 class _MovableObjectState extends State<_MovableObject> {
   Offset _start = Offset.zero;
   Offset _drag = Offset.zero;
@@ -410,11 +515,12 @@ class _MovableObjectState extends State<_MovableObject> {
         onScaleStart: widget.movable ? (d) => _start = d.focalPoint : null,
         onScaleUpdate: widget.movable
             ? (d) {
-                if (d.pointerCount < 2) return;
                 setState(() {
                   _drag = d.focalPoint - _start;
-                  _turn = d.rotation;
-                  _factor = d.scale.clamp(.3, 4).toDouble();
+                  if (d.pointerCount > 1) {
+                    _turn = d.rotation;
+                    _factor = d.scale.clamp(.3, 4).toDouble();
+                  }
                 });
               }
             : null,

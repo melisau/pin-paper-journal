@@ -142,7 +142,7 @@ when a field is missing) are:
 
 - Templates: habit (`trackerChecks`, 35 booleans), mood (`moodEntries`, 31
   `{marker,color}`, never-set days are `null`), weekly (`weeklyNotes`, 7 strings
-  ≤120), vision (`visionGoals` ≤12 `{id,category,text≤80,done}`) are edited on
+  ≤120), vision (`visionGoals` ≤40 `{id,category,text≤80,done,x?,y?,width?,color?}`; x/y/width are page %, width 20–90 default 42, color `#rrggbb`; a note without x/y sits in an automatic spot; the vision page has no card: notes sit anywhere on the page and are dragged and pinched) are edited on
   both clients. Changing a page to `vision` sets the strip layout, hides the
   joys card and switches that page to cork paper; leaving it restores the
   default layout (`applyTemplate` = web `changeTemplate`).
