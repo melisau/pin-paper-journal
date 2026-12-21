@@ -60,7 +60,6 @@ function VisionNote({ goal, index, readOnly, onChange, onToggle, onDelete, onMov
   const gesture = useRef<{ x: number; y: number; width: number; distance: number; start: { x: number; y: number }; box: DOMRect } | null>(null);
   const [live, setLive] = useState<{ x: number; y: number; width: number } | null>(null);
   const liveRef = useRef(live);
-  liveRef.current = live;
   const shown = live ?? { ...spot, width };
 
   function begin(box: DOMRect) {
@@ -85,7 +84,9 @@ function VisionNote({ goal, index, readOnly, onChange, onToggle, onDelete, onMov
     if (points.length > 1 && g.distance > 0) nextWidth = clamp(g.width * Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) / g.distance, 20, 90);
     const dx = ((points[0].x - g.start.x) / g.box.width) * 100;
     const dy = ((points[0].y - g.start.y) / g.box.height) * 100;
-    setLive({ x: clamp(g.x + dx, 0, 95), y: clamp(g.y + dy, 0, 95), width: nextWidth });
+    const next = { x: clamp(g.x + dx, 0, 95), y: clamp(g.y + dy, 0, 95), width: nextWidth };
+    liveRef.current = next;
+    setLive(next);
   }
   function up(event: React.PointerEvent<HTMLLIElement>) {
     if (!pointers.current.delete(event.pointerId)) return;
@@ -97,6 +98,7 @@ function VisionNote({ goal, index, readOnly, onChange, onToggle, onDelete, onMov
     }
     const now = liveRef.current;
     gesture.current = null;
+    liveRef.current = null;
     setLive(null);
     if (now && (Math.abs(now.x - spot.x) > 0.05 || Math.abs(now.y - spot.y) > 0.05 || Math.abs(now.width - width) > 0.05)) onMove?.(goal.id, { x: Math.round(now.x * 10) / 10, y: Math.round(now.y * 10) / 10, width: Math.round(now.width * 10) / 10 });
   }
