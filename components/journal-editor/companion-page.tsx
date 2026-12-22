@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Journal images are local data URLs; Next Image cannot optimize them. */
 import { showUserText } from "@/lib/default-content";
-import { memo } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import { Images, Plus } from "lucide-react";
 import { JournalTemplateLayer } from "@/components/journal-template";
 import { useLanguage } from "@/components/language-switcher";
@@ -22,11 +22,40 @@ type Props = {
   readingMode: boolean;
   onSelect: (index: number) => void;
   onAddPage: () => void;
+  /** Lifted corner that turns the page, when there is a page to turn to. */
+  corner?: ReactNode;
 };
 
+/** Classes shared by every read-only picture of a page. */
+export function savedPageClass(page: PageData, index: number) {
+  return (
+    "companion-page paper-" +
+    (page.pattern || "lined") +
+    " " +
+    (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
+    (page.hideBorders ? "borderless " : "") +
+    "side-" +
+    (index % 2 ? "right" : "left")
+  );
+}
+
+export function savedPageStyle(page: PageData) {
+  return {
+    backgroundColor: page.paperColor || "#fffdf7",
+    "--page-text-color": page.textColor || "#66564b",
+  } as CSSProperties;
+}
+
 /** The other leaf of a desktop spread: a read-only picture of a saved page, or a blank leaf. */
-export const CompanionPage = memo(function CompanionPage({ page, index, readingMode, onSelect, onAddPage }: Props) {
-  const { language, t } = useLanguage();
+export const CompanionPage = memo(function CompanionPage({
+  page,
+  index,
+  readingMode,
+  onSelect,
+  onAddPage,
+  corner,
+}: Props) {
+  const { t } = useLanguage();
   const side = "side-" + (index % 2 ? "right" : "left");
   if (!page)
     return readingMode ? (
@@ -39,24 +68,13 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
         </span>
       </button>
     );
-  const textColor = page.textColor || "#66564b";
-  const joyTextColor = page.joyTextColor || "#66564b";
   return (
     <div
       role="button"
       tabIndex={0}
       aria-label={t(readingMode ? "View page {number}" : "Edit page {number}", { number: index + 1 })}
-      className={
-        "companion-page paper-" +
-        (page.pattern || "lined") +
-        " " +
-        (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
-        (page.hideBorders ? "borderless " : "") +
-        side
-      }
-      style={
-        { backgroundColor: page.paperColor || "#fffdf7", "--page-text-color": textColor } as React.CSSProperties
-      }
+      className={savedPageClass(page, index)}
+      style={savedPageStyle(page)}
       onClick={() => onSelect(index)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -65,6 +83,19 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
         }
       }}
     >
+      <SavedPageContent page={page} index={index} />
+      {corner}
+    </div>
+  );
+});
+
+/** Everything written and placed on a saved page. */
+export const SavedPageContent = memo(function SavedPageContent({ page, index }: { page: PageData; index: number }) {
+  const { language, t } = useLanguage();
+  const textColor = page.textColor || "#66564b";
+  const joyTextColor = page.joyTextColor || "#66564b";
+  return (
+    <>
       <span className="companion-number">{index + 1}</span>
       <div className="page-identity saved-identity">
         <label>
@@ -184,6 +215,6 @@ export const CompanionPage = memo(function CompanionPage({ page, index, readingM
           {showUserText(t, text.text)}
         </span>
       ))}
-    </div>
+    </>
   );
 });

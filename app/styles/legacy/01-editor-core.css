@@ -2,7 +2,6 @@
 .brand{font-size:25px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
 .brand span,.brand i{color:var(--ink)}
 .brand i{font-style:normal;font-size:18px}
-.header-note{font:italic 14px Georgia;color:#8d8178;flex:1;text-align:center}
 .save-button{background:var(--ink)!important;border-radius:999px!important;padding:0 22px!important;box-shadow:0 4px 0 color-mix(in srgb,var(--ink),#000 18%)}
 .workspace{width:min(1380px,96vw);margin:auto;display:grid;grid-template-columns:270px 1fr;gap:38px;padding:34px 0 48px}
 .toolbox{position:relative;background:#fffaf4;border:1px solid #d3c5b8;padding:26px 20px 18px;box-shadow:4px 5px 0 #cfc2b6;align-self:start;transform:rotate(-.35deg)}
@@ -27,8 +26,6 @@
 .draw-tools button{height:30px!important;font:11px Arial!important;padding:0 8px!important}
 .journal-shell{min-width:0;position:relative}
 .journal-page{position:relative;min-height:680px;background:#fffdf7;padding:54px 58px 40px 76px;border:1px solid #d8cec2;box-shadow:9px 10px 0 #cfc3b7,0 18px 38px #786c6030;overflow:hidden;background-image:linear-gradient(90deg,transparent 47px,#e3b7b7 48px,transparent 49px),repeating-linear-gradient(#fffdf7 0,#fffdf7 31px,#d9e3e5 32px);touch-action:none}
-.spiral{position:absolute;z-index:3;margin:32px 0 0 -10px;display:flex;flex-direction:column;gap:45px}
-.spiral i{display:block;width:33px;height:9px;border:3px solid #847a72;border-left:0;border-radius:0 8px 8px 0;background:#d8d0c8;box-shadow:2px 2px 1px #b8ada4}
 .date-row{display:flex;justify-content:space-between;gap:15px;text-transform:uppercase;letter-spacing:2px;font:bold 11px Arial;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:8px}
 .mood{font-weight:normal;letter-spacing:1px}
 .journal-title{position:relative;z-index:1;width:85%;border:0;background:transparent;outline:none;margin:26px 0 20px;font:bold italic clamp(25px,3vw,40px) Georgia;color:#54473e}
@@ -50,14 +47,11 @@ blockquote{position:relative;z-index:1;margin:20px 0 0;text-align:center;font:it
 .placed-sticker:active,.placed-photo:active{cursor:grabbing}
 .hint{text-align:center;font:12px Arial;color:#81746b;margin-top:24px}
 @media(max-width:850px){
-  .header-note{display:none}
   .workspace{grid-template-columns:1fr;padding:20px 0}
   .toolbox{transform:none;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
   .toolbox .tape{left:50%;transform:translateX(-50%)}
   .journal-page{padding:45px 28px 30px 60px}
   .content-grid{grid-template-columns:1fr}
-  .memory-column{display:grid;grid-template-columns:1fr 1fr}
-  .spiral{margin-top:18px}
   .photo-frame img{height:160px}
 }
 @media(max-width:540px){
@@ -70,7 +64,6 @@ blockquote{position:relative;z-index:1;margin:20px 0 0;text-align:center;font:it
   .date-row{flex-direction:column}
   .journal-title{width:100%;font-size:27px}
   .content-grid{gap:18px}
-  .memory-column{grid-template-columns:1fr}
   .photo-frame{max-width:240px}
   .placed-sticker{font-size:30px}
 }
@@ -109,7 +102,6 @@ blockquote{position:relative;z-index:1;margin:20px 0 0;text-align:center;font:it
 @media(max-width:760px){
   .topbar{height:auto;min-height:72px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
   .page-nav{order:3;flex-basis:100%}
-  .topbar>.header-note{display:none}
   .topbar>button{height:34px}
   .workspace{padding-top:15px}
 }

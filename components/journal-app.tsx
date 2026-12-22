@@ -36,7 +36,9 @@ import { recordOperationalEvent } from "@/lib/error-monitoring";
 import { moveItem, removeItem } from "@/lib/page-order";
 import { isOfflineSyncError, isServerUnreachableError, OFFLINE_DRAFT_MESSAGE, SERVER_UNREACHABLE_MESSAGE } from "@/lib/sync-errors";
 import { exportJournalPage } from "@/lib/page-export";
+import { coverEdgeColor } from "@/lib/cover-colors";
 import { clampJournalPosition, pageScaledPixels } from "@/lib/journal-layout";
+import type { TurnSide } from "@/lib/page-curl";
 import { useDebouncedEffect } from "@/lib/use-debounced-effect";
 import { journalChangeSignature } from "@/lib/journal-change-signature";
 import { useStableCallback } from "@/lib/use-stable-callback";
@@ -67,6 +69,9 @@ import { useDrawingCanvas } from "@/components/journal-editor/use-drawing-canvas
 import { useJournalLibrary } from "@/components/journal-editor/use-journal-library";
 import { EditorTopbar, type SaveState } from "@/components/journal-editor/editor-topbar";
 import { CompanionPage } from "@/components/journal-editor/companion-page";
+import { PageBinding, PageCorner } from "@/components/journal-editor/page-binding";
+import { PageTurnLayer, type PageTurn, type TurnPointer } from "@/components/journal-editor/page-turn-layer";
+import { usePageDrag } from "@/components/journal-editor/use-page-drag";
 import { FreeTextLayer, JoyCard, PhotoLayer, StickerLayer } from "@/components/journal-editor/page-objects";
 import {
   DrawTools,
@@ -93,7 +98,11 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     [tool, setTool] = useState("write"),
     [readingMode, setReadingMode] = useState(false),
     [pagePanelOpen, setPagePanelOpen] = useState(false);
-  const [turning, setTurning] = useState<"" | "next" | "prev">("");
+  const [turn, setTurn] = useState<PageTurn | null>(null);
+  const turnPointer = useRef<TurnPointer>({ x: 0, y: 0, startY: 0, released: null, hurry: false }),
+    queuedTurn = useRef<TurnSide | 0>(0),
+    /** Set from the press until the turn is on screen. */
+    startingTurn = useRef(false);
   const [singlePage, setSinglePage] = useState(false);
   const [theme, setTheme] = useState<EditorTheme>(themes[0]);
 
@@ -231,6 +240,9 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     hydratedBook.current = "";
     revokeAllEncryptedAssetUrls();
     history.reset();
+    queuedTurn.current = 0;
+    startingTurn.current = false;
+    setTurn(null);
     setReadingMode(false);
     setSyncConflict(false);
     setActiveBook(id);
@@ -525,27 +537,56 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   }, [isCloud, activeBook, screen]);
 
   const goPage = (i: number) => {
-    if (turning || i === pageIndex || i < 0 || i >= Math.max(1, pages.length)) return;
+    if (i === pageIndex || i < 0 || i >= Math.max(1, pages.length)) return;
+    const direction: TurnSide = i > pageIndex ? 1 : -1;
+    if (turn || startingTurn.current) {
+      // A second press during a turn finishes it quickly and then turns once more.
+      if (!turn || (!turn.held && turn.direction === direction)) {
+        turnPointer.current.hurry = true;
+        queuedTurn.current = direction;
+      }
+      return;
+    }
     const next = pagesWithCurrent();
-    setPages(next);
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
+    const sameSpread = !singlePage && Math.floor(i / 2) === Math.floor(pageIndex / 2);
+    if (sameSpread || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setPages(next);
       loadPage(next[i], i);
       return;
     }
-    setTurning(i > pageIndex ? "next" : "prev");
-    window.setTimeout(() => {
-      loadPage(next[i], i);
-      setTurning("");
-    }, 360);
+    turnPointer.current.hurry = false;
+    startingTurn.current = true;
+    // Preparing the pictures of the pages takes a moment on a slow phone: let the press show first.
+    requestAnimationFrame(() =>
+      window.setTimeout(() => {
+        // Another journal was opened in between.
+        if (!startingTurn.current) return;
+        setPages(next);
+        setTurn({ direction, target: i, grip: 1, held: false, from: pageIndex, pages: next });
+      }),
+    );
   };
+  /** The turned page has landed: open it for editing, or leave everything as it was. */
+  const finishTurn = useStableCallback((completed: boolean) => {
+    if (!turn) return;
+    if (completed) {
+      const next = pagesWithCurrent();
+      if (next[turn.target]) {
+        setPages(next);
+        loadPage(next[turn.target], turn.target);
+      }
+    }
+    // The pictures of the pages stay for two frames, until the live page has painted below them.
+    requestAnimationFrame(() => requestAnimationFrame(() => setTurn((current) => (current === turn ? null : current))));
+  });
   const selectPage = (i: number) => {
-    if (i === pageIndex || !pages[i]) return;
+    if (turn || i === pageIndex || !pages[i]) return;
     const next = pages.map((item, n) => (n === pageIndex ? snapshot() : item));
     setPages(next);
     loadPage(next[i], i);
   };
   const addPage = () => {
+    if (turn) return;
     const current = pagesWithCurrent();
     const blank = blankPage(current.length + 1, page);
     const next = [...current, blank];
@@ -554,6 +595,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   };
   const deletePage = () => {
     if (
+      turn ||
       !window.confirm(
         t("Delete “{name}”? This cannot be undone.", {
           name: displayPageName(page.pageName, t) || `${t("Page")} ${pageIndex + 1}`,
@@ -574,7 +616,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   };
   const movePage = (direction: -1 | 1) => {
     const target = pageIndex + direction;
-    if (target < 0 || target >= Math.max(1, pages.length)) return;
+    if (turn || target < 0 || target >= Math.max(1, pages.length)) return;
     const next = moveItem(pagesWithCurrent(), pageIndex, target);
     setPages(next);
     loadPage(next[target], target);
@@ -947,7 +989,10 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   useEffect(() => {
     if (!isCloud || screen !== "editor" || hydratedBook.current !== activeBook) return;
     const generation = mediaGeneration.current;
-    const indices = singlePage ? [pageIndex] : [pageIndex, companionIndex];
+    // The open pages first, then the ones a turn would bring into view.
+    const indices = singlePage
+      ? [pageIndex, pageIndex + 1, pageIndex - 1]
+      : [pageIndex, companionIndex, spreadStart + 2, spreadStart + 3, spreadStart - 2, spreadStart - 1];
     for (const index of indices) {
       const target = pages[index];
       if (!target) continue;
@@ -997,9 +1042,59 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
         })
         .finally(() => loadingMedia.current.delete(key));
     }
-  }, [isCloud, screen, activeBook, pageIndex, companionIndex, singlePage, pages, setPhotos, setDrawingData]);
+  }, [isCloud, screen, activeBook, pageIndex, companionIndex, spreadStart, singlePage, pages, setPhotos, setDrawingData]);
   const previousTarget = singlePage ? pageIndex - 1 : spreadStart - 2;
   const nextTarget = singlePage ? pageIndex + 1 : spreadStart + 2;
+
+  const turnToward = (direction: TurnSide) => (direction > 0 ? nextTarget : previousTarget);
+  const canTurn = (direction: TurnSide) => {
+    const target = turnToward(direction);
+    return target >= 0 && target < pages.length;
+  };
+  const turnAgain = useStableCallback(() => {
+    const direction = queuedTurn.current;
+    queuedTurn.current = 0;
+    if (direction && canTurn(direction)) goPage(turnToward(direction));
+  });
+  useEffect(() => {
+    if (turn) startingTurn.current = false;
+    else queueMicrotask(turnAgain);
+  }, [turn, turnAgain]);
+  const turnNext = useStableCallback(() => goPage(nextTarget)),
+    turnBack = useStableCallback(() => goPage(previousTarget));
+  const pageDrag = usePageDrag({
+    disabled: Boolean(turn) || (drawing && !readingMode),
+    single: singlePage,
+    readingMode,
+    pointer: turnPointer,
+    onStart: (direction, grip) => {
+      if (turn || startingTurn.current || !canTurn(direction)) return false;
+      const target = turnToward(direction);
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        goPage(target);
+        return false;
+      }
+      const next = pagesWithCurrent();
+      setPages(next);
+      setTurn({ direction, target, grip, held: true, from: pageIndex, pages: next });
+      return true;
+    },
+  });
+  const paperOf = (index: number) => pages[index]?.paperColor || "#fffdf7";
+  /** Lifted corner of the leaf at `index`; parchment has its own printed frame and drawing needs the whole page. */
+  const cornerFor = (index: number, paper: string, pattern: string) => {
+    const direction: TurnSide = singlePage || index % 2 ? 1 : -1;
+    if (!canTurn(direction) || pattern === "retro" || (drawing && !readingMode)) return null;
+    const target = turnToward(direction);
+    return (
+      <PageCorner
+        side={direction > 0 ? "right" : "left"}
+        paper={singlePage ? paper : paperOf(direction > 0 ? target : target + 1)}
+        under={paperOf(singlePage || direction < 0 ? target : target + 1)}
+        onTurn={direction > 0 ? turnNext : turnBack}
+      />
+    );
+  };
 
   // Autosave. The pages list is rebuilt only when the open page or the list changes;
   // the change signature is computed only when the debounce timer fires.
@@ -1266,7 +1361,12 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
           </div>
         </aside>
         <section className="journal-shell">
-          <div className={"book-spread " + (turning ? "spread-turn-" + turning : "")}>
+          <div
+            className={"book-spread" + (singlePage ? " single-page" : "") + (turn ? " turning" : "")}
+            style={{ "--cover-edge": coverEdgeColor(books.find((book) => book.id === activeBook)) } as React.CSSProperties}
+            {...pageDrag}
+          >
+            <PageBinding before={spreadStart} after={Math.max(0, pages.length - spreadStart - 2)} />
             {!singlePage && (
               <CompanionPage
                 page={companion}
@@ -1274,6 +1374,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 readingMode={readingMode}
                 onSelect={onSelectCompanion}
                 onAddPage={topbarActions.onAddPage}
+                corner={companion && cornerFor(companionIndex, companion.paperColor, companion.pattern)}
               />
             )}
             <div
@@ -1285,8 +1386,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 " " +
                 (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
                 (page.hideBorders ? "borderless " : "") +
-                (drawing && !readingMode ? "drawing-mode " : "") +
-                (turning ? "turn-" + turning : "")
+                (drawing && !readingMode ? "drawing-mode " : "")
               }
               style={{ backgroundColor: page.paperColor, "--page-text-color": page.textColor } as React.CSSProperties}
               ref={pageRef}
@@ -1439,7 +1539,9 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 onSelect={selectText}
                 beginDrag={beginDrag}
               />
+              {cornerFor(pageIndex, page.paperColor, page.pattern)}
             </div>
+            {turn && <PageTurnLayer turn={turn} single={singlePage} pointer={turnPointer} onDone={finishTurn} />}
           </div>
           {!readingMode && (drawing || !singlePage) && (
             <p className="hint">

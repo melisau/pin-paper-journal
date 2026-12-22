@@ -130,11 +130,11 @@ test("switch between pages", async ({ page }, testInfo) => {
   const previous = page.getByRole("button", { name: "Previous page" });
   const next = page.getByRole("button", { name: "Next page" });
   for (let index = 0; index < 8; index += 1) {
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(1100);
     if (!(await previous.isEnabled())) break;
     await previous.click({ timeout: 5_000 });
   }
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(1100);
   await resetSamples(page);
   const durations: number[] = [];
   for (const button of [next, next, next, previous, previous, previous, next, next, previous, previous]) {
@@ -157,6 +157,8 @@ test("switch between pages", async ({ page }, testInfo) => {
       requestAnimationFrame(check);
     }), handle));
     await waitForPaint(page);
+    // The turned pages leave the screen two frames after the new page is ready.
+    await page.waitForTimeout(100);
   }
   const { latencies, longTasks } = await readSamples(page, "click");
   expect(durations.length).toBeGreaterThan(3);
@@ -164,7 +166,7 @@ test("switch between pages", async ({ page }, testInfo) => {
   record(testInfo, "pageSwitch", {
     clickToPaintP50: median(latencies),
     clickToPaintP95: percentile(latencies, 95),
-    // Includes the 360 ms page-turn animation (goPage in journal-app.tsx).
+    // Includes the 900 ms page turn (PAGE_TURN_MS in page-turn-layer.tsx).
     clickToNewPageP50: median(durations),
     clickToNewPageMax: Math.max(...durations),
     longTasks: longTasks.length,
