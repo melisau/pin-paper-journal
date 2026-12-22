@@ -128,7 +128,7 @@ when a field is missing) are:
 | title | string | `Today, I want to remember…` |
 | note | string | `""` |
 | placed | Sticker[] `{id, value, x, y, rotation, size?, z?, opacity?, kind?: "sticker"\|"tape", category?, locked?}` | `[]` |
-| photos | `{id, assetId, x, y, rotation, framed, z, size, shape: "square"\|"round"\|"soft"\|"wavy", frameStyle?: "polaroid"\|"thin"\|"tape"\|"film", locked?}` | `[]` |
+| photos | `{id, assetId, x, y, rotation, framed, z, size, shape: "square"\|"round"\|"soft"\|"wavy", frameStyle?: "polaroid"\|"thin"\|"tape"\|"film", locked?, fullPage?, focusX?, focusY?, zoom?, caption?, captionColor?}` | `[]` |
 | drawingData | `data:image/(png\|webp);base64,…` ≤ 512 KB, inline | absent |
 | drawingAssetId | legacy asset reference | absent |
 | joys, joysVisible, joyLocked, joyPosition, joyTitle, joyColor, joyTextColor | little-joys card | `[]`, true, false, `{x:53,y:61}`, `little joys`, `#eee2a9`, `#66564b` |
@@ -153,6 +153,16 @@ when a field is missing) are:
   brush 7, highlighter 8…13, eraser 22 at 560 px), opacity (pencil .62,
   highlighter .12 multiply) and a highlighter that keeps its start line.
   `mobile/test/drawing_test.dart` has the web validator check the Dart output.
+- Full-page picture: a photo with `fullPage: true` covers the whole page (at most
+  one per page). It keeps `x`, `y` and `size` for clients that do not know the
+  field and for turning it back into a photo. It fills the page box like CSS
+  `object-fit: cover`, enlarged by `zoom` (1–3, default 1); `focusX`/`focusY`
+  (0–100, default 50) say which part stays in view: the hidden width and height
+  are split `focus : 100 - focus` between left/top and right/bottom. It lies
+  under everything else. Page name, note, little joys, template and quote are
+  kept but not shown. `caption` is `none` (default), `title` (page date and
+  title on the picture in `captionColor`) or `label` (the same on a paper label).
+  Drawings, loose photos, stickers and free texts stay on top.
 - `x`, `y` (and `templateLayout`) are percentages of the page box, so a page
   looks the same on any screen size.
 - Never send `src`, `loadError` or blob/object URLs: they are device-local.

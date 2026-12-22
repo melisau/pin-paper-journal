@@ -1,0 +1,52 @@
+/*
+ * A page that is one picture from edge to edge (components/journal-editor/page-picture.tsx).
+ * What was written on the page stays in the journal; it is only not shown.
+ */
+.page-picture { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; }
+.page-picture img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; }
+.page-picture.movable { cursor: move; touch-action: none; }
+.page-picture.movable:focus-visible { outline: 3px solid var(--ring); outline-offset: -6px; }
+.picture-missing { display: grid; place-content: center; justify-items: center; gap: var(--space-1); background: #efe7d8; color: #66564b; }
+.picture-page > :is(.page-identity, .content-grid, .journal-template, blockquote, .date-row, .journal-title),
+.picture-page > .companion-number { display: none !important; }
+
+/* Words on the picture (their colour is --page-text-color): the page's date above its title, straight on the picture or on a label. */
+.picture-page:is(.caption-title, .caption-label) > .journal-title,
+.picture-page:is(.caption-title, .caption-label) > .date-row {
+  position: absolute;
+  z-index: 7;
+  left: 9%;
+  right: 9%;
+  display: block !important;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  text-align: center;
+}
+.picture-page.caption-title > .journal-title { top: 13%; font: 500 15cqw/1.08 var(--font-section); letter-spacing: -.015em; }
+.picture-page.caption-title > .date-row { top: 9%; }
+.picture-page:is(.caption-title, .caption-label) > .date-row { font: 500 max(11px, 3.4cqw)/1.3 var(--font-body); letter-spacing: .04em; text-transform: none; }
+.picture-page:is(.caption-title, .caption-label) > .date-row > span { display: block !important; }
+.picture-page.caption-label > .journal-title {
+  top: 24%;
+  left: 17%;
+  right: 17%;
+  padding: 17cqw 5cqw 10cqw;
+  background: #fbf6ea;
+  box-shadow: 0 0 0 1px #33261f33, 0 0 0 1.9cqw #fbf6ea, 0 0 0 2.2cqw #33261f55, 0 2cqw 6cqw #0006;
+  font: 500 11cqw/1.1 var(--font-section);
+}
+.picture-page.caption-label > .date-row { z-index: 8; top: calc(24% + 9cqw); }
+
+/* Drawer */
+.toolbox[data-tool="photos"] .picture-tools { display: block; }
+.picture-tools > * + * { margin-top: var(--space-1); }
+.picture-tools button[aria-pressed] { align-content: center; }
+.picture-tools img { width: 48px; height: 68px; border-radius: 3px; object-fit: cover; }
+.collage-picker button[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-surface-muted); }
