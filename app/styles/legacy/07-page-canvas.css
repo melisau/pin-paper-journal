@@ -2,28 +2,17 @@
 .journal-shell{width:100%;max-width:1120px;margin-inline:auto}
 .book-spread{min-height:0;align-items:start}
 .book-spread .journal-page,.book-spread .companion-page{aspect-ratio:7/10;min-height:0;container-type:inline-size}
-.book-spread .journal-page,.companion-page{padding:7.5cqw 6.5cqw 6cqw 9cqw!important}
 .book-spread .journal-title{margin:4.6cqw 0 3.5cqw;font-size:clamp(23px,6cqw,36px)}
 .book-spread textarea.journal-title{display:block;field-sizing:content;min-height:2.35em;max-height:5.1em;line-height:1.12;resize:none;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
 .book-spread .saved-title{height:auto;max-height:3.4em;line-height:1.12;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
-.book-spread .writing-area textarea,.book-spread .saved-note{min-height:52cqw!important}
 .book-spread .placed-photo{max-width:none}
 .book-spread .placed-photo img{max-height:40cqw}
-.book-spread .placed-sticker{font-size:clamp(26px,7cqw,39px)}
 @media(min-width:651px){
-  .book-spread .page-identity{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:2.2cqw}
-  .book-spread .date-row{font-size:clamp(10px,2.05cqw,12px);gap:2cqw}
   .book-spread .content-grid{ display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,38%); gap:4cqw;align-items:start; }
-  .book-spread .writing-area{min-width:0;padding:0}
-  .book-spread .writing-area textarea,.book-spread .saved-note{ height:42cqw!important;min-height:42cqw!important;max-height:42cqw!important; overflow-y:auto;overscroll-behavior:contain; }
-  .book-spread .tiny-list{width:100%;max-width:none;margin:0!important;padding:2.6cqw 2.8cqw}
   .book-spread blockquote{margin-top:3.5cqw}
 }
 @media(max-width:650px){
-  .desk-screen .journal-shell{width:min(100%,560px);max-width:560px}
-  .book-spread .journal-page{aspect-ratio:7/10;min-height:0;padding:7.5cqw 6.5cqw 6cqw 9cqw!important}
-  .desk-screen .writing-area textarea,.book-spread .writing-area textarea,.book-spread .saved-note{min-height:52cqw!important}
-  .book-spread .writing-area textarea{ height:52cqw!important;max-height:52cqw!important;overflow-y:auto!important; overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch; scrollbar-width:thin;scrollbar-color:#9c887777 transparent; }
+  .book-spread .writing-area textarea{ overflow-y:auto!important; overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch; scrollbar-width:thin;scrollbar-color:#9c887777 transparent; }
   .book-spread .tiny-list{margin-top:4cqw}
   .desk-screen .toolbox[data-tool=""]{pointer-events:none}
   .desk-screen .toolbox[data-tool=""] .tool-rail{pointer-events:auto}
@@ -33,7 +22,6 @@
 .book-spread .writing-area{width:100%;min-width:0;padding:0!important}
 .book-spread .writing-area textarea,.book-spread .saved-note{ width:100%;height:62cqw!important;min-height:62cqw!important;max-height:62cqw!important; overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y; }
 .book-spread .tiny-list{ position:absolute;right:auto;bottom:auto;width:38cqw;max-width:none;z-index:12; margin:0!important;padding:2.6cqw 2.8cqw;font-size:2.5cqw;line-height:1.8; }
-.book-spread .tiny-list b{font-size:3cqw}
 .book-spread blockquote{position:absolute;left:9cqw;right:6.5cqw;bottom:4.5cqw;width:auto;margin:0;font-size:2.7cqw}
 .book-spread .journal-title{font-size:6cqw}
 .book-spread .placed-sticker{font-size:7cqw}
@@ -125,7 +113,6 @@
   .topbar>.page-nav>button:first-of-type{margin-left:auto}
   .topbar>.page-nav>button svg{width:14px;height:14px}
   .page-action-label-desktop{display:none}
-  .page-action-label-mobile{display:inline}
   .topbar>.page-nav .page-nav-label{display:none}
   .topbar>.page-nav .page-label-details{display:block;position:relative;flex:0 0 42px;min-width:0;width:42px}
   .page-label-details summary{display:flex;align-items:center;justify-content:center;gap:1px;height:34px;padding:0 2px;border-radius:8px;list-style:none;cursor:pointer;color:#66564b}
@@ -163,7 +150,6 @@
   .desk-screen .tool-rail button svg{width:23px;height:23px;flex:none}
   .desk-screen .tool-drawer{pointer-events:auto;max-height:min(40dvh,320px);padding:12px 14px;border-radius:18px}
   .book-spread .journal-page{touch-action:pan-y pinch-zoom}
-  .book-spread .page-identity{height:11cqw}
   .book-spread .page-identity input{min-height:28px}
   .book-spread .page-identity{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3cqw;height:13cqw}
   .book-spread .page-identity label{min-width:0}
