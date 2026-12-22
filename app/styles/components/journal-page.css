@@ -44,7 +44,8 @@
     line-height: var(--journal-line-height) !important;
   }
   /* Move each rule up from the bottom of its line box to just under the baseline. */
-  .book-spread .journal-page.paper-lined .writing-area textarea {
+  .book-spread .journal-page.paper-lined .writing-area textarea,
+  .book-spread .journal-page.paper-lined .saved-note {
     background-position: 0 calc(var(--journal-mobile-font) * -0.3) !important;
   }
 }

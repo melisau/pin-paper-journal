@@ -43,7 +43,6 @@
 }
 /* Mirrored leaves share one normalized template. */
 .book-spread{position:relative;isolation:isolate}
-.book-spread:after{content:"";position:absolute;z-index:30;top:0;bottom:0;left:50%;width:1.8%;pointer-events:none;transform:translateX(-50%);background:linear-gradient(90deg,#4f392016,transparent 35%,#fff8 52%,#4f392018);filter:blur(.35px)}
 .book-spread .journal-page,.book-spread .companion-page{--rule-gap:4%;--margin-line:8.55%;padding:7.5% 6.5% 6% 11%!important;background-position:0 0!important;align-content:start}
 .book-spread .side-right{padding:7.5% 6.5% 6% 11%!important}
 .book-spread .paper-lined.side-left{background-image:linear-gradient(90deg,transparent calc(var(--margin-line) - .18cqw),#e3b7b7 var(--margin-line),transparent calc(var(--margin-line) + .18cqw)),repeating-linear-gradient(transparent 0,transparent calc(var(--rule-gap) - .18cqw),#cfdde0 var(--rule-gap))}
@@ -64,7 +63,6 @@
 .book-spread .side-left .companion-number{left:3.8cqw;right:auto}
 .book-spread .side-right .companion-number{right:3.8cqw;left:auto}
 @media(max-width:650px){
-  .book-spread:after{display:none}
   .book-spread .journal-page,.book-spread .companion-page,.book-spread .side-right{--margin-line:5.5%;padding:7.5% 6.5% 6% 8%!important}
   .book-spread .journal-page.paper-lined{background-image:linear-gradient(90deg,transparent calc(var(--margin-line) - .18cqw),#e3b7b7 var(--margin-line),transparent calc(var(--margin-line) + .18cqw))!important}
   .book-spread .side-right .companion-number{left:3.8cqw;right:auto}
@@ -157,7 +155,7 @@
   .page-finder button strong{font-size:11px}
   .page-finder button small{font-size:9px}
   .desk-screen .workspace{padding:12px 8px calc(128px + env(safe-area-inset-bottom));overflow:visible}
-  .desk-screen.drawer-open:not(.focus-mode) .workspace{padding-bottom:calc(min(40dvh,320px) + 112px + env(safe-area-inset-bottom))}
+  .desk-screen.drawer-open .workspace{padding-bottom:calc(min(40dvh,320px) + 112px + env(safe-area-inset-bottom))}
   .desk-screen .journal-shell{width:100%;max-width:560px;margin-inline:auto}
   .desk-screen .toolbox{left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));width:min(390px,calc(100vw - 16px));margin-inline:auto;gap:4px;transform:none;pointer-events:none}
   .desk-screen .tool-rail{pointer-events:auto;align-self:stretch;width:100%;min-height:76px;padding:7px 6px;gap:6px;justify-content:center;border-radius:22px}
@@ -169,7 +167,7 @@
   .book-spread .page-identity input{min-height:28px}
   .book-spread .page-identity{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3cqw;height:13cqw}
   .book-spread .page-identity label{min-width:0}
-  .book-spread .page-identity input{width:100%;min-width:0;min-height:32px;padding-inline:1cqw}
+  .book-spread .page-identity input,.book-spread .saved-identity em{width:100%;min-width:0;min-height:32px;padding-inline:1cqw}
   .book-spread .date-row{justify-content:flex-start;height:8cqw;margin-top:clamp(8px,2cqw,12px);padding-bottom:clamp(5px,1.25cqw,8px);align-items:flex-end}
   .book-spread .date-row>span{width:100%;text-overflow:clip}
   .book-spread .tiny-list,.book-spread .saved-joys{right:auto;bottom:auto;width:40cqw;height:auto;min-height:0;max-height:32cqw;padding:1.7cqw 2cqw;overflow-y:auto}

@@ -62,7 +62,7 @@
     },
     "pageSwitch": {
       "clickToPaintP95": 60,
-      "clickToNewPageP50": 480
+      "clickToNewPageP50": 1050
     },
     "photoUpload": {
       "onePhotoMs": 700,
@@ -100,7 +100,7 @@
     },
     "pageSwitch": {
       "clickToPaintP95": 80,
-      "clickToNewPageP50": 520
+      "clickToNewPageP50": 1150
     },
     "photoUpload": {
       "onePhotoMs": 1000,

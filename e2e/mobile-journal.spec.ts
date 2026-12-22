@@ -382,7 +382,7 @@ test("read mode keeps pages navigable and hides editing without losing writing",
   await expect(page.locator(".toolbox")).toBeHidden();
   await expect(page.locator(".journal-page .writing-area textarea")).toHaveCount(0);
   await page.getByRole("button", { name: "Previous page" }).click();
-  await expect(page.locator(".journal-page .saved-note")).toContainText("A page to read later");
+  await expect(page.locator(".active-leaf .saved-note")).toContainText("A page to read later");
   await expect(page.locator(".journal-page .tiny-list input").first()).toHaveAttribute("readonly", "");
   await page.getByRole("button", { name: "Exit preview" }).click();
   await expect(page.locator(".journal-page .writing-area textarea")).toHaveValue("A page to read later");

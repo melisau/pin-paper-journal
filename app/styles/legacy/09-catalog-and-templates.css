@@ -108,18 +108,6 @@
 .paper-scope button.active{border-color:#8d7167;background:#e8d9ce;font-weight:700}
 .journal-page.paper-retro,.companion-page.paper-retro{background-image:radial-gradient(#5f43251c .8px,transparent 1px),repeating-linear-gradient(2deg,#9b744b12 0 1px,transparent 1px 7px),linear-gradient(100deg,#76512b12,transparent 28%,#fff3 52%,#704a2414)!important;background-size:9px 9px,auto,auto!important}
 .font-ink textarea,.font-ink .saved-note{font-family:"Brush Script MT","Segoe Script","Lucida Handwriting",cursive!important;font-style:italic;font-weight:500;letter-spacing:.025em}
-.paper-dark{color:#fffaf0}
-.paper-dark .page-identity span,.paper-dark .page-identity input,.paper-dark .saved-identity em,.paper-dark .date-row,.paper-dark .journal-title,.paper-dark .saved-title,.paper-dark blockquote,.paper-dark .saved-note,.paper-dark .free-text{color:#fffaf0!important}
-.paper-dark .page-identity input{border-bottom-color:#d8d0c5;background:transparent}
-.paper-dark .date-row{border-bottom-color:#d8d0c5}
-.paper-dark.paper-lined{background-image:linear-gradient(90deg,transparent calc(var(--margin-line) - .18cqw),#a97272 var(--margin-line),transparent calc(var(--margin-line) + .18cqw)),repeating-linear-gradient(transparent 0,transparent calc(var(--rule-gap) - .18cqw),#f4eee52e var(--rule-gap))!important}
-.paper-dark.paper-dots{background-image:linear-gradient(90deg,transparent 9%,#a97272 9.2%,transparent 9.4%),radial-gradient(#f4eee548 1px,transparent 1px)!important}
-.paper-dark.paper-grid{background-image:linear-gradient(#f4eee526 1px,transparent 1px),linear-gradient(90deg,#f4eee526 1px,transparent 1px)!important}
-.paper-dark .journal-template{border-color:#70675f;background:#201e1cdd;color:#fffaf0}
-.paper-dark .journal-template h3{color:#fffaf0}
-.paper-dark .tracker-grid button,.paper-dark .weekly-columns button{border-color:#766d65;background:#2c2926;color:#fffaf0}
-.paper-dark .tracker-grid button.checked,.paper-dark .weekly-columns button.checked{background:#566753}
-.paper-dark .writing-area textarea::placeholder{color:#d9d0c58f}
 .paper-scope{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px}
 .paper-scope button{min-height:30px;border:1px solid #d2c4b8;background:#fffaf4;color:#6b5c52;font:10px Arial;cursor:pointer}
 .paper-scope button.active{border-color:#8d7167;background:#e8d9ce;font-weight:700}

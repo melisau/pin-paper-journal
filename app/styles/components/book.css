@@ -1,0 +1,119 @@
+/*
+ * The open journal: a dark desk, a cloth cover, stacked page edges and paper with
+ * grain, lamp light and a dip toward the spine. The turning page (page-turn-layer.tsx)
+ * uses the same leaves, so a page looks the same at rest and in the air.
+ */
+.desk-screen {
+  --desk: #1f3a33;
+  background: radial-gradient(90% 75% at 34% 12%, #36524a 0, var(--desk) 44%, #142822 100%);
+}
+:root[data-theme="dark"] .desk-screen {
+  --desk: #182c27;
+  background: radial-gradient(90% 75% at 34% 12%, #243d36 0, var(--desk) 44%, #0f1e1a 100%);
+}
+.desk-screen .hint { color: #d3dccf; }
+
+.desk-screen .book-spread {
+  min-height: 0;
+  filter: none;
+  perspective: none;
+  margin: 14px 6px 52px;
+}
+
+/* Cover, page edges and ribbon */
+.book-binding { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.book-binding > * { position: absolute; display: block; }
+.book-cover-edge {
+  inset: -11px -14px -13px;
+  border-radius: 14px;
+  background: url("/paper/cloth.webp") 0 0/84px, var(--cover-edge, #5a2430);
+  box-shadow: 0 2px 2px #0005, 0 16px 22px -6px #0006, 0 40px 56px -18px #0008, inset 0 1px 0 #fff3, inset 0 -2px 3px #0005;
+}
+.book-stack { background: repeating-linear-gradient(90deg, #efe6d3 0 1px, #cfc2a9 1px 2px); box-shadow: 0 1px 1px #0005; }
+.book-stack-left, .book-stack-right { top: 2px; bottom: -4px; width: 40px; border-radius: 9px; transition: transform .4s var(--ease-out); }
+.book-stack-left { left: 0; transform: translateX(calc(-1 * var(--stack-left))); }
+.book-stack-right { right: 0; transform: translateX(var(--stack-right)); }
+.book-stack-bottom { left: 3px; right: 3px; bottom: -5px; height: 24px; border-radius: 0 0 9px 9px; background: repeating-linear-gradient(0deg, #efe6d3 0 1px, #cdc0a6 1px 2px); }
+.book-ribbon { left: calc(50% + 6px); top: calc(100% + 2px); width: 32px; height: 47px; }
+.single-page .book-cover-edge { inset: -6px -7px -8px -4px; border-radius: 4px 13px 13px 4px; }
+.single-page .book-stack-left { display: none; }
+.single-page .book-stack-right { max-width: 40px; transform: translateX(3px); }
+.single-page .book-ribbon { left: 20px; }
+/* Parchment is a photo of a whole book with its own leather frame. */
+.book-spread:has(> .paper-retro) .book-binding { display: none; }
+
+/* One leaf */
+.desk-screen .book-spread .journal-page,
+.desk-screen .book-spread .companion-page { transform: none; box-shadow: none !important; touch-action: pan-y pinch-zoom; }
+.desk-screen .book-spread .side-left { border-radius: 10px 2px 2px 10px !important; }
+.desk-screen .book-spread .side-right { border-radius: 2px 10px 10px 2px !important; }
+.desk-screen .book-spread.single-page .journal-page { border-radius: 2px 10px 10px 2px !important; }
+
+.desk-screen .book-spread .journal-page:not(.paper-retro)::before,
+.desk-screen .book-spread .companion-page:not(.paper-retro)::before,
+.desk-screen .book-spread .journal-page:not(.paper-retro)::after,
+.desk-screen .book-spread .companion-page:not(.paper-retro)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: auto;
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.desk-screen .book-spread .journal-page:not(.paper-retro)::before,
+.desk-screen .book-spread .companion-page:not(.paper-retro)::before { background: url("/paper/grain.webp") 0 0/192px; }
+/* Darkest at the spine, then a slow rise back to flat paper. The lamp stands at the upper left. */
+.desk-screen .book-spread .journal-page:not(.paper-retro)::after,
+.desk-screen .book-spread .companion-page:not(.paper-retro)::after {
+  background:
+    linear-gradient(var(--from-spine, 90deg), #2b190f61 0, #2b190f3d 1.5%, #2b190f21 4%, #2b190f10 8%, #2b190f06 14%, #2b190f00 22%, #2b190f00 93%, #2b190f12 100%),
+    linear-gradient(125deg, #fff4dc3d, #fff4dc00 45%, #2b190f14);
+}
+.desk-screen .book-spread:not(.single-page) .side-left { --from-spine: 270deg; }
+
+/* Resting corner: below photos and stickers, so they stay easy to grab. */
+.page-corner { position: absolute; bottom: 0; right: 0; z-index: 9; width: max(44px, 11cqw); aspect-ratio: 1; cursor: pointer; touch-action: none; }
+.page-corner svg { display: block; width: 100%; height: 100%; }
+.page-corner-left { right: auto; left: 0; transform: scaleX(-1); }
+@media (min-width: 651px) {
+  .desk-screen .book-spread .side-right .companion-number { right: calc(22px + 6cqw); }
+  .desk-screen .book-spread .side-left .companion-number { left: calc(22px + 6cqw); }
+}
+
+/* The page in the air */
+.book-spread.turning { user-select: none; -webkit-user-select: none; }
+/* A grid, so that padding in percent means the same as on the open page. */
+.turn-layer { position: absolute; inset: 0; z-index: 60; display: grid; grid-template-columns: 1fr 1fr; }
+.single-page .turn-layer { grid-template-columns: 1fr; }
+.turn-shade { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); pointer-events: none; }
+.desk-screen .book-spread .turn-leaf {
+  position: absolute;
+  inset: 0;
+  grid-column: 1 / 2;
+  display: block !important;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  overflow: hidden;
+  outline: 0;
+  cursor: grabbing;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, clip-path;
+}
+.desk-screen .book-spread .turn-right:not(.turn-single) { grid-column: 2 / 3; }
+/* The blank back of a single page meets the spine on its right. */
+.desk-screen .book-spread .turn-single.turn-flap { --from-spine: 270deg; border-radius: 10px 2px 2px 10px !important; }
+.turn-leaf .page-corner { display: none; }
+
+@media (max-width: 650px) {
+  .desk-screen .book-spread { margin: 6px 2px 40px; }
+  .desk-screen .book-spread .journal-page { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-stack-left, .book-stack-right { transition: none; }
+}
