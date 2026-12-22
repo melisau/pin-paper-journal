@@ -17,6 +17,7 @@ export function journalChangeSignature(pages: PageData[], themeName: string) {
         size: photo.size,
         shape: photo.shape,
         locked: photo.locked,
+        page: photo.fullPage && [photo.focusX, photo.focusY, photo.zoom, photo.caption, photo.captionColor],
       })),
     })),
   });

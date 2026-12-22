@@ -39,6 +39,17 @@ import { exportJournalPage } from "@/lib/page-export";
 import { coverEdgeColor } from "@/lib/cover-colors";
 import { clampJournalPosition, pageScaledPixels } from "@/lib/journal-layout";
 import type { TurnSide } from "@/lib/page-curl";
+import {
+  asLoosePhoto,
+  captionInk,
+  fillPageWith,
+  loosePhotos,
+  pageInk,
+  pagePicture,
+  paperClasses,
+  replacePagePicture,
+  type ReadyPicture,
+} from "@/lib/page-picture";
 import { useDebouncedEffect } from "@/lib/use-debounced-effect";
 import { journalChangeSignature } from "@/lib/journal-change-signature";
 import { useStableCallback } from "@/lib/use-stable-callback";
@@ -70,6 +81,7 @@ import { useJournalLibrary } from "@/components/journal-editor/use-journal-libra
 import { EditorTopbar, type SaveState } from "@/components/journal-editor/editor-topbar";
 import { CompanionPage } from "@/components/journal-editor/companion-page";
 import { PageBinding, PageCorner } from "@/components/journal-editor/page-binding";
+import { PagePicture, PagePictureTools } from "@/components/journal-editor/page-picture";
 import { PageTurnLayer, type PageTurn, type TurnPointer } from "@/components/journal-editor/page-turn-layer";
 import { usePageDrag } from "@/components/journal-editor/use-page-drag";
 import { FreeTextLayer, JoyCard, PhotoLayer, StickerLayer } from "@/components/journal-editor/page-objects";
@@ -113,6 +125,8 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   const { setPaperColor, setTextColor, setPattern, setHideBorders, setTemplate, setTemplateTitle, setTemplateLayout } = setters;
   const { setJoyPosition, setPageName, setPageDate, setTitle, setNote, setTemplateTitle: setTemplateHeading } = setters;
   const { placed, photos, freeTexts, joyLocked } = page;
+  const picture = pagePicture(photos),
+    laidPhotos = useMemo(() => loosePhotos(photos), [photos]);
 
   const [selectedSticker, setSelectedSticker] = useState<number | null>(null),
     [selectedText, setSelectedText] = useState<number | null>(null),
@@ -787,6 +801,50 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
     });
   });
 
+  /** Puts a picture under the whole page. The page's writing stays saved underneath. */
+  const fillPage = async (name: string, prepare: () => Promise<File>, ink?: string) => {
+    const opened = visiblePage.current.id;
+    try {
+      const src = await readFileAsDataUrl(await prepare()),
+        captionColor = ink ?? (await captionInk(src)),
+        id = Date.now();
+      // The picture belongs to the page it was chosen on, not to one opened meanwhile.
+      if (visiblePage.current.id !== opened) return;
+      setPhotos((items) => replacePagePicture(items, id, src, captionColor));
+      setSelected(null);
+      setSaveError("");
+    } catch (error) {
+      setSaveError(error instanceof Error && error.message ? error.message : t("{name} could not be added.", { name }));
+    }
+  };
+  const fillWithFile = useStableCallback((file: File) => fillPage(file.name, () => compressImage(file)));
+  const fillWithReady = useStableCallback((ready: ReadyPicture) =>
+    fillPage(
+      t(ready.name),
+      async () => {
+        const response = await fetch(`/pictures/${ready.id}.webp`);
+        if (!response.ok) throw new Error();
+        return new File([await response.blob()], `${ready.id}.webp`, { type: "image/webp" });
+      },
+      ready.ink,
+    ),
+  );
+  const fillWithPhoto = useStableCallback(async (photo: Photo) => {
+    const opened = visiblePage.current.id,
+      captionColor = await captionInk(photo.src);
+    if (visiblePage.current.id !== opened) return;
+    setPhotos((items) => fillPageWith(items, photo.id, captionColor));
+    setSelected(null);
+  });
+  const editPicture = useStableCallback((changes: Partial<Photo>) =>
+    setPhotos((items) => items.map((item) => (item.fullPage ? { ...item, ...changes } : item))),
+  );
+  const loosenPicture = useStableCallback(() => {
+    setSelected(picture?.id ?? null);
+    setPhotos((items) => items.map((item) => (item.fullPage ? asLoosePhoto(item) : item)));
+  });
+  const removePicture = useStableCallback(() => setPhotos(loosePhotos));
+
   const isLocked = (kind: DragKind, id: number) =>
     (kind === "photo" && photos.some((item) => item.id === id && item.locked)) ||
     (kind === "sticker" && placed.some((item) => item.id === id && item.locked)) ||
@@ -880,7 +938,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   });
   const arrangePhotos = useStableCallback((layout: CollageLayout) => {
     setDrawing(false);
-    setPhotos((items) => arrangeCollage(items, layout));
+    setPhotos((items) => [...items.filter((item) => item.fullPage), ...arrangeCollage(loosePhotos(items), layout)]);
   });
   const addAffirmation = useStableCallback(() => {
     setDrawing(false);
@@ -911,9 +969,9 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
   const onPaperPattern = useStableCallback(applyPaperPattern);
   const onHideBorders = useStableCallback(applyHideBorders);
   const clearDecorations = () => {
-    photos.filter((photo) => !photo.locked).forEach((photo) => revokeEncryptedAssetUrl(photo.src));
+    photos.filter((photo) => !photo.locked && !photo.fullPage).forEach((photo) => revokeEncryptedAssetUrl(photo.src));
     setPlaced((items) => items.filter((item) => item.locked));
-    setPhotos((items) => items.filter((item) => item.locked));
+    setPhotos((items) => items.filter((item) => item.locked || item.fullPage));
     setSelected(null);
     setSelectedSticker(null);
     clearDrawing();
@@ -1296,7 +1354,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               pattern={page.pattern}
               setters={setters}
               onTemplateChange={changeTemplate}
-              photoCount={photos.length}
+              photoCount={laidPhotos.length}
               onArrangePhotos={arrangePhotos}
               onAddAffirmation={addAffirmation}
               onAddPhotos={upload}
@@ -1329,6 +1387,20 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               onEdit={editPhoto}
               onBringFront={bringPhotoFront}
               onDelete={deletePhoto}
+            />
+            <PagePictureTools
+              picture={picture}
+              selectedPhoto={active}
+              pageName={displayPageName(page.pageName, t)}
+              pageDate={page.pageDate}
+              onPageName={setPageName}
+              onPageDate={setPageDate}
+              onReady={fillWithReady}
+              onFile={fillWithFile}
+              onFill={fillWithPhoto}
+              onEdit={editPicture}
+              onLoosen={loosenPicture}
+              onRemove={removePicture}
             />
             <LockPanel
               tool={tool}
@@ -1374,21 +1446,18 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 readingMode={readingMode}
                 onSelect={onSelectCompanion}
                 onAddPage={topbarActions.onAddPage}
-                corner={companion && cornerFor(companionIndex, companion.paperColor, companion.pattern)}
+                corner={companion && cornerFor(companionIndex, companion.paperColor, pagePicture(companion.photos) ? "plain" : companion.pattern)}
               />
             )}
             <div
               className={
                 "journal-page active-leaf side-" +
                 (pageIndex % 2 ? "right " : "left ") +
-                "paper-" +
-                page.pattern +
-                " " +
-                (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
+                paperClasses(page, page.paperColor === DARK_PAPER) +
                 (page.hideBorders ? "borderless " : "") +
                 (drawing && !readingMode ? "drawing-mode " : "")
               }
-              style={{ backgroundColor: page.paperColor, "--page-text-color": page.textColor } as React.CSSProperties}
+              style={{ backgroundColor: page.paperColor, "--page-text-color": pageInk(page) } as React.CSSProperties}
               ref={pageRef}
               onDragOver={(event) => {
                 if (!readingMode) event.preventDefault();
@@ -1403,6 +1472,14 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
               onPointerCancel={objectDrag.endDrag}
               onPointerLeave={objectDrag.endDrag}
             >
+              {picture && (
+                <PagePicture
+                  photo={picture}
+                  onMove={tool === "photos" && !readingMode && !drawing ? editPicture : undefined}
+                  onRepair={repairPhoto}
+                  repairing={repairingPhotos.has(picture.id)}
+                />
+              )}
               <span className="companion-number">{pageIndex + 1}</span>
               {readingMode ? (
                 <div className="page-identity saved-identity">
@@ -1516,7 +1593,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 onLostPointerCapture={finishDrawing}
               />
               <PhotoLayer
-                photos={photos}
+                photos={laidPhotos}
                 selected={selected}
                 readingMode={readingMode}
                 repairingPhotos={repairingPhotos}
@@ -1539,7 +1616,7 @@ export default function Home({ cloudUserId }: { cloudUserId?: string }) {
                 onSelect={selectText}
                 beginDrag={beginDrag}
               />
-              {cornerFor(pageIndex, page.paperColor, page.pattern)}
+              {cornerFor(pageIndex, page.paperColor, picture ? "plain" : page.pattern)}
             </div>
             {turn && <PageTurnLayer turn={turn} single={singlePage} pointer={turnPointer} onDone={finishTurn} />}
           </div>

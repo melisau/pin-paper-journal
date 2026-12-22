@@ -5,7 +5,9 @@ import { memo, type CSSProperties, type ReactNode } from "react";
 import { Images, Plus } from "lucide-react";
 import { JournalTemplateLayer } from "@/components/journal-template";
 import { useLanguage } from "@/components/language-switcher";
+import { PagePicture } from "@/components/journal-editor/page-picture";
 import type { PageData } from "@/lib/journal-model";
+import { loosePhotos, pageInk, pagePicture, paperClasses } from "@/lib/page-picture";
 import { pageScaledPixels, photoSizePercent } from "@/lib/journal-layout";
 import {
   DARK_PAPER,
@@ -29,10 +31,8 @@ type Props = {
 /** Classes shared by every read-only picture of a page. */
 export function savedPageClass(page: PageData, index: number) {
   return (
-    "companion-page paper-" +
-    (page.pattern || "lined") +
-    " " +
-    (page.paperColor === DARK_PAPER ? "paper-dark " : "") +
+    "companion-page " +
+    paperClasses(page, page.paperColor === DARK_PAPER) +
     (page.hideBorders ? "borderless " : "") +
     "side-" +
     (index % 2 ? "right" : "left")
@@ -42,7 +42,7 @@ export function savedPageClass(page: PageData, index: number) {
 export function savedPageStyle(page: PageData) {
   return {
     backgroundColor: page.paperColor || "#fffdf7",
-    "--page-text-color": page.textColor || "#66564b",
+    "--page-text-color": pageInk(page),
   } as CSSProperties;
 }
 
@@ -94,8 +94,10 @@ export const SavedPageContent = memo(function SavedPageContent({ page, index }: 
   const { language, t } = useLanguage();
   const textColor = page.textColor || "#66564b";
   const joyTextColor = page.joyTextColor || "#66564b";
+  const picture = pagePicture(page.photos);
   return (
     <>
+      {picture && <PagePicture photo={picture} />}
       <span className="companion-number">{index + 1}</span>
       <div className="page-identity saved-identity">
         <label>
@@ -161,7 +163,7 @@ export const SavedPageContent = memo(function SavedPageContent({ page, index }: 
       />
       <blockquote>“{t("collect moments, not things")}”</blockquote>
       {page.drawingData && <img className="saved-drawing" src={page.drawingData} alt="" />}
-      {(page.photos || []).map((p) => (
+      {loosePhotos(page.photos || []).map((p) => (
         <span
           key={p.id}
           className={"placed-photo saved-photo shape-" + (p.shape || "square") + (p.framed ? " framed" : "")}

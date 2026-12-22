@@ -141,7 +141,8 @@ export async function syncEncryptedPages(options: {
       title: runtimePage.title,
       note: runtimePage.note,
       placed: runtimePage.placed,
-      photos: runtimePage.photos.map(photo => ({ id: photo.id, assetId: photo.assetId, x: photo.x, y: photo.y, rotation: photo.rotation, framed: photo.framed, z: photo.z, size: photo.size, shape: photo.shape, locked: photo.locked })),
+      // Everything except what only this device knows, so fields written by other clients survive.
+      photos: runtimePage.photos.map(photo => ({ ...photo, src: undefined, loadError: undefined })),
       drawingAssetId: runtimePage.drawingAssetId,
       drawingData: inlineDrawing,
       joys: runtimePage.joys,

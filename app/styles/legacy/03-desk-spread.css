@@ -12,7 +12,6 @@
 .tool-rail button.active{background:#f7f0e6;color:#594b42}
 .tool-drawer{position:relative;min-height:265px;background:#f9f5ee;padding:28px 18px 15px;border-radius:0 18px 18px 0;box-shadow:8px 12px 22px #493a3028;border:1px solid #d5c8ba}
 .drawer-close{position:absolute;right:8px;top:8px;border:0;background:transparent;color:#8d7d71}
-.drawer-close svg{width:16px}
 .tool-drawer section{display:none;border:0}
 .toolbox[data-tool=write] .tool-write,.toolbox[data-tool=photos] .tool-photos,.toolbox[data-tool=stickers] .tool-stickers,.toolbox[data-tool=draw] .tool-draw,.toolbox[data-tool=paper] .tool-paper{display:block}
 .toolbox[data-tool=""] .tool-drawer{display:none}
@@ -42,11 +41,9 @@
   .tool-rail{flex-direction:row;justify-content:space-around;padding:6px;border-radius:18px}
   .tool-rail button{padding:6px 9px}
   .tool-drawer{position:absolute;left:0;right:0;bottom:65px;border-radius:18px;max-height:46vh;overflow:auto}
-  .page-tabs{display:none}
   .desk-screen .journal-page{margin-left:0}
 }
 @media(max-width:650px){
-  .desk-screen .journal-page{padding:42px 24px 35px 48px;min-height:850px}
   .desk-screen .content-grid{grid-template-columns:1fr;gap:24px}
   .desk-screen .journal-title,.desk-screen blockquote{width:100%}
   .desk-screen .tiny-list{margin-left:auto}
@@ -81,8 +78,6 @@
   .desk-screen .workspace{padding-left:20px}
 }
 @media(max-width:650px){
-  .page-finder{display:block}
-  .page-finder>input{width:100%}
   .page-finder>div{margin-top:6px}
   .page-identity{flex-direction:column;gap:7px}
 }
@@ -90,7 +85,6 @@
 @media(max-width:650px){
   .desk-screen{overflow-x:hidden}
   .desk-screen .workspace{display:block;width:100%;padding:10px 10px 100px}
-  .desk-screen .journal-shell{width:100%;max-width:none}
   .desk-screen .journal-page{width:100%;min-height:calc(100vh - 190px);margin:0;padding:32px 18px 55px;border-radius:7px;transform:none;box-shadow:0 10px 28px #49382d35;background-position:left top}
   .desk-screen .journal-page:before{display:none}
   .desk-screen .content-grid{display:block}
@@ -103,16 +97,13 @@
 }
 .book-spread{display:grid;grid-template-columns:1fr 1fr;min-height:730px;perspective:1800px;filter:drop-shadow(12px 18px 22px #49382d45)}
 .book-spread .journal-page,.companion-page{grid-row:1;width:100%;min-width:0;min-height:730px;margin:0!important;border:0;background-color:#fffdf7;color:#5b4d43;text-align:left;position:relative;overflow:hidden}
-.book-spread .journal-page{padding:42px 36px 35px 52px!important;box-shadow:inset -12px 0 20px #57423014!important;border-radius:5px 0 0 7px!important;transform:none}
-.book-spread .journal-page.side-right{grid-column:2;border-radius:0 7px 7px 0!important;box-shadow:inset 12px 0 20px #57423014!important}
+.book-spread .journal-page.side-right{grid-column:2}
 .book-spread .journal-page.side-left{grid-column:1}
-.book-spread .companion-page.side-left{grid-column:1;box-shadow:inset -12px 0 20px #57423014;border-radius:5px 0 0 7px}
-.book-spread .companion-page.side-right{grid-column:2;box-shadow:inset 12px 0 20px #57423014;border-radius:0 7px 7px 0}
-.book-spread .content-grid{display:block}
+.book-spread .companion-page.side-left{grid-column:1}
+.book-spread .companion-page.side-right{grid-column:2}
 .book-spread .journal-title,.book-spread blockquote{width:100%}
-.book-spread .tiny-list{width:min(270px,85%);margin:20px 0 0 auto}
 .book-spread .journal-page:before{display:none}
-.companion-page{padding:48px 42px;cursor:pointer;background-image:repeating-linear-gradient(transparent 0,transparent 31px,#cfdde0 32px)}
+.companion-page{cursor:pointer;background-image:repeating-linear-gradient(transparent 0,transparent 31px,#cfdde0 32px)}
 .companion-page:hover{outline:2px solid var(--ink);outline-offset:-5px}
 .companion-page h2{margin:22px 0 5px;font:italic 13px Georgia;color:#8c7869}
 .companion-page h3{margin:0 0 18px;font:500 28px/1.1 Georgia}
@@ -126,22 +117,17 @@
 @media(max-width:650px){
   .book-spread{display:block;min-height:0;filter:none}
   .companion-page{display:none}
-  .book-spread .journal-page{display:block!important;min-height:calc(100vh - 190px);padding:32px 18px 55px!important;border-radius:7px!important;box-shadow:0 10px 28px #49382d35!important}
+  .book-spread .journal-page{display:block!important}
 }
 @media(min-width:1051px){
-  .desk-screen .workspace{width:min(1800px,99vw);grid-template-columns:minmax(0,1fr) 248px;gap:16px;padding:22px 12px 48px 136px}
-  .desk-screen .toolbox{width:248px;grid-template-columns:54px 1fr}
   .tool-rail{padding:9px 5px;border-radius:18px}
   .tool-rail button{padding:8px 3px;font-size:8px}
   .tool-rail button svg{width:16px}
   .tool-drawer{padding:25px 12px 12px}
-  .page-finder{left:10px;width:116px}
   .book-spread,.book-spread .journal-page,.companion-page{min-height:790px}
-  .companion-page{padding:48px 34px}
-  .book-spread .journal-page{padding:46px 42px 38px 56px!important}
 }
 /* Saved leaves use the same geometry and typography as the editable leaf. */
-.companion-page{padding:42px 36px 35px 52px;text-transform:none}
+.companion-page{text-transform:none}
 .companion-page.paper-lined{background-image:linear-gradient(90deg,transparent 47px,#e3b7b7 48px,transparent 49px),repeating-linear-gradient(transparent 0,transparent 31px,#cfdde0 32px)}
 .companion-page.paper-dots{background-image:linear-gradient(90deg,transparent 47px,#e3b7b7 48px,transparent 49px),radial-gradient(#bfc8c7 1px,transparent 1px);background-size:auto,20px 20px}
 .companion-page.paper-grid{background-image:linear-gradient(90deg,transparent 47px,#e3b7b7 48px,transparent 49px),linear-gradient(#d4dddd 1px,transparent 1px),linear-gradient(90deg,#d4dddd 1px,transparent 1px);background-size:auto,24px 24px,24px 24px}
@@ -159,6 +145,3 @@
 .companion-page .saved-photo{max-width:48%;cursor:default}
 .companion-page .saved-sticker{cursor:default}
 .companion-page>img.saved-drawing{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;box-shadow:none;pointer-events:none;z-index:8}
-@media(min-width:1051px){
-  .companion-page{padding:46px 42px 38px 56px}
-}

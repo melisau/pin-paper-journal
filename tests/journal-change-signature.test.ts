@@ -24,4 +24,11 @@ describe("journalChangeSignature", () => {
     const sticker = { id: 2, value: "🌼", x: 10, y: 20, rotation: 0 };
     expect(journalChangeSignature([{ ...page, placed: [{ ...sticker, locked: true }] }], "Blush")).not.toBe(journalChangeSignature([{ ...page, placed: [sticker] }], "Blush"));
   });
+
+  it("notices when a photo becomes the page picture and when the picture is moved", () => {
+    const signature = (changes: Partial<PageData["photos"][number]>) => journalChangeSignature([{ ...page, photos: [{ ...page.photos[0], ...changes }] }], "Blush");
+    expect(signature({ fullPage: true })).not.toBe(signature({}));
+    expect(signature({ fullPage: true, zoom: 2 })).not.toBe(signature({ fullPage: true, zoom: 1 }));
+    expect(signature({ fullPage: true, caption: "title" })).not.toBe(signature({ fullPage: true, caption: "label" }));
+  });
 });

@@ -3,7 +3,13 @@ export type JournalCover = typeof JOURNAL_COVER_IDS[number];
 export type Book = { id: string; title: string; tone: string; label: string; cover?: JournalCover };
 export type PageId = string | number;
 export type Sticker = { id: number; value: string; x: number; y: number; rotation: number; size?: number; z?: number; opacity?: number; kind?: "sticker" | "tape"; category?: string; locked?: boolean };
-export type Photo = { id: number; src: string; assetId?: string; loadError?: string; x: number; y: number; rotation: number; framed: boolean; z: number; size: number; shape: "square" | "round" | "soft" | "wavy"; locked?: boolean };
+export type Photo = { id: number; src: string; assetId?: string; loadError?: string; x: number; y: number; rotation: number; framed: boolean; z: number; size: number; shape: "square" | "round" | "soft" | "wavy"; locked?: boolean;
+  /** The photo fills the whole page like a cover (lib/page-picture.ts). The fields below only apply then. */
+  fullPage?: boolean;
+  /** Part of the picture kept in view, in percent, and how far it is enlarged (1 to 3). */
+  focusX?: number; focusY?: number; zoom?: number;
+  /** Whether the page title is shown on the picture, and its colour. */
+  caption?: "none" | "title" | "label"; captionColor?: string };
 export type Joy = { id: number; text: string; done: boolean };
 export type FreeText = { id: number; text: string; x: number; y: number; rotation: number; size: number; z: number; locked?: boolean };
 export type JournalTemplate = "free" | "habit" | "mood" | "weekly" | "todo" | "vision";

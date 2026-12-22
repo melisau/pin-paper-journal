@@ -127,6 +127,13 @@ describe("encrypted page sync", () => {
     expect(progress.mock.calls).toEqual([[0, 1], [1, 1]]);
     expect(mocks.cleanup).not.toHaveBeenCalled();
   });
+  it("keeps page pictures and photo fields it does not know, but never device-only data", async () => {
+    const page = makePage(1, "Picture");
+    page.photos = [{ id: 1, src: "blob:local", loadError: "temporary", assetId: "photo-asset", x: 0, y: 0, rotation: 0, framed: false, z: 1, size: 100, shape: "square", fullPage: true, zoom: 1.5, focusX: 20, focusY: 80, caption: "title", captionColor: "#fdf8ee", ...({ frameStyle: "polaroid" } as object) }];
+    await syncEncryptedPages({ userId: "user", journalId: "journal", masterKey: {} as CryptoKey, pages: [page], expectedRevision: 0 });
+    const payload = await decryptJson<{ photos: Record<string, unknown>[] }>(mocks.rpc.mock.calls[0][1].p_pages[0].encrypted_payload, mocks.key!);
+    expect(payload.photos).toEqual([{ id: 1, assetId: "photo-asset", x: 0, y: 0, rotation: 0, framed: false, z: 1, size: 100, shape: "square", fullPage: true, zoom: 1.5, focusX: 20, focusY: 80, caption: "title", captionColor: "#fdf8ee", frameStyle: "polaroid" }]);
+  });
   it("uploads new photos in parallel and keeps each asset with its own photo", async () => {
     let running = 0, peak = 0;
     mocks.upload.mockImplementation(async ({ name }: { name: string }) => {
