@@ -70,6 +70,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/covers/
+    - assets/paper/
+    - assets/pictures/
     - assets/branding/icon-1024.png
     - assets/branding/library-shelf.webp
   fonts:

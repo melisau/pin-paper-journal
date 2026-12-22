@@ -22,6 +22,8 @@ class _Host implements PageHost {
   @override
   void editText() {}
   @override
+  void editPicture() {}
+  @override
   void toggleListItem(String list, Object id) {}
   @override
   void editPage(void Function(Map<String, dynamic> data) change) {}

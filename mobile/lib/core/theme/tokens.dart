@@ -39,6 +39,9 @@ abstract final class Radii {
 abstract final class Motion {
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration panel = Duration(milliseconds: 220);
+
+  /// A page turned by the app (web: PAGE_TURN_MS).
+  static const Duration pageTurn = Duration(milliseconds: 900);
   static const Curve easeOut = Cubic(.2, .8, .2, 1);
   static const Curve easeIn = Cubic(.4, 0, 1, 1);
 }
@@ -66,12 +69,11 @@ class AppPalette {
     required this.primaryContrast,
     required this.accent,
     required this.danger,
-    required this.desk,
     required this.shadow,
   });
 
   final Color bg, surface, surfaceMuted, text, textMuted, border, borderStrong;
-  final Color primary, primaryContrast, accent, danger, desk, shadow;
+  final Color primary, primaryContrast, accent, danger, shadow;
 
   /// Rose & Ink light theme. Rose on cream is 4.8:1 (WCAG AA).
   static const light = AppPalette(
@@ -86,7 +88,6 @@ class AppPalette {
     primaryContrast: Color(0xFFFFFFFF),
     accent: Color(0xFFE8C8C7),
     danger: Color(0xFFA83D3D),
-    desk: Color(0xFFEFE4DB),
     shadow: Color(0x1A382D2B),
   );
 
@@ -103,7 +104,6 @@ class AppPalette {
     primaryContrast: Color(0xFF2B2120),
     accent: Color(0xFFB87F8C),
     danger: Color(0xFFFFB4A8),
-    desk: Color(0xFF241B1A),
     shadow: Color(0x50000000),
   );
 }

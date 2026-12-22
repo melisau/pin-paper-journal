@@ -22,9 +22,12 @@
 // A scenario whose key is missing is skipped and reported, not failed, so the
 // suite can land before the app has every key.
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+
+import 'dart:ui' as ui show FrameTiming;
+import 'package:material_ui/material_ui.dart';
+import 'package:pin_paper/features/journal/page_binding.dart';
 
 import 'perf_launch.dart';
 
@@ -70,10 +73,17 @@ void main() {
 
     const firstJournal = ValueKey('journal-card-0');
     if (await has(tester, firstJournal, 'openJournal')) {
+      final timings = <ui.FrameTiming>[];
+      void note(List<ui.FrameTiming> t) => timings.addAll(t);
+      binding.addTimingsCallback(note);
       final open = Stopwatch()..start();
       await tester.tap(find.byKey(firstJournal));
       await tester.pumpAndSettle(const Duration(milliseconds: 16), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
       open.stop();
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      binding.removeTimingsCallback(note);
+      // ignore: avoid_print
+      print('@@OPEN ${timings.map((t) => '${t.buildDuration.inMilliseconds}/${t.rasterDuration.inMilliseconds}').join(' ')}');
       firstFrame['openJournalMs'] = open.elapsedMilliseconds;
     }
 
@@ -132,6 +142,53 @@ void main() {
         }, reportKey: 'stickerDrag');
       }
     }
+
+    const flat = ColoredBox(color: Color(0xFF1F3A33), child: SizedBox.expand());
+    Widget desk(Widget? c) => Builder(builder: (context) => DecoratedBox(decoration: DeskColors.of(context), child: c ?? const SizedBox.expand()));
+    Widget page(List<Widget> c) => Stack(fit: StackFit.expand, children: [flat, Center(child: SizedBox(width: 400, height: 571, child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: c)))]);
+    const paper = ColoredBox(color: Color(0xFFFFFDF7));
+    const binding_ = PageBinding(cover: Color(0xFF1F4D36));
+    final corner = Positioned(right: 0, bottom: 0, width: 44, height: 44, child: PageCorner(paper: const Color(0xFFFFFDF7), under: const Color(0xFFFFFDF7), onTurn: () {}));
+    final all = <Widget>[binding_, paper, const PaperSurface(), corner];
+    final variants = <String, Widget>{
+      'warmup': page(all),
+      'flat': flat,
+      'desk': desk(null),
+      'paper': page([paper]),
+      'binding': page([binding_, paper]),
+      'surface': page([paper, const PaperSurface()]),
+      'corner': page([paper, corner]),
+      'all': page(all),
+      'all+desk': desk(page(all)),
+      'grain': page([paper, const DecoratedBox(decoration: BoxDecoration(image: DecorationImage(image: AssetImage('assets/paper/grain.webp'), repeat: ImageRepeat.repeat, filterQuality: FilterQuality.low)))]),
+      'snapshot': SnapshotWidget(controller: SnapshotController(allowSnapshotting: true), child: desk(page(all))),
+      'clip': page([ClipRRect(borderRadius: const BorderRadius.horizontal(left: Radius.circular(2), right: Radius.circular(10)), child: paper)]),
+    };
+    for (final v in variants.entries) {
+      final timings = <ui.FrameTiming>[];
+      void note(List<ui.FrameTiming> t) => timings.addAll(t);
+      final tick = ValueNotifier<double>(0);
+      await tester.pumpWidget(MaterialApp(
+        key: ValueKey(v.key),
+        home: Stack(fit: StackFit.expand, children: [
+          v.value,
+          ValueListenableBuilder<double>(valueListenable: tick, builder: (_, x, _) => Positioned(left: x, top: 5, width: 10, height: 10, child: const ColoredBox(color: Color(0xFFFF0000)))),
+        ]),
+      ));
+      await tester.pump(const Duration(milliseconds: 500));
+      binding.addTimingsCallback(note);
+      for (var i = 0; i < 40; i++) {
+        tick.value = i.toDouble();
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      binding.removeTimingsCallback(note);
+      final r = timings.map((t) => t.rasterDuration.inMicroseconds / 1000).toList();
+      // ignore: avoid_print
+      print('@@LAYER ${v.key} n=${r.length} first=${r.take(3).map((x) => x.toStringAsFixed(0)).join(',')} median=${(r.toList()..sort())[r.length ~/ 2].toStringAsFixed(1)}');
+    }
+    // ignore: avoid_print
+    print('@@SIZE ${tester.view.physicalSize} ${tester.view.devicePixelRatio}');
 
     binding.reportData ??= <String, dynamic>{};
     binding.reportData!['startup'] = firstFrame;

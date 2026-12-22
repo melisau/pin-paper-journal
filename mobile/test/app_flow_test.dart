@@ -702,8 +702,11 @@ void main() {
     expect(backend.revisions[journalId], 5, reason: 'nothing can be edited while reading');
 
     await tester.tap(find.byIcon(Icons.ios_share));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
-    await tester.pump();
+    // Drawing and compressing the textured page takes real time.
+    for (var i = 0; i < 50 && shared.isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump();
+    }
     expect(shared, ['Today.png']);
 
     await tester.tap(find.byKey(const ValueKey('exit-reading')));

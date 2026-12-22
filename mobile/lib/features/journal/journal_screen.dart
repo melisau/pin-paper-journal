@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle, rootBundle;
 import 'package:share_plus/share_plus.dart';
 
 import 'package:image_picker/image_picker.dart';
@@ -12,6 +13,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import '../../data/page_picture.dart';
 import '../../data/page_templates.dart';
 import '../../state/journal_controller.dart';
 import '../../state/session_controller.dart';
@@ -20,9 +22,11 @@ import '../drawing/drawing_overlay.dart';
 import '../drawing/drawing_session.dart';
 import 'add_area_sheet.dart';
 import 'object_sheet.dart';
+import 'page_binding.dart';
 import 'page_date_picker.dart';
 import 'page_edit_sheet.dart';
 import 'page_order_sheet.dart';
+import 'page_picture_view.dart';
 import 'page_turn.dart';
 import 'paper_page.dart';
 import 'sticker_sheet.dart';
@@ -58,6 +62,7 @@ class JournalScreen extends StatefulWidget {
 class _JournalScreenState extends State<JournalScreen> implements PageHost {
   late final JournalController _journal;
   final _pager = PageController();
+  final _grip = TurnGrip();
   int _index = 0;
   bool _busy = false;
   bool _drawing = false;
@@ -188,6 +193,12 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
       }),
     );
     if (action == null) return;
+    if (action == 'fill') {
+      final index = _index, bytes = await _journal.photoBytes(item);
+      final ink = bytes == null ? null : await captionInk(bytes);
+      _journal.updatePage(index, (data) => fillPageWith(data, id as Object, ink: ink));
+      return;
+    }
     if (action == 'edit') {
       final text = await _askText(item['text'] as String? ?? '');
       if (text == null) return;
@@ -219,6 +230,49 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   void _stopWriting() {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _writing = false);
+  }
+
+  @override
+  void editPicture() => _openPicture();
+
+  /// The page as one picture: choose it, move it, give it a title or take it away.
+  Future<void> _openPicture() async {
+    if (_journal.pages.isEmpty || _journal.saveState == SaveState.conflict) return;
+    final index = _index;
+    final choice = await showPagePictureSheet(
+      context,
+      read: () => _journal.pages[index],
+      edit: (change) => _journal.updatePage(index, change),
+      load: _journal.photoBytes,
+      onReady: (id, ink) async {
+        try {
+          final data = await rootBundle.load('assets/pictures/$id.webp');
+          await _journal.setPagePicture(index, bytes: Uint8List.sublistView(data), ink: ink);
+        } catch (error) {
+          if (mounted) _snack(friendlyError(context, error));
+        }
+      },
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case PictureChoice.own:
+        final picked = await ImagePicker().pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+        if (picked == null || !mounted) return;
+        setState(() => _busy = true);
+        try {
+          await _journal.setPagePicture(index, path: picked.path);
+        } catch (error) {
+          if (mounted) _snack(friendlyError(context, error));
+        } finally {
+          if (mounted) setState(() => _busy = false);
+        }
+      case PictureChoice.loosen:
+        _journal.updatePage(index, loosenPagePicture);
+      case PictureChoice.remove:
+        _journal.updatePage(index, removePagePicture);
+      case null:
+        break;
+    }
   }
 
   @override
@@ -332,7 +386,21 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
 
   void _addPage() {
     final at = _journal.addPage(after: _index);
-    _pager.animateToPage(at, duration: Motion.panel, curve: Motion.easeOut);
+    _turnTo(at);
+  }
+
+  /// Turns to a page the way a hand would, lifting the bottom corner.
+  void _turnTo(int page) {
+    _grip.byItself(MediaQuery.sizeOf(context).width / pageAspectRatio);
+    _pager.animateToPage(page, duration: Motion.pageTurn, curve: Curves.easeInOut);
+  }
+
+  /// Remembers at which height of the page the finger came down.
+  void _holdPage(Offset at) {
+    final area = _pageAreaKey.currentContext?.size;
+    if (area == null) return;
+    final room = bindingRoom.deflateSize(area), height = math.min(room.height, room.width / pageAspectRatio);
+    _grip.press(at.dy - bindingRoom.top - (room.height - height) / 2, height);
   }
 
   /// Adds a page for a day the person picks (yesterday is suggested), placed
@@ -344,7 +412,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     if (picked == null || !mounted || _journal.saveState == SaveState.conflict) return;
     final at = _journal.addPage(after: _index);
     _journal.updatePage(at, (data) => data['pageDate'] = picked);
-    _pager.animateToPage(at, duration: Motion.panel, curve: Motion.easeOut);
+    _turnTo(at);
   }
 
   /// Changes the open page's day (also from the writing panel).
@@ -438,10 +506,18 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && _writing) _stopWriting();
           },
+          child: DecoratedBox(
+          decoration: DeskColors.of(context),
           child: Scaffold(
-          backgroundColor: AppColorsDesk.of(context),
+          backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: AppColorsDesk.of(context),
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            foregroundColor: DeskColors.text,
+            iconTheme: const IconThemeData(color: DeskColors.text),
+            actionsIconTheme: const IconThemeData(color: DeskColors.text),
+            titleTextStyle: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(color: DeskColors.text),
+            systemOverlayStyle: SystemUiOverlayStyle.light,
             title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.board ? context.t('Vision board') : widget.book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               _SaveStatus(journal: _journal),
@@ -511,8 +587,13 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
             child: Column(children: [
               if (conflict) _ConflictBanner(busy: _busy, onResolve: _resolveConflict),
               if (!conflict && _journal.message != null && _journal.saveState != SaveState.saving)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+                Container(
+                  margin: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+                  padding: const EdgeInsets.all(Space.half),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(Radii.card),
+                  ),
                   child: Row(children: [
                     Expanded(child: InlineMessage(text: context.t(_journal.message!), isError: _journal.saveState == SaveState.error)),
                     const SizedBox(width: Space.s1),
@@ -541,7 +622,21 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         // its position are still there when writing ends.
                         Offstage(
                           offstage: _writing,
-                          child: PageView.builder(
+                          child: Stack(fit: StackFit.expand, children: [
+                          Center(
+                            child: Padding(
+                              padding: bindingRoom,
+                              child: AspectRatio(
+                                aspectRatio: pageAspectRatio,
+                                child: PageBinding(cover: coverEdgeColor(widget.book)),
+                              ),
+                            ),
+                          ),
+                          // The finger holds the page where it touches it; the pager itself only follows sideways.
+                          Listener(
+                            onPointerDown: (e) => _holdPage(e.localPosition),
+                            onPointerMove: (e) => _grip.drag(e.localDelta.dy),
+                            child: PageView.builder(
                             controller: _pager,
                             physics: _drawing ? const NeverScrollableScrollPhysics() : null,
                             itemCount: pages.length,
@@ -553,24 +648,28 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                               pager: _pager,
                               index: i,
                               current: _index,
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
-                                  child: RepaintBoundary(
-                                    key: i == _index ? _captureKey : null,
-                                    child: PaperPage(
-                                      key: i == _index ? const ValueKey('journal-page') : null,
-                                      page: pages[i],
-                                      index: i,
-                                      host: this,
-                                      editable: !conflict && !_drawing && !_reading,
-                                      overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
-                                    ),
-                                  ),
+                              grip: _grip,
+                              turningPaper: i > 0 ? _paperOf(pages[i - 1]) : PaperColors.defaultPaper,
+                              padding: bindingRoom,
+                              aspectRatio: pageAspectRatio,
+                              child: RepaintBoundary(
+                                key: i == _index ? _captureKey : null,
+                                child: PaperPage(
+                                  key: i == _index ? const ValueKey('journal-page') : null,
+                                  page: pages[i],
+                                  index: i,
+                                  host: this,
+                                  editable: !conflict && !_drawing && !_reading,
+                                  overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
+                                  corner: i < pages.length - 1 && !_drawing
+                                      ? PageCorner(paper: _paperOf(pages[i]), under: _paperOf(pages[i + 1]), onTurn: () => _turnTo(i + 1))
+                                      : null,
                                 ),
                               ),
                             ),
                           ),
+                          ),
+                          ]),
                         ),
                         if (_writing && _index < pages.length)
                           Positioned.fill(
@@ -587,7 +686,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                         ),
                       ),
               ),
-              if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, pager: _pager),
+              if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, onGo: _turnTo),
               if (!loading && _reading)
                 const SizedBox(height: Space.s1)
               else if (!loading && _drawing)
@@ -607,21 +706,26 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   onSticker: _addSticker,
                   onText: _addFreeText,
                   onDraw: () => _toggleDrawing(true),
-                  onArea: () => showAddAreaSheet(context, _journal, _index),
+                    // The picture sheet opens once the area sheet is on its way out.
+                  onArea: () => showAddAreaSheet(
+                    context,
+                    _journal,
+                    _index,
+                    onPicture: () => WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _openPicture();
+                    }),
+                  ),
                 ),
             ]),
+          ),
           ),
           ),
         );
       },
     );
   }
-}
 
-/// The desk colour behind the page (web `--desk`).
-abstract final class AppColorsDesk {
-  static Color of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? AppPalette.dark.desk : AppPalette.light.desk;
+  static Color _paperOf(JournalPage page) => parseHexColor(page.paperColor, PaperColors.defaultPaper);
 }
 
 class _SaveStatus extends StatelessWidget {
@@ -642,9 +746,9 @@ class _SaveStatus extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: Sizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
+        Icon(icon, size: Sizes.iconSm, color: DeskColors.muted),
         const SizedBox(width: Space.half),
-        Flexible(child: Text(label, style: theme.textTheme.bodySmall, overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: DeskColors.muted), overflow: TextOverflow.ellipsis)),
       ]),
     );
   }
@@ -689,26 +793,28 @@ class _ConflictBanner extends StatelessWidget {
 }
 
 class _PageIndicator extends StatelessWidget {
-  const _PageIndicator({required this.index, required this.count, required this.pager});
+  const _PageIndicator({required this.index, required this.count, required this.onGo});
 
   final int index;
   final int count;
-  final PageController pager;
+  final ValueChanged<int> onGo;
 
   @override
   Widget build(BuildContext context) {
-    void go(int to) => pager.animateToPage(to, duration: Motion.panel, curve: Motion.easeOut);
+    final style = IconButton.styleFrom(foregroundColor: DeskColors.text, disabledForegroundColor: DeskColors.text.withValues(alpha: .35));
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       IconButton(
+        style: style,
         tooltip: '‹',
         icon: const Icon(Icons.chevron_left),
-        onPressed: index > 0 ? () => go(index - 1) : null,
+        onPressed: index > 0 ? () => onGo(index - 1) : null,
       ),
-      Text('${context.t('Page')} ${index + 1} / $count', style: Theme.of(context).textTheme.labelLarge),
+      Text('${context.t('Page')} ${index + 1} / $count', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: DeskColors.text)),
       IconButton(
+        style: style,
         tooltip: '›',
         icon: const Icon(Icons.chevron_right),
-        onPressed: index < count - 1 ? () => go(index + 1) : null,
+        onPressed: index < count - 1 ? () => onGo(index + 1) : null,
       ),
     ]);
   }

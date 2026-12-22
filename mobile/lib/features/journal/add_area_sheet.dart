@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
+import '../../data/page_picture.dart';
 import '../../data/page_templates.dart';
 import '../../state/journal_controller.dart';
 
 /// "Add area": the page layouts (habit tracker, weekly plan, …) and the
 /// little-notes strip, offered as things you add to the page.
-Future<void> showAddAreaSheet(BuildContext context, JournalController journal, int index) =>
+Future<void> showAddAreaSheet(BuildContext context, JournalController journal, int index, {required VoidCallback onPicture}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -39,6 +40,8 @@ Future<void> showAddAreaSheet(BuildContext context, JournalController journal, i
                 padding: const EdgeInsets.fromLTRB(Space.s2, Space.half, Space.s2, Space.s1),
                 child: Text(sheet.t('A page holds one area; a new one replaces the old one.'), style: theme.textTheme.bodySmall),
               ),
+              tile('page-picture-area', Icons.photo_size_select_actual_outlined, 'Full-page picture',
+                  'One picture from edge to edge, like a cover.', pagePicture(journal.pages[index]) != null, onPicture),
               tile('template-habit', Icons.checklist_rounded, 'Habit tracker', 'Tick off your habits day by day', current == 'habit',
                   () => journal.updatePage(index, (d) => applyTemplate(d, 'habit'))),
               tile('template-mood', Icons.mood_outlined, 'Mood tracker', 'Colour and mark how you feel each day', current == 'mood',
