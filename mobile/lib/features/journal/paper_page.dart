@@ -15,7 +15,11 @@ import '../../core/l10n.dart';
 import '../../core/theme/ink_fonts.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/journal_page.dart';
+import '../../data/page_picture.dart';
 import '../../data/page_templates.dart';
+import 'page_binding.dart';
+import 'page_curl.dart';
+import 'page_picture_view.dart';
 import 'photo_frame.dart';
 import 'template_cards.dart';
 
@@ -32,6 +36,9 @@ abstract interface class PageHost {
   void transformObject(String list, Object id, double x, double y, double turnDegrees, double sizeFactor);
   void selectObject(String list, Map<String, dynamic> item);
   void editText();
+
+  /// The page is one picture and was tapped.
+  void editPicture();
   void toggleListItem(String list, Object id);
 
   /// Edits the open page's data (template fields).
@@ -39,7 +46,7 @@ abstract interface class PageHost {
 }
 
 class PaperPage extends StatelessWidget {
-  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay});
+  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay, this.corner});
 
   final JournalPage page;
   final int index;
@@ -49,6 +56,9 @@ class PaperPage extends StatelessWidget {
   /// Drawn above everything and given all touches (drawing mode).
   final Widget? overlay;
 
+  /// Lifted corner at the bottom right, below photos and stickers so they stay easy to grab.
+  final Widget? corner;
+
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
@@ -56,27 +66,39 @@ class PaperPage extends StatelessWidget {
       child: LayoutBuilder(builder: (context, box) {
         final w = box.maxWidth, h = box.maxHeight, scale = w / journalDesignWidth;
         final paper = parseHexColor(page.paperColor, PaperColors.defaultPaper);
-        final ink = parseHexColor(page.textColor, PaperColors.defaultInk);
+        final picture = pagePicture(page);
+        final ink = parseHexColor(picture?.ink ?? page.textColor, PaperColors.defaultInk);
         final dark = paper.computeLuminance() < .2;
         final objects = <({num z, Widget child})>[
-          for (final photo in page.photos)
+          for (final photo in loosePhotos(page))
             (z: photo['z'] as num? ?? 0, child: _photo(context, photo, w, h)),
           for (final sticker in page.stickers)
             (z: sticker['z'] as num? ?? 0, child: _sticker(sticker, w, h, scale)),
           for (final text in page.freeTexts)
             (z: text['z'] as num? ?? 0, child: _freeText(text, w, h, scale, ink)),
         ]..sort((a, b) => a.z.compareTo(b.z));
+        const sheet = BorderRadius.horizontal(left: Radius.circular(2), right: Radius.circular(pageCornerRadius));
         return DecoratedBox(
-          decoration: BoxDecoration(
-            color: paper,
-            borderRadius: BorderRadius.circular(Radii.control),
-            boxShadow: const [BoxShadow(color: Color(0x2924362D), blurRadius: 24, offset: Offset(0, 8))],
-          ),
+          decoration: BoxDecoration(color: paper, borderRadius: sheet),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.control),
+            borderRadius: sheet,
             child: Stack(children: [
-              Positioned.fill(child: CustomPaint(painter: PaperPatternPainter(page.pattern, scale, dark: dark))),
+              if (picture == null)
+                Positioned.fill(child: CustomPaint(painter: PaperPatternPainter(page.pattern, scale, dark: dark)))
+              else
+                Positioned.fill(
+                  child: GestureDetector(
+                    key: const ValueKey('page-picture'),
+                    onTap: editable ? host.editPicture : null,
+                    child: PagePictureView(picture: picture, load: () => host.photoBytes(picture.photo)),
+                  ),
+                ),
+              const Positioned.fill(child: PaperSurface()),
               if (page.drawingData != null) Positioned.fill(child: IgnorePointer(child: _drawing(page.drawingData!))),
+              if (picture != null) ...[
+                if (picture.caption != 'none')
+                  PictureCaption(page: page, picture: picture, width: w, height: h, onTap: editable ? host.editPicture : null),
+              ] else ...[
               Positioned(
                 left: w * .09,
                 right: w * .065,
@@ -86,8 +108,11 @@ class PaperPage extends StatelessWidget {
               if (page.template == 'todo') _todo(context, w, h, scale, ink),
               if (const {'habit', 'mood', 'weekly'}.contains(page.template)) _template(context, w, h, scale, ink),
               if (page.joysVisible && page.joys.isNotEmpty) _joys(context, w, h, scale),
+              ],
+              if (corner != null)
+                Positioned(right: 0, bottom: 0, width: math.max(44, w * .11), height: math.max(44, w * .11), child: corner!),
               for (final o in objects) o.child,
-              if (page.template == 'vision') ..._visionBoard(context, w, h, scale),
+              if (picture == null && page.template == 'vision') ..._visionBoard(context, w, h, scale),
               if (overlay != null) Positioned.fill(child: overlay!),
             ]),
           ),

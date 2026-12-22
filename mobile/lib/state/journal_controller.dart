@@ -15,6 +15,7 @@ import '../data/errors.dart';
 import '../data/image_processing.dart';
 import '../data/journal_page.dart';
 import '../data/local_store.dart';
+import '../data/page_picture.dart';
 import 'session_controller.dart';
 
 enum SaveState { loading, saved, saving, offline, conflict, error }
@@ -148,6 +149,18 @@ class JournalController extends ChangeNotifier {
       });
       data['photos'] = photos;
     });
+  }
+
+  /// Fills the page with a picture: one from the phone ([path]) or one that comes
+  /// with the app ([bytes], WebP). It takes the same encrypted way as a photo.
+  Future<void> setPagePicture(int pageIndex, {String? path, Uint8List? bytes, String? ink}) async {
+    final picture = path == null
+        ? (bytes: bytes!, mimeType: 'image/webp')
+        : await compressPhoto(path, await File(path).length()).then((c) => (bytes: c.bytes, mimeType: c.mimeType));
+    final color = ink ?? await captionInk(picture.bytes);
+    final token = await session.local.savePendingPhoto(_userId, _master, picture.bytes);
+    _pendingBytes[token] = picture.bytes;
+    updatePage(pageIndex, (data) => replacePagePicture(data, {'pendingUpload': token, 'pendingMime': picture.mimeType}, ink: color));
   }
 
   /// Clear bytes of a photo, from the local pending copy or the encrypted asset.

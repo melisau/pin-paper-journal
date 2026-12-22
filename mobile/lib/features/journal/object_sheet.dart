@@ -24,7 +24,7 @@ const _shapeLabels = {
 };
 
 /// Options for the tapped photo, sticker or text. Changes apply to the page
-/// at once; the sheet returns 'edit' or 'remove' when the person picks those.
+/// at once; the sheet returns 'edit', 'fill' or 'remove' when the person picks those.
 Future<String?> showObjectSheet(
   BuildContext context, {
   required String list,
@@ -128,6 +128,13 @@ class _ObjectSheetState extends State<_ObjectSheet> {
               leading: const Icon(Icons.edit_outlined),
               title: Text(context.t('Edit text')),
               onTap: () => Navigator.pop(context, 'edit'),
+            ),
+          if (_photo)
+            ListTile(
+              key: const ValueKey('fill-page'),
+              leading: const Icon(Icons.crop_portrait_outlined),
+              title: Text(context.t('Fill the page with this photo')),
+              onTap: () => Navigator.pop(context, 'fill'),
             ),
           ListTile(
             leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
