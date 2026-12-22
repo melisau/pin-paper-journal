@@ -57,6 +57,7 @@ such requirement.
 
 ## Icons
 
-`python3 mobile/tool/make_icons.py` (from the repo root) redraws the icon and
-writes the Android, iOS and web (`app/icon.png`, `app/apple-icon.png`,
-`app/favicon.ico`) sizes from one design.
+`python3 mobile/tool/make_icons.py` (from the repo root) writes the Android,
+iOS and web (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) sizes from
+the masters in `mobile/tool/icon-src/`. The site header uses the same shape as an
+SVG in `components/brand-mark.tsx`; change both together.

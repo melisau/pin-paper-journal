@@ -1,8 +1,11 @@
-/** Scraply notebook glyph: transparent line mark that follows the text colour of its parent (set via CSS). */
+/**
+ * Scraply mark: a journal standing open, the flat version of the app icon. The pages follow the text colour of
+ * their parent (set via CSS); the cover uses the main text colour, so it works in light and dark.
+ */
 export function BrandMark() {
-  return <svg className="brand-mark" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <rect x="6" y="3.5" width="20" height="25" rx="3.5"/>
-    <path d="M11.5 3.5v25"/>
-    <path d="M16.5 10.5h5M16.5 15h5M16.5 19.5h3"/>
+  return <svg className="brand-mark" viewBox="0 0 64 64" width="32" height="32" fill="currentColor" aria-hidden="true" focusable="false">
+    <path fill="var(--color-espresso)" d="M25.3 46.1L18.9 43.8L14.0 42.7L7.9 42.0L6.3 41.6L5.1 41.0L4.3 40.4L3.3 38.4L2.8 38.3L2.4 38.6L2.0 40.1L2.1 49.5L2.3 50.4L2.9 51.1L3.6 51.7L4.5 51.9L32.0 52.0L59.5 51.9L60.4 51.7L61.1 51.1L61.7 50.4L61.9 49.5L62.0 40.1L61.6 38.6L61.2 38.3L60.7 38.4L59.7 40.4L58.9 41.0L57.7 41.6L56.1 42.0L50.0 42.7L45.1 43.8L38.7 46.1L33.1 49.1L32.0 49.1L30.9 49.1Z"/>
+    <path opacity=".5" d="M38.7 44.7L38.0 44.7L37.6 44.1L37.7 43.5L38.5 42.6L43.8 37.8L50.3 33.1L52.0 31.3L52.6 30.4L53.0 28.9L53.0 24.8L53.3 24.3L53.8 24.1L56.4 23.9L57.8 24.2L58.7 24.8L59.3 26.2L59.3 38.3L58.7 39.6L57.8 40.2L56.4 40.6L50.7 41.3L46.1 42.2L42.5 43.3ZM33.8 41.1L33.5 41.5L33.0 41.7L32.5 41.5L32.2 41.0L32.2 30.8L34.0 23.6L36.2 16.5L37.6 12.5L38.0 12.1L38.5 12.0L39.0 12.3L39.2 12.8L39.2 22.9L39.1 24.5L38.3 27.3L35.8 34.4ZM30.2 41.1L30.5 41.5L31.0 41.7L31.5 41.5L31.8 41.0L31.8 30.8L30.0 23.6L27.8 16.5L26.4 12.5L26.0 12.1L25.5 12.0L25.0 12.3L24.8 12.8L24.8 22.9L24.9 24.5L25.7 27.3L28.2 34.4ZM25.3 44.7L26.0 44.7L26.4 44.1L26.3 43.5L25.5 42.6L20.2 37.8L13.7 33.1L12.0 31.3L11.4 30.4L11.0 28.9L11.0 24.8L10.7 24.3L10.2 24.1L7.6 23.9L6.2 24.2L5.3 24.8L4.7 26.2L4.7 38.3L5.3 39.6L6.2 40.2L7.6 40.6L13.3 41.3L17.9 42.2L21.5 43.3Z"/>
+    <path d="M36.2 43.2L35.7 43.5L35.2 43.4L34.8 43.1L34.7 42.5L36.8 35.6L39.8 26.7L40.3 24.6L40.6 22.2L44.1 19.2L48.7 15.9L50.2 15.2L51.1 15.2L51.5 15.6L51.8 16.3L51.8 28.5L51.4 30.0L49.8 31.9L42.4 37.4L39.2 40.2ZM27.8 43.2L28.3 43.5L28.8 43.4L29.2 43.1L29.3 42.5L27.2 35.6L24.2 26.7L23.7 24.6L23.4 22.2L19.9 19.2L15.3 15.9L13.8 15.2L12.9 15.2L12.5 15.6L12.2 16.3L12.2 28.5L12.6 30.0L14.2 31.9L21.6 37.4L24.8 40.2Z"/>
   </svg>;
 }
