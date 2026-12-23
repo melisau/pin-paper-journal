@@ -22,6 +22,8 @@
 // A scenario whose key is missing is skipped and reported, not failed, so the
 // suite can land before the app has every key.
 
+import 'dart:developer' show Timeline;
+import 'dart:ui' as ui show FrameTiming, FramePhase;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -70,10 +72,22 @@ void main() {
 
     const firstJournal = ValueKey('journal-card-0');
     if (await has(tester, firstJournal, 'openJournal')) {
+      final timings = <ui.FrameTiming>[];
+      void note(List<ui.FrameTiming> t) => timings.addAll(t);
+      binding.addTimingsCallback(note);
+      final t0 = Timeline.now;
       final open = Stopwatch()..start();
       await tester.tap(find.byKey(firstJournal));
       await tester.pumpAndSettle(const Duration(milliseconds: 16), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
       open.stop();
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      binding.removeTimingsCallback(note);
+      // ignore: avoid_print
+      for (final t in timings) {
+        int at(ui.FramePhase p) => (t.timestampInMicroseconds(p) - t0) ~/ 1000;
+        // ignore: avoid_print
+        print('@@F vsync=${at(ui.FramePhase.vsyncStart)} build=${at(ui.FramePhase.buildStart)}-${at(ui.FramePhase.buildFinish)} raster=${at(ui.FramePhase.rasterStart)}-${at(ui.FramePhase.rasterFinish)}');
+      }
       firstFrame['openJournalMs'] = open.elapsedMilliseconds;
     }
 

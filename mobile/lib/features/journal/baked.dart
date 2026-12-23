@@ -44,7 +44,7 @@ class _BakedState extends State<Baked> {
     await Future.wait([
       for (final image in widget.images) precacheImage(image, context, onError: (_, _) => complete = false),
     ]);
-    if (mounted && complete) _snapshot.allowSnapshotting = true;
+    if (mounted && complete) _snapshot.allowSnapshotting = false;
   }
 
   @override
