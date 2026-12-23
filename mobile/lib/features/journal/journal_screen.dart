@@ -402,6 +402,35 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
     _pager.animateToPage(page, duration: Motion.pageTurn, curve: Curves.easeInOut);
   }
 
+  /// Width of the strip at each side of the page that turns it when dragged.
+  /// Wide enough for a thumb, and clear of the Android back-gesture zone: the
+  /// first part of the screen edge belongs to the system.
+  static const _edgeStrip = 44.0;
+
+  void _edgeDrag(DragUpdateDetails d) {
+    if (!_pager.hasClients) return;
+    final position = _pager.position;
+    position.jumpTo((position.pixels - d.delta.dx).clamp(position.minScrollExtent, position.maxScrollExtent));
+  }
+
+  void _edgeDragEnd(DragEndDetails d) {
+    if (!_pager.hasClients) return;
+    final width = _pager.position.viewportDimension, page = _pager.page ?? _index.toDouble();
+    // A fling, or a drag past a third of the page, turns; otherwise it falls back.
+    final v = d.velocity.pixelsPerSecond.dx;
+    int target;
+    if (v < -400) {
+      target = page.ceil();
+    } else if (v > 400) {
+      target = page.floor();
+    } else if ((page - _index).abs() * width > width / 3) {
+      target = page > _index ? _index + 1 : _index - 1;
+    } else {
+      target = _index;
+    }
+    _pager.animateToPage(target.clamp(0, _journal.pages.length - 1), duration: Motion.pageTurn, curve: Curves.easeOut);
+  }
+
   /// Remembers at which height of the page the finger came down.
   void _holdPage(Offset at) {
     final area = _pageAreaKey.currentContext?.size;
@@ -645,7 +674,8 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                             onPointerMove: (e) => _grip.drag(e.localDelta.dy),
                             child: PageView.builder(
                             controller: _pager,
-                            physics: _drawing || _picked != null ? const NeverScrollableScrollPhysics() : null,
+                            // Pages turn only from the edge strips, never from a drag on the page itself.
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: pages.length,
                             onPageChanged: (i) => setState(() {
                               _index = i;
@@ -679,6 +709,22 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                             ),
                           ),
                           ),
+                          if (!_drawing && _picked == null && !_reading && pages.length > 1)
+                            for (final left in const [true, false])
+                              Positioned(
+                                left: left ? 0 : null,
+                                right: left ? null : 0,
+                                top: 0,
+                                bottom: 0,
+                                width: _edgeStrip,
+                                child: GestureDetector(
+                                  key: ValueKey(left ? 'edge-left' : 'edge-right'),
+                                  behavior: HitTestBehavior.translucent,
+                                  onHorizontalDragUpdate: _edgeDrag,
+                                  onHorizontalDragEnd: _edgeDragEnd,
+                                  onHorizontalDragCancel: () => _edgeDragEnd(DragEndDetails()),
+                                ),
+                              ),
                           ]),
                         ),
                         if (_writing && _index < pages.length)

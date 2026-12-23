@@ -871,6 +871,38 @@ void main() {
     expect(find.descendant(of: find.byType(PaperPage), matching: find.text(yesterday)), findsOneWidget);
   });
 
+  testWidgets('pages turn only when dragged from the page edge, not from the middle', (tester) async {
+    final session = backend.session(master);
+    const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(session, const JournalScreen(book: book)));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-past-page')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('page-date-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 / 2'), findsOneWidget);
+
+    // A swipe from the middle of the page does nothing.
+    final middle = tester.getCenter(find.byKey(const ValueKey('journal-page')));
+    await tester.dragFrom(middle, const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 / 2'), findsOneWidget);
+
+    // Dragging in from the left edge goes back a page, and from the right edge forward again.
+    final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+    await tester.dragFrom(Offset(20, size.height / 2), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 1 / 2'), findsOneWidget);
+    await tester.dragFrom(Offset(size.width - 20, size.height / 2), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Page 2 / 2'), findsOneWidget);
+  });
+
   testWidgets('a page can be added for an earlier day from the menu', (tester) async {
     final session = backend.session(master);
     const book = Book(id: journalId, title: 'August', tone: 'rose', label: 'summer');
