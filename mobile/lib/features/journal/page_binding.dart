@@ -91,7 +91,7 @@ class PageBinding extends StatelessWidget {
             bottom: -_reach,
             child: Baked(
               version: cover,
-              images: const [_cloth],
+              
               child: Padding(
                 padding: const EdgeInsets.all(_reach),
                 child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
@@ -116,7 +116,7 @@ class PageBinding extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: cover,
-                        image: const DecorationImage(image: _cloth, repeat: ImageRepeat.repeat, scale: 2),
+                        image: null,
                         borderRadius: const BorderRadius.horizontal(left: Radius.circular(4), right: Radius.circular(13)),
                       ),
                     ),
@@ -171,11 +171,11 @@ class PaperSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const IgnorePointer(
         child: Baked(
-          images: [_grain],
+          
           child: Stack(fit: StackFit.expand, children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              image: DecorationImage(image: _grain, repeat: ImageRepeat.repeat),
+              image: null,
             ),
           ),
           DecoratedBox(
