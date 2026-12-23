@@ -131,6 +131,10 @@ class CurlPainter extends CustomPainter {
         [for (final (offset, _, _) in stops) offset],
       );
 
+    // The page turns on the spine: what has gone past it is under the cover, not
+    // hanging in the air beside the book. The sheet is hinged at the left edge.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, -size.height, size.width + 80, size.height * 2));
     canvas.drawPath(
       polygonPath(fold.lifted),
       across(reach * 1.35, const [(0, _shadow, .5), (.25, _shadow, .24), (.6, _shadow, .08), (1, _shadow, 0)]),
@@ -163,6 +167,17 @@ class CurlPainter extends CustomPainter {
         ..strokeWidth = .8
         ..color = _light.withValues(alpha: .55 * strength),
     );
+    // Dip toward the spine where the turning page slips under the cover.
+    final gutter = math.min(26.0, w * .08);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, gutter, size.height),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(gutter, 0), [
+          _shadow.withValues(alpha: .38 * fade),
+          _shadow.withValues(alpha: 0),
+        ]),
+    );
+    canvas.restore();
   }
 
   @override
