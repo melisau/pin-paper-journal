@@ -155,7 +155,7 @@ class _BindingPainter extends CustomPainter {
     canvas.drawPath(
       ribbon,
       Paint()
-        ..shader = ui.Gradient.linear(Offset(16, top), Offset(40, top), const [Color(0xFF8E2A33), Color(0xFFC2434C), Color(0xFF96303A)], const [0, .5, 1]),
+        ..color = const Color(0xFFB23A43),
     );
   }
 
@@ -237,12 +237,7 @@ class _CornerPainter extends CustomPainter {
       ..drawPath(
         flap,
         Paint()
-          ..shader = ui.Gradient.linear(
-            fold.middle,
-            fold.middle - fold.normal * fold.depth,
-            [shade.withValues(alpha: .42), shade.withValues(alpha: .08), light.withValues(alpha: .4), shade.withValues(alpha: .05)],
-            const [0, .25, .5, 1],
-          ),
+          ..color = shade.withValues(alpha: .1),
       )
       ..restore();
   }
