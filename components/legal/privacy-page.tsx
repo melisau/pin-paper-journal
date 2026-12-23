@@ -25,12 +25,12 @@ const en: Copy = {
     ] },
     { title: "What we cannot read", body: ["We and our hosting provider cannot read your journal content or photos. If you lose both your password and your recovery code, the content cannot be recovered by anyone."] },
     { title: "What we do not do", body: ["No ads, no selling of data, no third-party advertising or analytics trackers. The Android app asks for access to your photos only when you choose to add a picture."] },
-    { title: "Where data is kept", body: ["Data is stored with Supabase. The hosting region is chosen by the app owner [to be completed before release]."] },
+    { title: "Where data is kept", body: ["Data is stored with Supabase in Frankfurt, Germany (eu-central-1)."] },
     { title: "Your choices", body: [
       "You can export a backup of your journals at any time.",
       "You can delete your account in the app (Settings) or on the web page below. Deletion removes your account, journals and photos from our servers permanently.",
     ] },
-    { title: "Contact", body: ["[Contact email of the app owner – to be completed before release]"] },
+    { title: "Contact", body: ["You can contact the app owner at melisauyar5225@gmail.com."] },
   ],
 };
 
@@ -49,12 +49,12 @@ const tr: Copy = {
     ] },
     { title: "Neleri okuyamayız", body: ["Biz ve barındırma sağlayıcımız defter içeriğini veya fotoğraflarını okuyamayız. Parolanı ve kurtarma kodunu ikisini birden kaybedersen içerik kimse tarafından geri getirilemez."] },
     { title: "Neleri yapmayız", body: ["Reklam yok, veri satışı yok, üçüncü taraf reklam veya analiz izleyicisi yok. Android uygulaması fotoğraflarına yalnızca sen bir resim eklemeyi seçtiğinde erişim ister."] },
-    { title: "Veriler nerede tutulur", body: ["Veriler Supabase'de saklanır. Barındırma bölgesini uygulama sahibi seçer [yayından önce tamamlanacak]."] },
+    { title: "Veriler nerede tutulur", body: ["Veriler Almanya'nın Frankfurt bölgesinde (eu-central-1), Supabase'de saklanır."] },
     { title: "Seçeneklerin", body: [
       "Defterlerinin yedeğini istediğin zaman dışa aktarabilirsin.",
       "Hesabını uygulamada (Ayarlar) veya aşağıdaki web sayfasında silebilirsin. Silme, hesabını, defterlerini ve fotoğraflarını sunucularımızdan kalıcı olarak kaldırır.",
     ] },
-    { title: "İletişim", body: ["[Uygulama sahibinin iletişim e-postası – yayından önce tamamlanacak]"] },
+    { title: "İletişim", body: ["Uygulama sahibine melisauyar5225@gmail.com adresinden ulaşabilirsin."] },
   ],
 };
 
