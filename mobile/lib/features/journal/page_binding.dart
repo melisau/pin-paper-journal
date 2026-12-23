@@ -15,19 +15,16 @@ abstract final class DeskColors {
   static const text = Color(0xFFF3EEE2);
   static const muted = Color(0xFFD3DCCF);
 
-  static BoxDecoration of(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return BoxDecoration(
-      gradient: RadialGradient(
-        center: const Alignment(-.3, -.6),
-        radius: 1.1,
-        colors: dark
-            ? const [Color(0xFF243D36), Color(0xFF182C27), Color(0xFF0F1E1A)]
-            : const [Color(0xFF36524A), Color(0xFF1F3A33), Color(0xFF142822)],
-        stops: const [0, .5, 1],
-      ),
-    );
-  }
+  /// Pictures from tool/make_light.py: a gradient would hold up the first frame of a journal.
+  static BoxDecoration of(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+      ? const BoxDecoration(
+          color: Color(0xFF182C27),
+          image: DecorationImage(image: AssetImage('assets/paper/desk-dark.webp'), fit: BoxFit.cover),
+        )
+      : const BoxDecoration(
+          color: Color(0xFF1F3A33),
+          image: DecorationImage(image: AssetImage('assets/paper/desk.webp'), fit: BoxFit.cover),
+        );
 }
 
 const _coverColors = {
@@ -181,29 +178,7 @@ class PaperSurface extends StatelessWidget {
           ),
           DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment(-1, -.8),
-                end: Alignment(1, .8),
-                colors: [Color(0x3DFFF4DC), Color(0x00FFF4DC), Color(0x142B190F)],
-                stops: [0, .45, 1],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color(0x612B190F),
-                  Color(0x3D2B190F),
-                  Color(0x212B190F),
-                  Color(0x102B190F),
-                  Color(0x062B190F),
-                  Color(0x002B190F),
-                  Color(0x002B190F),
-                  Color(0x122B190F),
-                ],
-                stops: [0, .015, .04, .08, .14, .22, .93, 1],
-              ),
+              image: DecorationImage(image: AssetImage('assets/paper/light.webp'), fit: BoxFit.fill),
             ),
           ),
           ]),
