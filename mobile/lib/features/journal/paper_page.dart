@@ -46,7 +46,7 @@ abstract interface class PageHost {
 }
 
 class PaperPage extends StatelessWidget {
-  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay, this.corner});
+  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay, this.corner, this.picked, this.onPick});
 
   final JournalPage page;
   final int index;
@@ -58,6 +58,11 @@ class PaperPage extends StatelessWidget {
 
   /// Lifted corner at the bottom right, below photos and stickers so they stay easy to grab.
   final Widget? corner;
+
+  /// The object held for editing (key like `photos-3`): it moves, resizes and
+  /// turns while the page itself stays put. Null when nothing is held.
+  final String? picked;
+  final void Function(String? key)? onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +150,8 @@ class PaperPage extends StatelessWidget {
       width: width,
       rotation: numOr(item['rotation'], 0),
       movable: editable && item['locked'] != true,
+      picked: picked == '$list-${item['id']}',
+      onPick: (on) => onPick?.call(on ? '$list-${item['id']}' : null),
       onTap: editable ? () => host.selectObject(list, item) : null,
       onTransformed: (dx, dy, turn, factor) => host.transformObject(
         list,
@@ -274,6 +281,8 @@ class PaperPage extends StatelessWidget {
           width: w * visionGoalWidth(goal) / 100,
           rotation: 0,
           movable: edit != null,
+          picked: picked == 'vision-goal-${goal['id']}',
+          onPick: (on) => onPick?.call(on ? 'vision-goal-${goal['id']}' : null),
           onTap: edit == null
               ? null
               : () => showGoalSheet(context, goalId: goal['id'] as num, category: goal['category'] as String, edit: edit, initial: goal),
@@ -473,6 +482,8 @@ class _MovableObject extends StatefulWidget {
     required this.y,
     required this.rotation,
     required this.movable,
+    this.picked = false,
+    this.onPick,
     required this.onTransformed,
     required this.child,
     this.width,
@@ -483,6 +494,11 @@ class _MovableObject extends StatefulWidget {
   final double? width;
   final bool movable;
 
+  /// Held for editing: shown with a frame and a corner handle, and moved,
+  /// pinched and turned without the page turning.
+  final bool picked;
+  final void Function(bool on)? onPick;
+
   /// Drag in px, twist in degrees and pinch factor of one finished gesture.
   final void Function(double dx, double dy, double turnDegrees, double factor) onTransformed;
   final VoidCallback? onTap;
@@ -492,14 +508,21 @@ class _MovableObject extends StatefulWidget {
   State<_MovableObject> createState() => _MovableObjectState();
 }
 
-/// Grab and drag with one finger to move; two fingers twist (rotate) and pinch
-/// (resize). Swiping on empty paper still turns the page.
+/// Press and hold to pick an object up. While it is held the page does not
+/// turn: one finger moves it, two fingers pinch (resize) and twist (rotate), and
+/// the handle in its corner resizes and turns it with one finger. Swiping on
+/// an object that is not held still turns the page.
 class _MovableObjectState extends State<_MovableObject> {
   Offset _start = Offset.zero;
   Offset _drag = Offset.zero;
   double _turn = 0; // radians
   double _factor = 1;
-  bool _lifted = false;
+  bool _lifting = false; // finger still down after the press
+
+  Offset _center = Offset.zero;
+  double _grabAngle = 0, _grabDistance = 1;
+
+  bool get _lifted => _lifting || widget.picked;
 
   void _finish() {
     final drag = _drag, turn = _turn * 180 / math.pi, factor = _factor;
@@ -507,38 +530,95 @@ class _MovableObjectState extends State<_MovableObject> {
       _drag = Offset.zero;
       _turn = 0;
       _factor = 1;
-      _lifted = false;
+      _lifting = false;
     });
     if (drag != Offset.zero || turn != 0 || factor != 1) widget.onTransformed(drag.dx, drag.dy, turn, factor);
   }
 
+  void _grabHandle(Offset at) {
+    final box = context.findRenderObject() as RenderBox;
+    _center = box.localToGlobal(box.size.center(Offset.zero));
+    final v = at - _center;
+    _grabAngle = math.atan2(v.dy, v.dx);
+    _grabDistance = math.max(1, v.distance);
+  }
+
+  void _moveHandle(Offset at) {
+    final v = at - _center;
+    setState(() {
+      _turn = math.atan2(v.dy, v.dx) - _grabAngle;
+      _factor = (v.distance / _grabDistance).clamp(.3, 4).toDouble();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    Widget child = Transform.rotate(angle: widget.rotation * math.pi / 180 + _turn, child: widget.child);
-    if (_factor != 1 || _lifted) child = Transform.scale(scale: _factor * (_lifted ? 1.05 : 1), child: child);
-    if (_lifted) {
+    final held = widget.movable && widget.picked;
+    Widget content = widget.child;
+    if (held) {
+      content = Stack(clipBehavior: Clip.none, children: [
+        content,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: Border.all(color: const Color(0xFFB4687A), width: 1.5), borderRadius: BorderRadius.circular(4)),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: GestureDetector(
+            key: const ValueKey('object-handle'),
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (d) => _grabHandle(d.globalPosition),
+            onPanUpdate: (d) => _moveHandle(d.globalPosition),
+            onPanEnd: (_) => _finish(),
+            onPanCancel: _finish,
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(color: Color(0xFFB4687A), shape: BoxShape.circle),
+                child: const Icon(Icons.open_with, size: 14, color: Colors.white),
+              ),
+            ),
+          ),
+        ),
+      ]);
+    }
+    Widget child = Transform.rotate(angle: widget.rotation * math.pi / 180 + _turn, child: content);
+    if (_factor != 1 || _lifted) child = Transform.scale(scale: _factor * (_lifting ? 1.05 : 1), child: child);
+    if (_lifting) {
       child = DecoratedBox(
         decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x40000000), blurRadius: 14, offset: Offset(0, 6))]),
         child: child,
       );
     }
+    final movable = widget.movable;
     return Positioned(
       left: widget.x + _drag.dx,
       top: widget.y + _drag.dy,
       width: widget.width,
       child: GestureDetector(
         onTap: widget.onTap,
-        onLongPressStart: widget.movable
+        onLongPressStart: movable && !widget.picked
             ? (_) {
                 HapticFeedback.selectionClick();
-                setState(() => _lifted = true);
+                widget.onPick?.call(true);
+                setState(() => _lifting = true);
               }
             : null,
-        onLongPressMoveUpdate: widget.movable ? (d) => setState(() => _drag = d.offsetFromOrigin) : null,
-        onLongPressEnd: widget.movable ? (_) => _finish() : null,
-        onLongPressCancel: widget.movable ? () => setState(() => _lifted = false) : null,
-        onScaleStart: widget.movable ? (d) => _start = d.focalPoint : null,
-        onScaleUpdate: widget.movable
+        onLongPressMoveUpdate: movable && _lifting ? (d) => setState(() => _drag = d.offsetFromOrigin) : null,
+        onLongPressEnd: movable && _lifting ? (_) => _finish() : null,
+        onLongPressCancel: movable && _lifting ? () => setState(() => _lifting = false) : null,
+        // Only a held object answers to drag and pinch, so a swipe over an
+        // object that is not held still turns the page.
+        onScaleStart: held ? (d) => _start = d.focalPoint : null,
+        onScaleUpdate: held
             ? (d) {
                 setState(() {
                   _drag = d.focalPoint - _start;
@@ -549,7 +629,7 @@ class _MovableObjectState extends State<_MovableObject> {
                 });
               }
             : null,
-        onScaleEnd: widget.movable ? (_) => _finish() : null,
+        onScaleEnd: held ? (_) => _finish() : null,
         child: child,
       ),
     );

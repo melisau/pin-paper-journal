@@ -358,6 +358,7 @@ void main() {
     var saved = await savedPage(tester, session);
     final before = Map<String, dynamic>.from((saved['freeTexts'] as List).single as Map);
 
+    // A quick swipe over an object that is not held does not move it (it turns the page).
     final at = tester.getCenter(find.text('Drag me'));
     final quick = await tester.startGesture(at);
     for (var i = 0; i < 6; i++) {
@@ -366,8 +367,7 @@ void main() {
     await quick.up();
     await tester.pumpAndSettle();
     saved = await savedPage(tester, session);
-    expect(((saved['freeTexts'] as List).single['y'] as num) > (before['y'] as num), isTrue, reason: 'a direct drag moves it');
-    before['y'] = (saved['freeTexts'] as List).single['y'];
+    expect((saved['freeTexts'] as List).single['y'], before['y'], reason: 'not held: stays put');
 
     final hold = await tester.startGesture(tester.getCenter(find.text('Drag me')));
     await tester.pump(const Duration(milliseconds: 700));
@@ -377,6 +377,20 @@ void main() {
     await tester.pumpAndSettle();
     saved = await savedPage(tester, session);
     expect(((saved['freeTexts'] as List).single['y'] as num) > (before['y'] as num), isTrue);
+    // Held after the press: the page may not turn, and Done lets go.
+    expect(find.byKey(const ValueKey('hold-bar')), findsOneWidget);
+    before['y'] = (saved['freeTexts'] as List).single['y'];
+    final held = await tester.startGesture(tester.getCenter(find.text('Drag me')));
+    for (var i = 0; i < 6; i++) {
+      await held.moveBy(const Offset(0, 20));
+    }
+    await held.up();
+    await tester.pumpAndSettle();
+    saved = await savedPage(tester, session);
+    expect(((saved['freeTexts'] as List).single['y'] as num) > (before['y'] as num), isTrue, reason: 'held: a direct drag moves it');
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('hold-bar')), matching: find.byType(FilledButton)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('hold-bar')), findsNothing);
   });
 
   testWidgets('vision board: add, edit and finish a goal', (tester) async {
@@ -639,15 +653,23 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
-    // Two fingers on the text twist it a quarter turn clockwise.
+    // Pick the text up with a press, then two fingers twist it a quarter turn clockwise.
     final center = tester.getCenter(find.text('Turn me')) + const Offset(0, 0);
-    final a = await tester.startGesture(center + const Offset(-30, 0), pointer: 1);
-    final b = await tester.startGesture(center + const Offset(30, 0), pointer: 2);
+    final press = await tester.startGesture(center);
+    await tester.pump(const Duration(milliseconds: 700));
+    await press.up();
+    await tester.pumpAndSettle();
+    // Both fingers stay left of the corner handle, twisting around their middle.
+    final now = tester.getCenter(find.text('Turn me'));
+    final mid = now + const Offset(-18, 0);
+    final a = await tester.startGesture(mid + const Offset(-9, 0), pointer: 1);
+    final b = await tester.startGesture(mid + const Offset(9, 0), pointer: 2);
     await tester.pump();
     for (var i = 1; i <= 9; i++) {
-      final angle = i * 10 * 3.14159265 / 180;
-      await a.moveTo(center + Offset(-30 * math.cos(angle), -30 * math.sin(angle)));
-      await b.moveTo(center + Offset(30 * math.cos(angle), 30 * math.sin(angle)));
+      // Twisting a little while spreading, so the pinch is recognised as one.
+      final angle = i * 10 * 3.14159265 / 180, reach = 9.0 + i * 2;
+      await a.moveTo(mid + Offset(-reach * math.cos(angle), -reach * math.sin(angle)));
+      await b.moveTo(mid + Offset(reach * math.cos(angle), reach * math.sin(angle)));
       await tester.pump();
     }
     await a.up();
