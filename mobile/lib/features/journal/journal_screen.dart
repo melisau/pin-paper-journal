@@ -23,6 +23,7 @@ import '../drawing/drawing_session.dart';
 import 'add_area_sheet.dart';
 import 'object_sheet.dart';
 import 'page_binding.dart';
+import 'page_curl.dart';
 import 'page_date_picker.dart';
 import 'page_edit_sheet.dart';
 import 'page_order_sheet.dart';
@@ -66,6 +67,9 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   int _index = 0;
   bool _busy = false;
   bool _drawing = false;
+
+  /// Key of the photo, sticker or note held for editing; the page stays put meanwhile.
+  String? _picked;
   bool _reading = false;
   bool _writing = false;
   final _noteField = TextEditingController();
@@ -224,7 +228,10 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
   void _startWriting() {
     if (_journal.pages.isEmpty || _journal.saveState == SaveState.conflict) return;
     _noteField.text = _journal.pages[_index].note;
-    setState(() => _writing = true);
+    setState(() {
+      _writing = true;
+      _picked = null;
+    });
   }
 
   void _stopWriting() {
@@ -638,11 +645,12 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                             onPointerMove: (e) => _grip.drag(e.localDelta.dy),
                             child: PageView.builder(
                             controller: _pager,
-                            physics: _drawing ? const NeverScrollableScrollPhysics() : null,
+                            physics: _drawing || _picked != null ? const NeverScrollableScrollPhysics() : null,
                             itemCount: pages.length,
                             onPageChanged: (i) => setState(() {
                               _index = i;
                               _writing = false;
+                              _picked = null;
                             }),
                             itemBuilder: (context, i) => PageTurn(
                               pager: _pager,
@@ -660,8 +668,10 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                                   index: i,
                                   host: this,
                                   editable: !conflict && !_drawing && !_reading,
+                                  picked: i == _index ? _picked : null,
+                                  onPick: (key) => setState(() => _picked = key),
                                   overlay: _drawing && i == _index ? DrawingOverlay(session: _pen) : null,
-                                  corner: i < pages.length - 1 && !_drawing
+                                  corner: i < pages.length - 1 && !_drawing && _picked == null
                                       ? PageCorner(paper: _paperOf(pages[i]), under: _paperOf(pages[i + 1]), onTurn: () => _turnTo(i + 1))
                                       : null,
                                 ),
@@ -680,13 +690,18 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                               readOnly: conflict,
                               onChanged: (v) => _journal.updatePage(_index, (d) => d['note'] = v),
                               onDate: _pickPageDate,
+                              host: this,
                             ),
                           ),
                       ]),
                         ),
                       ),
               ),
-              if (!widget.board && !loading && !_drawing && !_writing) _PageIndicator(index: _index, count: pages.length, onGo: _turnTo),
+              if (!widget.board && !loading && !_drawing && !_writing)
+                Opacity(
+                  opacity: _picked == null ? 1 : 0,
+                  child: IgnorePointer(ignoring: _picked != null, child: _PageIndicator(index: _index, count: pages.length, onGo: _turnTo)),
+                ),
               if (!loading && _reading)
                 const SizedBox(height: Space.s1)
               else if (!loading && _drawing)
@@ -699,7 +714,13 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                   onDate: _pickPageDate,
                 )
               else if (!loading)
-                _Toolbar(
+                // The toolbar keeps its room while an object is held, so the page does not shift under the finger.
+                Stack(children: [
+                  Opacity(
+                    opacity: _picked == null ? 1 : 0,
+                    child: IgnorePointer(
+                      ignoring: _picked != null,
+                      child: _Toolbar(
                   enabled: !conflict && !_busy,
                   onWrite: _startWriting,
                   onPhoto: _addPhoto,
@@ -715,7 +736,11 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                       if (mounted) _openPicture();
                     }),
                   ),
-                ),
+                )
+                    ),
+                  ),
+                  if (_picked != null) Positioned.fill(child: _HoldBar(onDone: () => setState(() => _picked = null))),
+                ]),
             ]),
           ),
           ),
@@ -895,9 +920,11 @@ class _WritingSheet extends StatefulWidget {
     required this.index,
     required this.onChanged,
     required this.onDate,
+    required this.host,
     this.readOnly = false,
   });
 
+  final PageHost host;
   final TextEditingController controller;
   final JournalPage page;
   final int index;
@@ -931,111 +958,165 @@ class _WritingSheetState extends State<_WritingSheet> {
     final page = widget.page;
     final paper = parseHexColor(page.paperColor, PaperColors.defaultPaper);
     final ink = parseHexColor(page.textColor, PaperColors.defaultInk);
-    final faint = ink.withValues(alpha: .65);
-    final writing = inkStyle(page.font, page.fontSize.clamp(12, 34).toDouble(), ink, height: 1.55);
-    final small = TextStyle(fontSize: 12, color: faint, letterSpacing: 1.1);
+    final dark = paper.computeLuminance() < .2;
+    const sheet = BorderRadius.horizontal(left: Radius.circular(2), right: Radius.circular(pageCornerRadius));
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.s1, 0, Space.s1, Space.s1),
       child: DecoratedBox(
         key: const ValueKey('writing-sheet'),
         decoration: BoxDecoration(
           color: paper,
-          borderRadius: BorderRadius.circular(Radii.card),
+          borderRadius: sheet,
           boxShadow: const [BoxShadow(color: Color(0x2924362D), blurRadius: 16, offset: Offset(0, 4))],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.card),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _writeAtEnd,
-            child: LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                key: const ValueKey('writing-scroll'),
-                padding: const EdgeInsets.fromLTRB(Space.s3, Space.s2, Space.s3, Space.s3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            displayPageName(context, page.pageName(widget.index)).toUpperCase(),
-                            style: small,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        InkWell(
-                          key: const ValueKey('writing-sheet-date'),
-                          onTap: widget.readOnly ? null : widget.onDate,
-                          borderRadius: BorderRadius.circular(Radii.control),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Space.half, vertical: Space.half),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.event_outlined, size: Sizes.iconSm, color: faint),
-                                const SizedBox(width: Space.half),
-                                Text(formatPageDate(context, page.pageDate), style: small.copyWith(letterSpacing: 0)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+          borderRadius: sheet,
+          // The page as it looks in the book: its paper, lines, grain and
+          // the same text layout, so writing happens on the page itself.
+          child: LayoutBuilder(builder: (context, box) {
+            final w = box.maxWidth, scale = math.max(.8, w / journalDesignWidth);
+            final header = TextStyle(fontSize: 12 * scale * 1.2, color: ink.withValues(alpha: .7), letterSpacing: 1.2);
+            final lineHeight = 32 * scale;
+            final writing = inkStyle(page.font, page.fontSize * scale, ink).copyWith(height: lineHeight / (page.fontSize * scale));
+            return Stack(fit: StackFit.expand, children: [
+              const PaperSurface(),
+              Positioned(
+                right: 14,
+                bottom: 6,
+                child: IgnorePointer(
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: widget.controller,
+                    builder: (context, value, _) => Text(
+                      context.t('{count} characters').replaceAll('{count}', '${value.text.characters.length}'),
+                      key: const ValueKey('writing-count'),
+                      style: TextStyle(fontSize: 11, color: ink.withValues(alpha: .5)),
                     ),
-                    const SizedBox(height: Space.s1),
-                    Text(
-                      context.t(page.title),
-                      style: inkStyle('serif', 22, ink, weight: FontWeight.w600, height: 1.25),
-                    ),
-                    const SizedBox(height: Space.half),
-                    ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: widget.controller,
-                      builder: (context, value, _) => Text(
-                        context.t('{count} characters').replaceAll('{count}', '${value.text.characters.length}'),
-                        key: const ValueKey('writing-count'),
-                        style: small.copyWith(letterSpacing: 0),
-                      ),
-                    ),
-                    const SizedBox(height: Space.s1_5),
-                    // At least as tall as the paper left below the title, so a
-                    // tap anywhere on the empty page puts the cursor in the text.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: math.max(0, box.maxHeight - 140)),
-                      child: TextField(
-                        key: const ValueKey('page-writing'),
-                        controller: widget.controller,
-                        focusNode: _focus,
-                        autofocus: !widget.readOnly,
-                        readOnly: widget.readOnly,
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
-                        style: writing,
-                        cursorColor: ink,
-                        scrollPadding: const EdgeInsets.all(Space.s4),
-                        // No box around the text: it is written straight on the paper.
-                        decoration: InputDecoration(
-                          hintText: context.t('Write on the page…'),
-                          hintStyle: writing.copyWith(color: ink.withValues(alpha: .4)),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          filled: false,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        onChanged: widget.onChanged,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _writeAtEnd,
+                child: SingleChildScrollView(
+                  key: const ValueKey('writing-scroll'),
+                  padding: EdgeInsets.zero,
+                  child: CustomPaint(
+                    painter: PaperPatternPainter(page.pattern, scale, dark: dark),
+                    child: Stack(children: [
+                      // Placed photos and stickers, faded so the writing stays easy to read.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        child: Opacity(
+                          opacity: .3,
+                          child: IgnorePointer(
+                            child: PaperPage(page: page, index: widget.index, host: widget.host, editable: false, objectsOnly: true),
+                          ),
+                        ),
+                      ),
+                      ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(w * .09, w * .075, w * .065, Space.s3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(children: [
+                              Flexible(
+                                child: Text(
+                                  displayPageName(context, page.pageName(widget.index)).toUpperCase(),
+                                  style: header,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const Spacer(),
+                              InkWell(
+                                key: const ValueKey('writing-sheet-date'),
+                                onTap: widget.readOnly ? null : widget.onDate,
+                                borderRadius: BorderRadius.circular(Radii.control),
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Icon(Icons.event_outlined, size: Sizes.iconSm, color: header.color),
+                                  const SizedBox(width: Space.half),
+                                  Text(formatPageDate(context, page.pageDate), style: header.copyWith(letterSpacing: 0)),
+                                ]),
+                              ),
+                            ]),
+                            SizedBox(height: 10 * scale),
+                            Text(context.t(page.title), style: inkStyle('serif', 30 * scale, ink, weight: FontWeight.w600, height: 1.2)),
+                            SizedBox(height: 12 * scale),
+                            // At least as tall as the paper left below the title, so a
+                            // tap anywhere on the empty page puts the cursor in the text.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: math.max(0, box.maxHeight - 140)),
+                              child: TextField(
+                                key: const ValueKey('page-writing'),
+                                controller: widget.controller,
+                                focusNode: _focus,
+                                autofocus: !widget.readOnly,
+                                readOnly: widget.readOnly,
+                                maxLines: null,
+                                keyboardType: TextInputType.multiline,
+                                textCapitalization: TextCapitalization.sentences,
+                                style: writing,
+                                cursorColor: ink,
+                                scrollPadding: const EdgeInsets.all(Space.s4),
+                                // No box around the text: it is written straight on the paper.
+                                decoration: InputDecoration(
+                                  hintText: context.t('Write on the page…'),
+                                  hintStyle: writing.copyWith(color: ink.withValues(alpha: .4)),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  filled: false,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                onChanged: widget.onChanged,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    ]),
+                  ),
+                ),
+              ),
+            ]);
+          }),
         ),
       ),
+    );
+  }
+}
+
+/// Shown while an object is held: its size and turn are changed with two
+/// fingers or the corner handle, and Done lets the page turn again.
+class _HoldBar extends StatelessWidget {
+  const _HoldBar({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      key: const ValueKey('hold-bar'),
+      margin: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s1),
+      padding: const EdgeInsets.symmetric(vertical: Space.s1, horizontal: Space.s2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(Radii.sheet),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(children: [
+        Expanded(child: Text(context.t('Drag to move, pinch or use the corner handle to resize and turn.'), style: theme.textTheme.bodySmall)),
+        const SizedBox(width: Space.s1),
+        FilledButton.icon(onPressed: onDone, icon: const Icon(Icons.check), label: Text(context.t('Done'))),
+      ]),
     );
   }
 }

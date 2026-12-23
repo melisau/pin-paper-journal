@@ -319,6 +319,7 @@ const _turkish = <String, String>{
   'Something went wrong. Check your connection and try again.':
       'Bir şeyler ters gitti. Bağlantını kontrol edip yeniden dene.',
   'Done': 'Bitti',
+  'Drag to move, pinch or use the corner handle to resize and turn.': 'Taşımak için sürükle; boyutlandırmak ve döndürmek için sıkıştır ya da köşedeki tutamacı kullan.',
   // Onboarding
   'Skip': 'Atla',
   'Next': 'İleri',
