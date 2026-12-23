@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/journal_page.dart';
+import 'baked.dart';
 import 'page_curl.dart';
 
 /// The journal lies on a dark green desk in both themes, so the paper stands out.
@@ -29,6 +30,25 @@ abstract final class DeskColors {
     );
   }
 }
+
+/// The desk behind the whole screen.
+class Desk extends StatelessWidget {
+  const Desk({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = DeskColors.of(context);
+    return Stack(fit: StackFit.expand, children: [
+      Baked(version: look, child: DecoratedBox(decoration: look, child: const SizedBox.expand())),
+      child,
+    ]);
+  }
+}
+
+const _cloth = AssetImage('assets/paper/cloth.webp');
+const _grain = AssetImage('assets/paper/grain.webp');
 
 const _coverColors = {
   'journal-1': Color(0xFF5B2A1C),
@@ -58,16 +78,22 @@ class PageBinding extends StatelessWidget {
 
   final Color cover;
 
+  /// The shadow and the ribbon reach this far outside the page.
+  static const _reach = 48.0;
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        // Never changes while a page turns or an item moves.
-        child: RepaintBoundary(
-          child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-            // Shadow and cloth are only drawn where the page does not hide them.
-            Positioned.fill(
-              child: ClipPath(
-                clipper: const _AroundPage(),
-                clipBehavior: Clip.hardEdge,
+        child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
+          Positioned(
+            left: -_reach,
+            top: -_reach,
+            right: -_reach,
+            bottom: -_reach,
+            child: Baked(
+              version: cover,
+              images: const [_cloth],
+              child: Padding(
+                padding: const EdgeInsets.all(_reach),
                 child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
                   // The shadow has equal corners, which phones can blur cheaply.
                   const Positioned(
@@ -90,37 +116,18 @@ class PageBinding extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: cover,
-                        image: const DecorationImage(
-                          image: AssetImage('assets/paper/cloth.webp'),
-                          repeat: ImageRepeat.repeat,
-                          scale: 2,
-                          filterQuality: FilterQuality.low,
-                        ),
+                        image: const DecorationImage(image: _cloth, repeat: ImageRepeat.repeat, scale: 2),
                         borderRadius: const BorderRadius.horizontal(left: Radius.circular(4), right: Radius.circular(13)),
                       ),
                     ),
                   ),
+                  const Positioned.fill(child: CustomPaint(painter: _BindingPainter())),
                 ]),
               ),
             ),
-            const Positioned.fill(child: CustomPaint(painter: _BindingPainter())),
-          ]),
-        ),
+          ),
+        ]),
       );
-}
-
-/// Everything around the page, and a little below its edge.
-class _AroundPage extends CustomClipper<Path> {
-  const _AroundPage();
-
-  @override
-  Path getClip(Size size) => Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect((Offset.zero & size).inflate(60))
-    ..addRect((Offset.zero & size).deflate(pageCornerRadius + 2));
-
-  @override
-  bool shouldReclip(_AroundPage old) => false;
 }
 
 /// The edges of the pages below, on the right and at the bottom, and the ribbon.
@@ -130,16 +137,7 @@ class _BindingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const radius = Radius.circular(pageCornerRadius);
-    // Four edges, of which only the uppermost sheet is drawn whole.
-    final below = (Offset.zero & size).deflate(pageCornerRadius + 2);
     for (var i = 3; i >= 0; i--) {
-      if (i == 3) {
-        canvas
-          ..save()
-          ..clipRect(below, clipOp: ui.ClipOp.difference, doAntiAlias: false);
-      } else if (i == 0) {
-        canvas.restore();
-      }
       final rect = Rect.fromLTRB(0, 2, size.width + 1 + i, size.height + 1.2 * (i + 1));
       canvas.drawRRect(
         RRect.fromRectAndCorners(rect, topRight: radius, bottomRight: radius),
@@ -172,11 +170,12 @@ class PaperSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const IgnorePointer(
-        child: RepaintBoundary(
+        child: Baked(
+          images: [_grain],
           child: Stack(fit: StackFit.expand, children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              image: DecorationImage(image: AssetImage('assets/paper/grain.webp'), repeat: ImageRepeat.repeat, filterQuality: FilterQuality.low),
+              image: DecorationImage(image: _grain, repeat: ImageRepeat.repeat),
             ),
           ),
           DecoratedBox(

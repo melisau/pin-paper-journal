@@ -506,8 +506,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && _writing) _stopWriting();
           },
-          child: DecoratedBox(
-          decoration: DeskColors.of(context),
+          child: Desk(
           child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
