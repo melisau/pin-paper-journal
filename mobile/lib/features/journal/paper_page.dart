@@ -46,7 +46,7 @@ abstract interface class PageHost {
 }
 
 class PaperPage extends StatelessWidget {
-  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay, this.corner, this.picked, this.onPick});
+  const PaperPage({super.key, required this.page, required this.index, required this.host, this.editable = true, this.overlay, this.corner, this.picked, this.onPick, this.objectsOnly = false});
 
   final JournalPage page;
   final int index;
@@ -63,6 +63,9 @@ class PaperPage extends StatelessWidget {
   /// turns while the page itself stays put. Null when nothing is held.
   final String? picked;
   final void Function(String? key)? onPick;
+
+  /// Only the placed photos, stickers and notes, on no paper: faded behind the writing sheet.
+  final bool objectsOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -84,10 +87,13 @@ class PaperPage extends StatelessWidget {
         ]..sort((a, b) => a.z.compareTo(b.z));
         const sheet = BorderRadius.horizontal(left: Radius.circular(2), right: Radius.circular(pageCornerRadius));
         return DecoratedBox(
-          decoration: BoxDecoration(color: paper, borderRadius: sheet),
+          decoration: BoxDecoration(color: objectsOnly ? null : paper, borderRadius: sheet),
           child: ClipRRect(
             borderRadius: sheet,
             child: Stack(children: [
+              if (objectsOnly) ...[
+                for (final o in objects) o.child,
+              ] else ...[
               if (picture == null)
                 Positioned.fill(child: CustomPaint(painter: PaperPatternPainter(page.pattern, scale, dark: dark)))
               else
@@ -119,6 +125,7 @@ class PaperPage extends StatelessWidget {
               for (final o in objects) o.child,
               if (picture == null && page.template == 'vision') ..._visionBoard(context, w, h, scale),
               if (overlay != null) Positioned.fill(child: overlay!),
+              ],
             ]),
           ),
         );

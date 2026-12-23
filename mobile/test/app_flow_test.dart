@@ -546,7 +546,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('write-note')));
     await tester.pumpAndSettle();
     // The writing sheet takes the place of the page, with the title and the text on it.
-    expect(find.byType(PaperPage), findsNothing);
+    // Only the faded placed items remain of the page behind the sheet; the page itself is not shown.
+    expect(find.byKey(const ValueKey('journal-page')), findsNothing);
     final sheet = find.byKey(const ValueKey('writing-sheet'));
     expect(sheet, findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text('Summer by the sea')), findsOneWidget);

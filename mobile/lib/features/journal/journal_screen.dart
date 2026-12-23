@@ -690,6 +690,7 @@ class _JournalScreenState extends State<JournalScreen> implements PageHost {
                               readOnly: conflict,
                               onChanged: (v) => _journal.updatePage(_index, (d) => d['note'] = v),
                               onDate: _pickPageDate,
+                              host: this,
                             ),
                           ),
                       ]),
@@ -919,9 +920,11 @@ class _WritingSheet extends StatefulWidget {
     required this.index,
     required this.onChanged,
     required this.onDate,
+    required this.host,
     this.readOnly = false,
   });
 
+  final PageHost host;
   final TextEditingController controller;
   final JournalPage page;
   final int index;
@@ -999,7 +1002,20 @@ class _WritingSheetState extends State<_WritingSheet> {
                   padding: EdgeInsets.zero,
                   child: CustomPaint(
                     painter: PaperPatternPainter(page.pattern, scale, dark: dark),
-                    child: ConstrainedBox(
+                    child: Stack(children: [
+                      // Placed photos and stickers, faded so the writing stays easy to read.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        child: Opacity(
+                          opacity: .3,
+                          child: IgnorePointer(
+                            child: PaperPage(page: page, index: widget.index, host: widget.host, editable: false, objectsOnly: true),
+                          ),
+                        ),
+                      ),
+                      ConstrainedBox(
                       constraints: BoxConstraints(minHeight: box.maxHeight),
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(w * .09, w * .075, w * .065, Space.s3),
@@ -1065,6 +1081,7 @@ class _WritingSheetState extends State<_WritingSheet> {
                         ),
                       ),
                     ),
+                    ]),
                   ),
                 ),
               ),
